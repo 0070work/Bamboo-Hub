@@ -1,0 +1,44 @@
+import request from './request'
+
+// 获取材料列表
+export function getMaterialList(params) {
+  return request({
+    url: '/material/list',
+    method: 'get',
+    params
+  })
+}
+
+// 获取材料详情
+export function getMaterialById(id) {
+  return request({
+    url: `/material/${id}`,
+    method: 'get'
+  })
+}
+
+// 添加材料
+export function addMaterial(data) {
+  return request({
+    url: '/material/add',
+    method: 'post',
+    data
+  })
+}
+
+// 更新材料
+export function updateMaterial(data) {
+  return request({
+    url: '/material/update',
+    method: 'put',
+    data
+  })
+}
+
+// 删除材料
+export function deleteMaterial(id) {
+  return request({
+    url: `/material/delete/${id}`,
+    method: 'delete'
+  })
+}

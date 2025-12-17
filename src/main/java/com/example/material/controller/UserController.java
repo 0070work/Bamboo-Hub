@@ -1,0 +1,450 @@
+package com.example.material.controller;
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.example.material.entity.PasswordResetRequest;
+import com.example.material.entity.User;
+import com.example.material.service.PasswordResetRequestService;
+import com.example.material.service.UserService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import jakarta.servlet.http.HttpSession;
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/user")
+public class UserController {
+    
+    @Autowired
+    private UserService userService;
+    
+    @Autowired
+    private PasswordResetRequestService passwordResetRequestService;
+    
+    /**
+     * 分页查询用户列表
+     */
+    @GetMapping("/list")
+    public Map<String, Object> list(@RequestParam(defaultValue = "1") Integer page,
+                                   @RequestParam(defaultValue = "10") Integer limit,
+                                   @RequestParam(required = false) String username) {
+        Page<User> pageParam = new Page<>(page, limit);
+        QueryWrapper<User> queryWrapper = new QueryWrapper<>();
+        
+        if (username != null && !username.isEmpty()) {
+            queryWrapper.like("username", username);
+        }
+        
+        queryWrapper.eq("deleted", 0);
+        queryWrapper.orderByDesc("create_time");
+        
+        Page<User> result = userService.page(pageParam, queryWrapper);
+        
+        Map<String, Object> response = new HashMap<>();
+        response.put("code", 200);
+        response.put("msg", "success");
+        response.put("data", result.getRecords());
+        response.put("count", result.getTotal());
+        
+        return response;
+    }
+    
+    /**
+     * 获取用户详情
+     */
+    @GetMapping("/{id}")
+    public Map<String, Object> detail(@PathVariable Long id) {
+        User user = userService.getById(id);
+        
+        Map<String, Object> response = new HashMap<>();
+        if (user != null && user.getDeleted() == 0) {
+            // 清除敏感信息
+            user.setPassword(null);
+            response.put("code", 200);
+            response.put("msg", "success");
+            response.put("data", user);
+        } else {
+            response.put("code", 500);
+            response.put("msg", "用户不存在");
+        }
+        
+        return response;
+    }
+    
+    /**
+     * 添加用户
+     */
+    @PostMapping("/add")
+    public Map<String, Object> add(@RequestBody User user) {
+        // 设置默认角色为user
+        user.setRole("user");
+        
+        // 检查用户名是否已存在
+        QueryWrapper<User> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("username", user.getUsername());
+        queryWrapper.eq("deleted", 0);
+        
+        if (userService.count(queryWrapper) > 0) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("code", 500);
+            response.put("msg", "用户名已存在");
+            return response;
+        }
+        
+        boolean result = userService.save(user);
+        
+        Map<String, Object> response = new HashMap<>();
+        if (result) {
+            response.put("code", 200);
+            response.put("msg", "添加成功");
+        } else {
+            response.put("code", 500);
+            response.put("msg", "添加失败");
+        }
+        
+        return response;
+    }
+    
+    /**
+     * 用户注册
+     */
+    @PostMapping("/register")
+    public Map<String, Object> register(@RequestBody User user) {
+        // 设置默认角色为user
+        user.setRole("user");
+        
+        // 检查用户名是否已存在
+        QueryWrapper<User> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("username", user.getUsername());
+        queryWrapper.eq("deleted", 0);
+        
+        if (userService.count(queryWrapper) > 0) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("code", 500);
+            response.put("msg", "用户名已存在");
+            return response;
+        }
+        
+        boolean result = userService.save(user);
+        
+        Map<String, Object> response = new HashMap<>();
+        if (result) {
+            response.put("code", 200);
+            response.put("msg", "注册成功");
+        } else {
+            response.put("code", 500);
+            response.put("msg", "注册失败");
+        }
+        
+        return response;
+    }
+    
+    /**
+     * 更新用户
+     */
+    @PutMapping("/update")
+    public Map<String, Object> update(@RequestBody Map<String, Object> updateRequest) {
+        // 获取用户ID
+        Long userId = Long.valueOf(updateRequest.get("id").toString());
+        
+        // 查询用户
+        User user = userService.getById(userId);
+        if (user == null) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("code", 500);
+            response.put("msg", "用户不存在");
+            return response;
+        }
+        
+        // 如果请求中包含当前密码和新密码，则验证并更新密码
+        if (updateRequest.containsKey("currentPassword") && updateRequest.containsKey("newPassword")) {
+            String currentPassword = updateRequest.get("currentPassword").toString();
+            String newPassword = updateRequest.get("newPassword").toString();
+            
+            // 验证当前密码是否正确
+            if (!user.getPassword().equals(currentPassword)) {
+                Map<String, Object> response = new HashMap<>();
+                response.put("code", 500);
+                response.put("msg", "当前密码不正确");
+                return response;
+            }
+            
+            // 更新密码
+            user.setPassword(newPassword);
+        }
+        
+        // 更新其他信息
+        if (updateRequest.containsKey("realName")) {
+            user.setRealName(updateRequest.get("realName").toString());
+        }
+        if (updateRequest.containsKey("email")) {
+            user.setEmail(updateRequest.get("email").toString());
+        }
+        if (updateRequest.containsKey("phone")) {
+            user.setPhone(updateRequest.get("phone").toString());
+        }
+        
+        boolean result = userService.updateById(user);
+        
+        Map<String, Object> response = new HashMap<>();
+        if (result) {
+            response.put("code", 200);
+            response.put("msg", "更新成功");
+        } else {
+            response.put("code", 500);
+            response.put("msg", "更新失败");
+        }
+        
+        return response;
+    }
+    
+    /**
+     * 删除用户
+     */
+    @DeleteMapping("/delete/{id}")
+    public Map<String, Object> delete(@PathVariable Long id) {
+        boolean result = userService.removeById(id);
+        
+        Map<String, Object> response = new HashMap<>();
+        if (result) {
+            response.put("code", 200);
+            response.put("msg", "删除成功");
+        } else {
+            response.put("code", 500);
+            response.put("msg", "删除失败");
+        }
+        
+        return response;
+    }
+    
+    /**
+     * 用户登录
+     */
+    @PostMapping("/login")
+    public Map<String, Object> login(@RequestBody Map<String, String> loginRequest, HttpSession session) {
+        String username = loginRequest.get("username");
+        String password = loginRequest.get("password");
+        String captcha = loginRequest.get("captcha");
+        
+        // 验证码验证
+        String sessionCaptcha = (String) session.getAttribute("captcha");
+        
+        // 检查验证码是否存在
+        if (sessionCaptcha == null) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("code", 500);
+            response.put("msg", "验证码已过期，请重新获取");
+            return response;
+        }
+        
+        // 验证码比较
+        if (!sessionCaptcha.equals(captcha)) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("code", 500);
+            response.put("msg", "验证码错误");
+            return response;
+        }
+        
+        // 查询用户
+        QueryWrapper<User> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("username", username);
+        queryWrapper.eq("password", password);
+        queryWrapper.eq("deleted", 0);
+        
+        User user = userService.getOne(queryWrapper);
+        
+        Map<String, Object> response = new HashMap<>();
+        if (user != null) {
+            // 清除敏感信息
+            user.setPassword(null);
+            
+            response.put("code", 200);
+            response.put("msg", "登录成功");
+            response.put("data", user);
+        } else {
+            response.put("code", 500);
+            response.put("msg", "用户名或密码错误");
+        }
+        
+        return response;
+    }
+    
+    /**
+     * 提交密码重置申请
+     */
+    @PostMapping("/reset-password/request")
+    public Map<String, Object> requestPasswordReset(@RequestBody Map<String, String> resetRequest) {
+        String username = resetRequest.get("username");
+        String email = resetRequest.get("email");
+        String phone = resetRequest.get("phone");
+        
+        // 查询用户是否存在且信息匹配
+        QueryWrapper<User> userQueryWrapper = new QueryWrapper<>();
+        userQueryWrapper.eq("username", username);
+        userQueryWrapper.eq("email", email);
+        userQueryWrapper.eq("phone", phone);
+        userQueryWrapper.eq("deleted", 0);
+        
+        User user = userService.getOne(userQueryWrapper);
+        
+        Map<String, Object> response = new HashMap<>();
+        if (user != null) {
+            // 创建密码重置申请记录
+            PasswordResetRequest request = new PasswordResetRequest();
+            request.setUserId(user.getId());
+            request.setUsername(username);
+            request.setEmail(email);
+            request.setPhone(phone);
+            request.setStatus("pending"); // 待审批状态
+            request.setCreateTime(LocalDateTime.now());
+            
+            boolean result = passwordResetRequestService.save(request);
+            
+            if (result) {
+                response.put("code", 200);
+                response.put("msg", "密码重置申请已提交，请等待管理员审批");
+            } else {
+                response.put("code", 500);
+                response.put("msg", "申请提交失败");
+            }
+        } else {
+            response.put("code", 500);
+            response.put("msg", "用户信息不匹配，请检查输入的信息");
+        }
+        
+        return response;
+    }
+    
+    /**
+     * 获取待审批的密码重置申请列表
+     */
+    @GetMapping("/reset-password/pending")
+    public Map<String, Object> getPendingResetRequests(@RequestParam(defaultValue = "1") Integer page,
+                                                     @RequestParam(defaultValue = "10") Integer limit) {
+        Page<PasswordResetRequest> pageParam = new Page<>(page, limit);
+        QueryWrapper<PasswordResetRequest> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("status", "pending"); // 只查询待审批的申请
+        queryWrapper.orderByDesc("create_time");
+        
+        Page<PasswordResetRequest> result = passwordResetRequestService.page(pageParam, queryWrapper);
+        
+        Map<String, Object> response = new HashMap<>();
+        response.put("code", 200);
+        response.put("msg", "success");
+        response.put("data", result.getRecords());
+        response.put("count", result.getTotal());
+        
+        return response;
+    }
+    
+    /**
+     * 管理员审批密码重置申请 - 批准
+     */
+    @PostMapping("/reset-password/approve/{requestId}")
+    public Map<String, Object> approvePasswordReset(@PathVariable Long requestId, 
+                                                   @RequestBody Map<String, Object> approvalData) {
+        // 获取当前审批管理员ID（从approvalData中获取，实际应该从认证信息中获取）
+        Long approverId = Long.valueOf(approvalData.getOrDefault("approverId", 1).toString());
+        
+        // 查询申请记录
+        PasswordResetRequest request = passwordResetRequestService.getById(requestId);
+        
+        Map<String, Object> response = new HashMap<>();
+        if (request != null) {
+            // 检查申请状态
+            if ("approved".equals(request.getStatus())) {
+                response.put("code", 500);
+                response.put("msg", "该申请已被批准，用户密码已重置为123456");
+                return response;
+            } else if ("rejected".equals(request.getStatus())) {
+                response.put("code", 500);
+                response.put("msg", "该申请已被拒绝，无法再次处理");
+                return response;
+            } else if ("pending".equals(request.getStatus())) {
+                // 更新申请状态为已批准
+                request.setStatus("approved");
+                request.setProcessedTime(LocalDateTime.now());
+                request.setProcessedBy(approverId);
+                passwordResetRequestService.updateById(request);
+                
+                // 重置用户密码为默认密码
+                User user = userService.getById(request.getUserId());
+                if (user != null) {
+                    user.setPassword("123456");
+                    boolean result = userService.updateById(user);
+                    
+                    if (result) {
+                        response.put("code", 200);
+                        response.put("msg", "密码重置成功，新密码为123456");
+                    } else {
+                        response.put("code", 500);
+                        response.put("msg", "密码重置失败");
+                    }
+                } else {
+                    response.put("code", 500);
+                    response.put("msg", "用户不存在");
+                }
+            } else {
+                response.put("code", 500);
+                response.put("msg", "未知的申请状态");
+            }
+        } else {
+            response.put("code", 500);
+            response.put("msg", "申请不存在");
+        }
+        
+        return response;
+    }
+    
+    /**
+     * 管理员审批密码重置申请 - 拒绝
+     */
+    @PostMapping("/reset-password/reject/{requestId}")
+    public Map<String, Object> rejectPasswordReset(@PathVariable Long requestId,
+                                                  @RequestBody Map<String, Object> rejectionData) {
+        // 获取当前审批管理员ID（从rejectionData中获取，实际应该从认证信息中获取）
+        Long approverId = Long.valueOf(rejectionData.getOrDefault("approverId", 1).toString());
+        
+        // 查询申请记录
+        PasswordResetRequest request = passwordResetRequestService.getById(requestId);
+        
+        Map<String, Object> response = new HashMap<>();
+        if (request != null) {
+            // 检查申请状态
+            if ("approved".equals(request.getStatus())) {
+                response.put("code", 500);
+                response.put("msg", "该申请已被批准，无法拒绝");
+                return response;
+            } else if ("rejected".equals(request.getStatus())) {
+                response.put("code", 500);
+                response.put("msg", "该申请已被拒绝，无需重复操作");
+                return response;
+            } else if ("pending".equals(request.getStatus())) {
+                // 更新申请状态为已拒绝
+                request.setStatus("rejected");
+                request.setProcessedTime(LocalDateTime.now());
+                request.setProcessedBy(approverId);
+                boolean result = passwordResetRequestService.updateById(request);
+                
+                if (result) {
+                    response.put("code", 200);
+                    response.put("msg", "申请已拒绝");
+                } else {
+                    response.put("code", 500);
+                    response.put("msg", "拒绝申请失败");
+                }
+            } else {
+                response.put("code", 500);
+                response.put("msg", "未知的申请状态");
+            }
+        } else {
+            response.put("code", 500);
+            response.put("msg", "申请不存在");
+        }
+        
+        return response;
+    }
+}
