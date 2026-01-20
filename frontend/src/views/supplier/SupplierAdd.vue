@@ -43,8 +43,8 @@
         </el-form-item>
         
         <el-form-item>
-          <el-button type="primary" @click="onSubmit" :loading="loading">提交</el-button>
-          <el-button @click="onCancel">取消</el-button>
+          <el-button type="primary" style="background-color: #00ae42; border-color: #00ae42;" @click="onSubmit" :loading="loading">提交</el-button>
+          <el-button style="background-color: #00ae42; border-color: #00ae42;" @click="onCancel">取消</el-button>
         </el-form-item>
       </el-form>
     </el-card>

@@ -23,12 +23,24 @@ public class MaterialController {
     @GetMapping("/list")
     public Map<String, Object> list(@RequestParam(defaultValue = "1") Integer page,
                                    @RequestParam(defaultValue = "10") Integer limit,
-                                   @RequestParam(required = false) String name) {
+                                   @RequestParam(required = false) String name,
+                                   @RequestParam(required = false) String type,
+                                   @RequestParam(required = false) String brand,
+                                   @RequestParam(required = false) String batchNumber) {
         Page<Material> pageParam = new Page<>(page, limit);
         QueryWrapper<Material> queryWrapper = new QueryWrapper<>();
         
         if (name != null && !name.isEmpty()) {
             queryWrapper.like("name", name);
+        }
+        if (type != null && !type.isEmpty()) {
+            queryWrapper.eq("type", type);
+        }
+        if (brand != null && !brand.isEmpty()) {
+            queryWrapper.eq("brand", brand);
+        }
+        if (batchNumber != null && !batchNumber.isEmpty()) {
+            queryWrapper.eq("batch_number", batchNumber);
         }
         
         queryWrapper.eq("deleted", 0);
@@ -56,6 +68,32 @@ public class MaterialController {
         response.put("code", 200);
         response.put("msg", "success");
         response.put("data", material);
+        
+        return response;
+    }
+    
+    /**
+     * 获取材料类型列表
+     */
+    @GetMapping("/types")
+    public Map<String, Object> getTypes() {
+        QueryWrapper<Material> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("deleted", 0);
+        queryWrapper.select("DISTINCT type").orderByAsc("type");
+        
+        // 获取所有不重复的材料类型
+        java.util.List<Material> materials = materialService.list(queryWrapper);
+        java.util.List<String> types = materials.stream()
+            .map(Material::getType)
+            .filter(type -> type != null && !type.isEmpty())
+            .distinct()
+            .sorted()
+            .collect(java.util.stream.Collectors.toList());
+        
+        Map<String, Object> response = new HashMap<>();
+        response.put("code", 200);
+        response.put("msg", "success");
+        response.put("data", types);
         
         return response;
     }

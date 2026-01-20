@@ -42,3 +42,11 @@ export function deleteMaterial(id) {
     method: 'delete'
   })
 }
+
+// 获取材料类型列表
+export function getMaterialTypes() {
+  return request({
+    url: '/material/types',
+    method: 'get'
+  })
+}

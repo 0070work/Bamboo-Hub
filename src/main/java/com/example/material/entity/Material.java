@@ -38,6 +38,16 @@ public class Material {
     private BigDecimal weight;
     
     /**
+     * 熔点(°C)
+     */
+    private BigDecimal meltingPoint;
+    
+    /**
+     * 直径(mm)
+     */
+    private BigDecimal diameter;
+    
+    /**
      * 库存数量
      */
     private Integer stockQuantity;
@@ -56,6 +66,21 @@ public class Material {
      * 描述
      */
     private String description;
+    
+    /**
+     * 批次号
+     */
+    private String batchNumber;
+    
+    /**
+     * 生产日期
+     */
+    private java.sql.Date productionDate;
+    
+    /**
+     * 有效期
+     */
+    private java.sql.Date expiryDate;
     
     /**
      * 创建时间

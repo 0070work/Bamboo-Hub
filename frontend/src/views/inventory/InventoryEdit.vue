@@ -8,27 +8,41 @@
       </template>
       
       <el-form :model="form" :rules="rules" ref="formRef" label-width="120px">
-        <el-form-item label="材料名称" prop="materialName">
-          <el-input v-model="form.materialName" placeholder="请输入材料名称"></el-input>
+        <el-form-item label="材料" prop="materialId">
+          <el-select v-model="form.materialId" placeholder="请选择材料" filterable>
+            <el-option
+              v-for="material in materials"
+              :key="material.id"
+              :label="material.name"
+              :value="material.id">
+            </el-option>
+          </el-select>
         </el-form-item>
         
-        <el-form-item label="项目名称" prop="projectName">
-          <el-input v-model="form.projectName" placeholder="请输入项目名称"></el-input>
+        <el-form-item label="项目" prop="projectId">
+          <el-select v-model="form.projectId" placeholder="请选择项目" filterable>
+            <el-option
+              v-for="project in projects"
+              :key="project.id"
+              :label="project.name"
+              :value="project.id">
+            </el-option>
+          </el-select>
+        </el-form-item>
+        
+        <el-form-item label="类型" prop="type">
+          <el-radio-group v-model="form.type">
+            <el-radio label="in">入库</el-radio>
+            <el-radio label="out">出库</el-radio>
+          </el-radio-group>
         </el-form-item>
         
         <el-form-item label="数量" prop="quantity">
           <el-input-number v-model="form.quantity" :min="0" placeholder="请输入数量"></el-input-number>
         </el-form-item>
         
-        <el-form-item label="单位" prop="unit">
-          <el-select v-model="form.unit" placeholder="请选择单位">
-            <el-option label="克(g)" value="g"></el-option>
-            <el-option label="千克(kg)" value="kg"></el-option>
-            <el-option label="米(m)" value="m"></el-option>
-            <el-option label="卷" value="卷"></el-option>
-            <el-option label="件" value="件"></el-option>
-          </el-select>
-        </el-form-item>
+        <!-- 单位已统一为kg，无需选择 -->
+        <input type="hidden" v-model="form.unit" value="kg" />
         
         <el-form-item label="备注" prop="remark">
           <el-input v-model="form.remark" type="textarea" placeholder="请输入备注"></el-input>
@@ -48,6 +62,8 @@ import { ref, reactive, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { getInventoryById, updateInventory } from '@/api/inventory'
+import { getMaterialList } from '@/api/material'
+import { getProjectList } from '@/api/project'
 
 export default {
   name: 'InventoryEdit',
@@ -56,31 +72,56 @@ export default {
     const router = useRouter()
     const formRef = ref(null)
     const submitLoading = ref(false)
+    const materials = ref([])
+    const projects = ref([])
     
     // 表单数据
     const form = reactive({
       id: null,
-      materialName: '',
-      projectName: '',
+      materialId: null,
+      projectId: null,
+      type: 'in', // 默认为入库
       quantity: 0,
-      unit: '',
+      unit: 'kg',
       remark: ''
     })
     
     // 表单验证规则
     const rules = {
-      materialName: [
-        { required: true, message: '请输入材料名称', trigger: 'blur' }
+      materialId: [
+        { required: true, message: '请选择材料', trigger: 'change' }
       ],
-      projectName: [
-        { required: true, message: '请输入项目名称', trigger: 'blur' }
+      projectId: [
+        { required: true, message: '请选择项目', trigger: 'change' }
       ],
       quantity: [
         { required: true, message: '请输入数量', trigger: 'blur' }
       ],
-      unit: [
-        { required: true, message: '请选择单位', trigger: 'change' }
-      ]
+
+    }
+    
+    // 获取材料列表
+    const fetchMaterials = async () => {
+      try {
+        const response = await getMaterialList({ page: 1, limit: 1000 })
+        if (response.code === 200) {
+          materials.value = response.data
+        }
+      } catch (error) {
+        ElMessage.error('获取材料列表失败')
+      }
+    }
+    
+    // 获取项目列表
+    const fetchProjects = async () => {
+      try {
+        const response = await getProjectList({ page: 1, limit: 1000 })
+        if (response.code === 200) {
+          projects.value = response.data
+        }
+      } catch (error) {
+        ElMessage.error('获取项目列表失败')
+      }
     }
     
     // 获取库存记录详情
@@ -91,8 +132,8 @@ export default {
         if (response.code === 200) {
           const data = response.data
           form.id = data.id
-          form.materialName = data.materialName
-          form.projectName = data.projectName
+          form.materialId = data.materialId
+          form.projectId = data.projectId
           form.quantity = data.quantity
           form.unit = data.unit
           form.remark = data.remark
@@ -133,12 +174,16 @@ export default {
     
     // 初始化加载
     onMounted(() => {
+      fetchMaterials()
+      fetchProjects()
       fetchInventoryDetail()
     })
     
     return {
       formRef,
       submitLoading,
+      materials,
+      projects,
       form,
       rules,
       handleSubmit,

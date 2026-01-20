@@ -48,6 +48,16 @@ public class Project {
     private String manager;
     
     /**
+     * 项目预算(kg)
+     */
+    private java.math.BigDecimal budget;
+    
+    /**
+     * 实际成本(kg)
+     */
+    private java.math.BigDecimal actualCost;
+    
+    /**
      * 创建时间
      */
     @TableField(fill = FieldFill.INSERT)

@@ -26,23 +26,13 @@
           </el-select>
         </el-form-item>
         
-        <el-form-item label="规格型号" prop="specification">
-          <el-input v-model="form.specification" placeholder="请输入规格型号"></el-input>
-        </el-form-item>
-        
+
         <el-form-item label="申请数量" prop="quantity">
           <el-input-number v-model="form.quantity" :min="1" placeholder="请输入申请数量"></el-input-number>
         </el-form-item>
         
-        <el-form-item label="单位" prop="unit">
-          <el-select v-model="form.unit" placeholder="请选择单位">
-            <el-option label="克(g)" value="g"></el-option>
-            <el-option label="千克(kg)" value="kg"></el-option>
-            <el-option label="米(m)" value="m"></el-option>
-            <el-option label="卷" value="卷"></el-option>
-            <el-option label="件" value="件"></el-option>
-          </el-select>
-        </el-form-item>
+        <!-- 单位已统一为kg，无需选择 -->
+        <input type="hidden" v-model="form.unit" value="kg" />
         
         <el-form-item label="供应商" prop="supplierId">
           <el-select 
@@ -85,8 +75,8 @@
         </el-form-item>
         
         <el-form-item>
-          <el-button type="primary" @click="handleSubmit" :loading="submitLoading">提交申请</el-button>
-          <el-button @click="handleCancel">取消</el-button>
+          <el-button type="primary" style="background-color: #00ae42; border-color: #00ae42;" @click="handleSubmit" :loading="submitLoading">提交申请</el-button>
+          <el-button style="background-color: #00ae42; border-color: #00ae42;" @click="handleCancel">取消</el-button>
         </el-form-item>
       </el-form>
     </el-card>
@@ -120,10 +110,8 @@ export default {
     // 表单数据
     const form = reactive({
       materialId: '',
-      specification: '',
       quantity: 1,
-      unit: '',
-      supplierId: '',
+      unit: 'kg',
       projectId: '',
       reason: ''
     })
@@ -133,15 +121,10 @@ export default {
       materialId: [
         { required: true, message: '请选择材料', trigger: 'change' }
       ],
-      specification: [
-        { required: true, message: '请输入规格型号', trigger: 'blur' }
-      ],
       quantity: [
         { required: true, message: '请输入申请数量', trigger: 'blur' }
       ],
-      unit: [
-        { required: true, message: '请选择单位', trigger: 'change' }
-      ],
+
       supplierId: [
         { required: true, message: '请选择供应商', trigger: 'change' }
       ],

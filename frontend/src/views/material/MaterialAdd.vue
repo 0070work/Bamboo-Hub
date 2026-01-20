@@ -40,6 +40,26 @@
           />
         </el-form-item>
         
+        <el-form-item label="熔点(°C)" prop="meltingPoint">
+          <el-input-number 
+            v-model="form.meltingPoint" 
+            :min="0" 
+            :precision="2" 
+            controls-position="right" 
+            style="width: 100%"
+          />
+        </el-form-item>
+        
+        <el-form-item label="直径(mm)" prop="diameter">
+          <el-input-number 
+            v-model="form.diameter" 
+            :min="0" 
+            :precision="2" 
+            controls-position="right" 
+            style="width: 100%"
+          />
+        </el-form-item>
+        
         <el-form-item label="库存数量" prop="stockQuantity">
           <el-input-number 
             v-model="form.stockQuantity" 
@@ -76,9 +96,35 @@
           />
         </el-form-item>
         
+        <el-form-item label="批次号" prop="batchNumber">
+          <el-input v-model="form.batchNumber" placeholder="请输入批次号" />
+        </el-form-item>
+        
+        <el-form-item label="生产日期" prop="productionDate">
+          <el-date-picker
+            v-model="form.productionDate"
+            type="date"
+            placeholder="选择生产日期"
+            format="YYYY-MM-DD"
+            value-format="YYYY-MM-DD"
+            style="width: 100%"
+          />
+        </el-form-item>
+        
+        <el-form-item label="有效期" prop="expiryDate">
+          <el-date-picker
+            v-model="form.expiryDate"
+            type="date"
+            placeholder="选择有效期"
+            format="YYYY-MM-DD"
+            value-format="YYYY-MM-DD"
+            style="width: 100%"
+          />
+        </el-form-item>
+        
         <el-form-item>
-          <el-button type="primary" @click="onSubmit" :loading="loading">提交</el-button>
-          <el-button @click="onCancel">取消</el-button>
+          <el-button type="primary" style="background-color: #00ae42; border-color: #00ae42;" @click="onSubmit" :loading="loading">提交</el-button>
+          <el-button style="background-color: #00ae42; border-color: #00ae42;" @click="onCancel">取消</el-button>
         </el-form-item>
       </el-form>
     </el-card>
@@ -104,10 +150,15 @@ export default {
       brand: '',
       color: '',
       weight: 0,
+      meltingPoint: null,
+      diameter: null,
       stockQuantity: 0,
       unitPrice: 0,
       supplierId: null,
-      description: ''
+      description: '',
+      batchNumber: '',
+      productionDate: '',
+      expiryDate: ''
     })
     
     const rules = {
@@ -116,6 +167,12 @@ export default {
       ],
       type: [
         { required: true, message: '请输入材料类型', trigger: 'blur' }
+      ],
+      meltingPoint: [
+        { required: false, message: '请输入熔点', trigger: 'blur' }
+      ],
+      diameter: [
+        { required: false, message: '请输入直径', trigger: 'blur' }
       ],
       stockQuantity: [
         { required: true, message: '请输入库存数量', trigger: 'blur' }

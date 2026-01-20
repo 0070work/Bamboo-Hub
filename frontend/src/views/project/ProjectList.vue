@@ -36,9 +36,30 @@
             <el-tag :type="getStatusTagType(scope.row.status)">{{ scope.row.status }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" label="创建时间"></el-table-column>
-        <el-table-column label="操作" width="200">
+        <el-table-column prop="budget" label="项目预算(kg)" width="120">
           <template #default="scope">
+            {{ scope.row.budget || 0 }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="actualCost" label="实际消耗(kg)" width="120">
+          <template #default="scope">
+            {{ scope.row.actualCost || 0 }}
+          </template>
+        </el-table-column>
+        <el-table-column label="预算状态" width="100">
+          <template #default="scope">
+            <el-tag
+              :type="scope.row.actualCost && scope.row.budget ? (scope.row.actualCost > scope.row.budget ? 'danger' : 'success') : 'info'"
+              effect="dark"
+            >
+              {{ scope.row.actualCost && scope.row.budget ? (scope.row.actualCost > scope.row.budget ? '超预算' : '预算内') : '未设置' }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="createTime" label="创建时间"></el-table-column>
+        <el-table-column label="操作" width="250">
+          <template #default="scope">
+            <el-button size="small" @click="handleViewDetail(scope.row)">详情</el-button>
             <el-button size="small" @click="handleEdit(scope.row)">编辑</el-button>
             <el-button size="small" type="danger" @click="handleDelete(scope.row)">删除</el-button>
           </template>
@@ -147,6 +168,11 @@ export default {
       router.push(`/project/edit/${row.id}`)
     }
     
+    // 查看项目详情
+    const handleViewDetail = (row) => {
+      router.push(`/projects/${row.id}/detail`)
+    }
+    
     // 删除项目
     const handleDelete = (row) => {
       ElMessageBox.confirm('确定要删除该项目吗？', '提示', {
@@ -199,6 +225,7 @@ export default {
       handleReset,
       handleAdd,
       handleEdit,
+      handleViewDetail,
       handleDelete,
       handleSizeChange,
       handleCurrentChange

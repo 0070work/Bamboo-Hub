@@ -4,7 +4,7 @@
       <template #header>
         <div class="card-header">
           <span>用户列表</span>
-          <el-button type="primary" @click="handleAdd">添加用户</el-button>
+          <el-button type="primary" style="background-color: #00ae42; border-color: #00ae42;" @click="handleAdd">添加用户</el-button>
         </div>
       </template>
       
@@ -14,8 +14,8 @@
           <el-input v-model="searchForm.username" placeholder="请输入用户名" />
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" @click="handleSearch">搜索</el-button>
-          <el-button @click="handleReset">重置</el-button>
+          <el-button type="primary" style="background-color: #00ae42; border-color: #00ae42;" @click="handleSearch">搜索</el-button>
+          <el-button style="background-color: #00ae42; border-color: #00ae42;" @click="handleReset">重置</el-button>
         </el-form-item>
       </el-form>
       
@@ -34,7 +34,7 @@
         </el-table-column>
         <el-table-column label="操作" width="250">
           <template #default="scope">
-            <el-button size="small" @click="handleEdit(scope.row)">编辑</el-button>
+            <el-button size="small" style="background-color: #00ae42; border-color: #00ae42;" @click="handleEdit(scope.row)">编辑</el-button>
             <el-button size="small" type="warning" @click="handleResetPassword(scope.row)">重置密码</el-button>
             <el-button size="small" type="danger" @click="handleDelete(scope.row)">删除</el-button>
           </template>

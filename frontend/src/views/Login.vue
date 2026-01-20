@@ -328,7 +328,7 @@ export default {
 
 .login-left {
   flex: 1;
-  background-color: #cccccc; /* 左侧保持#ccc */
+  background-color: #00ae42; /* 使用纯色背景 */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -356,14 +356,14 @@ export default {
   font-size: 32px;
   font-weight: 600;
   margin-bottom: 20px;
-  color: #00AE42; /* 保持绿色 */
+  color: white; /* 白色文字以适应深色背景 */
 }
 
 .left-content .subtitle {
   font-size: 18px;
   margin-bottom: 40px;
   opacity: 0.9;
-  color: #00AE42; /* 保持绿色 */
+  color: white; /* 白色文字以适应深色背景 */
 }
 
 .image-placeholder {
@@ -425,7 +425,7 @@ export default {
 }
 
 .login-input ::v-deep(.el-input__inner:focus) {
-  border-color: #00AE42;
+  border-color: #00ae99;
 }
 
 /* 验证码相关样式 */
@@ -478,7 +478,7 @@ export default {
 
 .refresh-icon:hover {
   background-color: #eef1f6;
-  color: #00AE42;
+  color: #00ae99;
 }
 
 .login-button {
@@ -487,14 +487,14 @@ export default {
   font-size: 16px;
   font-weight: 500;
   margin-top: 10px;
-  background-color: #00AE42;
+  background-color: #00ae42; /* 使用纯色背景 */
   border: none;
   color: white;
   letter-spacing: 1px;
 }
 
 .login-button:hover {
-  background-color: #008733;
+  background-color: #00ae99; /* 使用纯色背景 */
 }
 
 .action-links {

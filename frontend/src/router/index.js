@@ -27,6 +27,10 @@ import MyApplicationList from '@/views/application/MyApplicationList.vue'
 import PasswordResetApproval from '@/views/user/PasswordResetApproval.vue'
 // 导入个人资料编辑组件
 import ProfileEdit from '@/views/user/ProfileEdit.vue'
+// 导入材料过期预警组件
+import ExpiryWarning from '@/views/material/ExpiryWarning.vue'
+// 导入每日报告组件
+import DailyReport from '@/views/dashboard/DailyReport.vue'
 // 导入启动页面组件
 import Startup from '@/views/Startup.vue'
 // 导入登录页面组件
@@ -35,6 +39,11 @@ import Login from '@/views/Login.vue'
 const routes = [
   {
     path: '/',
+    name: 'Root',
+    redirect: '/startup'
+  },
+  {
+    path: '/startup',
     name: 'Startup',
     component: Startup
   },
@@ -49,7 +58,7 @@ const routes = [
     component: Register
   },
   {
-    path: '/',
+    path: '/home',
     component: Home,
     meta: { requiresAuth: true },
     children: [
@@ -135,6 +144,17 @@ const routes = [
         component: InventoryEdit,
         props: true
       },
+      {
+        path: '/inventory/warnings',
+        name: 'InventoryWarning',
+        component: () => import('@/views/inventory/InventoryWarning.vue')
+      },
+      // 材料过期预警路由
+      {
+        path: '/materials/expiry-warning',
+        name: 'ExpiryWarning',
+        component: ExpiryWarning
+      },
       // 项目管理路由
       {
         path: '/projects',
@@ -150,6 +170,13 @@ const routes = [
         path: '/project/edit/:id',
         name: 'ProjectEdit',
         component: ProjectEdit,
+        props: true
+      },
+      // 项目详情路由
+      {
+        path: '/projects/:id/detail',
+        name: 'ProjectDetail',
+        component: () => import('@/views/project/ProjectDetail.vue'),
         props: true
       },
       // 耗材申请路由
@@ -168,7 +195,13 @@ const routes = [
         name: 'MyApplicationList',
         component: MyApplicationList
       },
-      // 添加重定向规则，将/app重定向到仪表盘
+      // 每日报告路由
+      {
+        path: '/daily-report',
+        name: 'DailyReport',
+        component: DailyReport
+      },
+      // 添加重定向规则，将/home重定向到仪表盘
       {
         path: '',
         name: 'HomeRedirect',

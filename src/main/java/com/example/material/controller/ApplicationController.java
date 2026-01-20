@@ -3,7 +3,9 @@ package com.example.material.controller;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.example.material.entity.Application;
+import com.example.material.entity.InventoryRecord;
 import com.example.material.service.ApplicationService;
+import com.example.material.service.InventoryRecordService;
 import com.example.material.dto.ApplicationDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -55,6 +57,9 @@ public class ApplicationController {
     
     @Autowired
     private ApplicationService applicationService;
+    
+    @Autowired
+    private InventoryRecordService inventoryRecordService;
     
     /**
      * 分页查询申请列表（管理员）
@@ -162,10 +167,6 @@ public class ApplicationController {
             application.setProjectId(((Number) requestData.get("projectId")).longValue());
         }
         
-        if (requestData.containsKey("supplierId")) {
-            application.setSupplierId(((Number) requestData.get("supplierId")).longValue());
-        }
-        
         if (requestData.containsKey("quantity")) {
             application.setQuantity(((Number) requestData.get("quantity")).intValue());
         }
@@ -203,7 +204,29 @@ public class ApplicationController {
             existingApplication.setStatus(application.getStatus());
             existingApplication.setRemark(application.getRemark());
             
+            // 如果审批通过，创建出库记录
+            boolean createInventoryRecord = false;
+            if ("已批准".equals(application.getStatus())) {
+                createInventoryRecord = true;
+            }
+            
             boolean result = applicationService.updateById(existingApplication);
+            
+            // 审批通过且更新成功时，创建库存记录
+            if (result && createInventoryRecord) {
+                // 创建出库记录
+                InventoryRecord inventoryRecord = new InventoryRecord();
+                inventoryRecord.setMaterialId(existingApplication.getMaterialId());
+                inventoryRecord.setType("out"); // 出库
+                inventoryRecord.setQuantity(existingApplication.getQuantity());
+                inventoryRecord.setUnit(existingApplication.getUnit());
+                inventoryRecord.setProjectId(existingApplication.getProjectId());
+                inventoryRecord.setOperator("admin"); // 简化处理，实际应从JWT获取
+                inventoryRecord.setRemark("申请审批通过自动生成");
+                
+                // 保存库存记录
+                inventoryRecordService.save(inventoryRecord);
+            }
             
             Map<String, Object> response = new HashMap<>();
             if (result) {

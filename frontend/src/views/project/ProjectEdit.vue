@@ -48,6 +48,28 @@
           </el-date-picker>
         </el-form-item>
         
+        <el-form-item label="项目预算(kg)" prop="budget">
+          <el-input-number
+            v-model="form.budget"
+            :min="0"
+            :precision="2"
+            controls-position="right"
+            placeholder="请输入项目预算(kg)"
+            style="width: 100%"
+          />
+        </el-form-item>
+        
+        <el-form-item label="实际消耗(kg)" prop="actualCost">
+          <el-input-number
+            v-model="form.actualCost"
+            :min="0"
+            :precision="2"
+            controls-position="right"
+            placeholder="请输入实际消耗(kg)"
+            style="width: 100%"
+          />
+        </el-form-item>
+        
         <el-form-item>
           <el-button type="primary" @click="handleSubmit" :loading="submitLoading">提交</el-button>
           <el-button @click="handleCancel">取消</el-button>
@@ -79,7 +101,9 @@ export default {
       status: '进行中',
       manager: '',
       startDate: '',
-      endDate: ''
+      endDate: '',
+      budget: null,
+      actualCost: null
     })
     
     // 表单验证规则
@@ -112,6 +136,8 @@ export default {
           form.manager = data.manager
           form.startDate = data.startDate
           form.endDate = data.endDate
+          form.budget = data.budget
+          form.actualCost = data.actualCost
         } else {
           ElMessage.error(response.msg || '获取项目详情失败')
         }

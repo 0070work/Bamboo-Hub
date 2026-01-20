@@ -11,6 +11,7 @@ import com.example.material.service.ProjectService;
 import com.example.material.dto.InventoryRecordDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -150,7 +151,10 @@ public class InventoryRecordController {
      * 添加库存记录
      */
     @PostMapping("/add")
-    public Map<String, Object> add(@RequestBody InventoryRecord inventoryRecord) {
+    public Map<String, Object> add(@RequestBody InventoryRecord inventoryRecord, HttpServletRequest request) {
+        // 设置操作员为当前用户（这里简化处理，实际应该从JWT token中获取）
+        inventoryRecord.setOperator("admin");
+        
         boolean result = inventoryRecordService.save(inventoryRecord);
         
         Map<String, Object> response = new HashMap<>();

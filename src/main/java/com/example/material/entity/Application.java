@@ -28,11 +28,6 @@ public class Application {
     private Long projectId;
     
     /**
-     * 供应商ID
-     */
-    private Long supplierId;
-    
-    /**
      * 申请数量
      */
     private Integer quantity;

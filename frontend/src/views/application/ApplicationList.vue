@@ -38,7 +38,11 @@
             <el-tag :type="getStatusTagType(scope.row.status)">{{ scope.row.status }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" label="申请时间"></el-table-column>
+        <el-table-column prop="createTime" label="申请时间">
+          <template #default="scope">
+            {{ scope.row.createTime ? scope.row.createTime.replace('T', ' ') : '' }}
+          </template>
+        </el-table-column>
         <el-table-column label="操作" width="200">
           <template #default="scope">
             <el-button size="small" @click="handleView(scope.row)">查看详情</el-button>
@@ -85,7 +89,7 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button @click="dialogVisible = false">取消</el-button>
+          <el-button type="danger" @click="dialogVisible = false">取消</el-button>
           <el-button type="primary" @click="submitApproval">确定</el-button>
         </span>
       </template>
