@@ -1,21 +1,28 @@
-# 3D打印材料管理系统 - 项目解释文档
+# 3D打印材料管理系统
 
 ## 项目概述
 
-这是一个基于SpringBoot和Vue3的3D打印材料管理系统，用于管理3D打印材料库存、跟踪材料使用情况、监控库存水平和维护供应商信息。系统采用前后端分离架构，后端提供RESTful API接口，前端通过Vue.js框架实现用户界面。
+这是一个基于Spring Boot 3.1.0和Vue 3的3D打印材料管理系统，专门用于管理3D打印材料库存、跟踪材料使用情况、监控库存水平、维护供应商信息以及项目管理。系统采用前后端分离架构，后端提供RESTful API接口，前端通过Vue.js框架实现用户界面。
+
+## 项目创新点
+
+1. **AI驱动的库存预测**：使用线性回归算法基于历史消耗数据预测未来库存需求，在库存不足前提前发出预警，避免项目因缺料中断。
+2. **专业化的3D打印材料管理**：针对3D打印行业特点优化，支持材料特有参数如熔点、打印温度范围、耗材直径等。
+3. **智能预警系统**：提供低库存预警、过期预警和质量问题回溯功能。
+4. **项目导向的耗材管理**：支持按项目分配和跟踪耗材使用量，避免浪费。
 
 ## 技术栈
 
 ### 后端技术栈
-- **SpringBoot 3.1.0**: 主要框架，用于快速搭建Web应用
+- **Spring Boot 3.1.0**: 主要框架，用于快速搭建Web应用
 - **JDK 17**: Java开发环境
 - **Maven 3**: 项目构建和依赖管理工具
 - **MySQL 8.0+**: 关系型数据库，存储系统数据
 - **MyBatis-Plus 3.5.3.1**: ORM框架，简化数据库操作
 - **Spring Security**: 安全框架，处理用户认证和授权
-- **Spring Data JPA**: 用于数据访问
 - **JWT**: Token认证机制
 - **Lombok**: 简化Java代码编写
+- **Spring Data JPA**: 用于数据访问
 
 ### 前端技术栈
 - **Vue 3.2.13**: 渐进式JavaScript框架
@@ -23,112 +30,133 @@
 - **Vue Router 4.0.3**: Vue路由管理
 - **Axios**: HTTP客户端，用于发送API请求
 - **ECharts**: 图表库，用于数据可视化
+- **XLSX**: Excel文件处理库
 
 ## 项目结构
 
-### 后端项目结构(src/main/java/com/example/material)
+### 后端项目结构 (src/main/java/com/example/material)
 ```
 com.example.material
-├── MaterialManagementApplication.java  # SpringBoot启动类
-├── config/                             # 配置类
-│   ├── CorsConfig.java                 # 跨域配置
-│   ├── JwtAuthenticationFilter.java    # JWT认证过滤器
-│   ├── MybatisPlusConfig.java          # MyBatis-Plus配置
-│   └── SecurityConfig.java             # Spring Security安全配置
-├── controller/                         # 控制器层
-│   ├── ApplicationController.java      # 耗材申请控制器
-│   ├── CaptchaController.java          # 验证码控制器
-│   ├── InventoryRecordController.java  # 库存记录控制器
-│   ├── MaterialController.java         # 材料控制器
-│   ├── ProjectController.java          # 项目控制器
-│   ├── SupplierController.java         # 供应商控制器
-│   ├── TestController.java             # 测试控制器
-│   └── UserController.java             # 用户控制器
-├── dto/                                # 数据传输对象
-│   ├── ApplicationDTO.java             # 耗材申请DTO
-│   └── InventoryRecordDTO.java         # 库存记录DTO
-├── entity/                             # 实体类
-│   ├── Application.java                # 耗材申请实体
-│   ├── InventoryRecord.java            # 库存记录实体
-│   ├── Material.java                   # 材料实体
-│   ├── PasswordResetRequest.java       # 密码重置申请实体
-│   ├── Project.java                    # 项目实体
-│   ├── Supplier.java                   # 供应商实体
-│   └── User.java                       # 用户实体
-├── mapper/                             # Mapper接口(MyBatis)
-│   ├── ApplicationMapper.java          # 耗材申请Mapper
-│   ├── InventoryRecordMapper.java      # 库存记录Mapper
-│   ├── MaterialMapper.java             # 材料Mapper
-│   ├── PasswordResetRequestMapper.java # 密码重置申请Mapper
-│   ├── ProjectMapper.java              # 项目Mapper
-│   ├── SupplierMapper.java             # 供应商Mapper
-│   └── UserMapper.java                 # 用户Mapper
-├── service/                            # 服务层
-│   ├── impl/                           # 服务实现类
+├── MaterialManagementApplication.java      # SpringBoot启动类
+├── config/                                 # 配置类
+│   ├── CorsConfig.java                     # 跨域配置
+│   ├── JwtAuthenticationFilter.java        # JWT认证过滤器
+│   ├── MybatisPlusConfig.java              # MyBatis-Plus配置
+│   └── SecurityConfig.java                 # Spring Security安全配置
+├── controller/                             # 控制器层
+│   ├── ApplicationController.java          # 耗材申请控制器
+│   ├── CaptchaController.java              # 验证码控制器
+│   ├── DailyReportController.java          # 每日报告控制器
+│   ├── DashboardController.java            # 仪表盘控制器
+│   ├── ExpiryWarningController.java        # 过期预警控制器
+│   ├── InventoryRecordController.java      # 库存记录控制器
+│   ├── MaterialController.java             # 材料控制器
+│   ├── ProjectController.java              # 项目控制器
+│   ├── SupplierController.java             # 供应商控制器
+│   ├── TestController.java                 # 测试控制器
+│   └── UserController.java                 # 用户控制器
+├── dto/                                    # 数据传输对象
+│   ├── ApplicationDTO.java                 # 耗材申请DTO
+│   ├── DailyReportDTO.java                 # 每日报告DTO
+│   └── InventoryRecordDTO.java             # 库存记录DTO
+├── entity/                                 # 实体类
+│   ├── Application.java                    # 耗材申请实体
+│   ├── InventoryRecord.java                # 库存记录实体
+│   ├── Material.java                       # 材料实体
+│   ├── PasswordResetRequest.java           # 密码重置申请实体
+│   ├── Project.java                        # 项目实体
+│   ├── Supplier.java                       # 供应商实体
+│   └── User.java                           # 用户实体
+├── mapper/                                 # Mapper接口(MyBatis)
+│   ├── ApplicationMapper.java              # 耗材申请Mapper
+│   ├── InventoryRecordMapper.java          # 库存记录Mapper
+│   ├── MaterialMapper.java                 # 材料Mapper
+│   ├── PasswordResetRequestMapper.java     # 密码重置申请Mapper
+│   ├── ProjectMapper.java                  # 项目Mapper
+│   ├── SupplierMapper.java                 # 供应商Mapper
+│   └── UserMapper.java                     # 用户Mapper
+├── service/                                # 服务层
+│   ├── impl/                               # 服务实现类
 │   │   ├── ApplicationServiceImpl.java
+│   │   ├── DailyReportServiceImpl.java
+│   │   ├── ExpiryWarningServiceImpl.java
 │   │   ├── InventoryRecordServiceImpl.java
 │   │   ├── MaterialServiceImpl.java
 │   │   ├── PasswordResetRequestServiceImpl.java
+│   │   ├── ProjectBudgetServiceImpl.java
 │   │   ├── ProjectServiceImpl.java
 │   │   ├── SupplierServiceImpl.java
 │   │   └── UserServiceImpl.java
-│   ├── ApplicationService.java         # 耗材申请服务接口
-│   ├── CaptchaService.java             # 验证码服务
-│   ├── InventoryRecordService.java     # 库存记录服务接口
-│   ├── MaterialService.java            # 材料服务接口
-│   ├── PasswordResetRequestService.java # 密码重置申请服务接口
-│   ├── ProjectService.java             # 项目服务接口
-│   ├── SupplierService.java            # 供应商服务接口
-│   └── UserService.java                # 用户服务接口
+│   ├── ApplicationService.java             # 耗材申请服务接口
+│   ├── CaptchaService.java                 # 验证码服务
+│   ├── DailyReportService.java             # 每日报告服务接口
+│   ├── InventoryPredictionService.java     # 库存预测服务
+│   ├── InventoryRecordService.java         # 库存记录服务接口
+│   ├── MaterialService.java                # 材料服务接口
+│   ├── PasswordResetRequestService.java    # 密码重置申请服务接口
+│   ├── ProjectService.java                 # 项目服务接口
+│   ├── SupplierService.java                # 供应商服务接口
+│   └── UserService.java                    # 用户服务接口
 ```
 
-### 前端项目结构(frontend/src)
+### 前端项目结构 (frontend/src)
 ```
 src
-├── App.vue                  # 根组件
-├── main.js                  # 入口文件
-├── api/                     # API接口封装
-│   ├── application.js       # 耗材申请相关API
-│   ├── inventory.js         # 库存相关API
-│   ├── material.js          # 材料相关API
-│   ├── project.js           # 项目相关API
-│   ├── request.js           # Axios实例配置
-│   ├── supplier.js          # 供应商相关API
-│   └── user.js             # 用户相关API
-├── assets/                  # 静态资源
-│   └── images/              # 图片资源
-├── router/                  # 路由配置
+├── App.vue                                  # 根组件
+├── main.js                                  # 入口文件
+├── api/                                     # API接口封装
+│   ├── application.js                       # 耗材申请相关API
+│   ├── dailyReport.js                       # 每日报告相关API
+│   ├── dashboard.js                         # 仪表盘相关API
+│   ├── expiryWarning.js                     # 过期预警相关API
+│   ├── inventory.js                         # 库存相关API
+│   ├── material.js                          # 材料相关API
+│   ├── project.js                           # 项目相关API
+│   ├── request.js                           # Axios实例配置
+│   ├── supplier.js                          # 供应商相关API
+│   └── user.js                              # 用户相关API
+├── router/                                  # 路由配置
 │   └── index.js
-├── views/                   # 页面视图
-│   ├── Dashboard.vue        # 仪表板页面
-│   ├── Home.vue             # 首页
-│   ├── Login.vue            # 登录页面
-│   ├── Register.vue         # 注册页面
-│   ├── application/         # 耗材申请模块
+├── utils/                                   # 工具函数
+│   ├── exportExcel.js                       # Excel导出功能
+│   └── exportUtils.js                       # 导出工具
+├── views/                                   # 页面视图
+│   ├── application/                         # 耗材申请模块
 │   │   ├── ApplicationAdd.vue
 │   │   ├── ApplicationList.vue
 │   │   └── MyApplicationList.vue
-│   ├── inventory/           # 库存管理模块
+│   ├── dashboard/                           # 仪表盘模块
+│   │   └── DailyReport.vue
+│   ├── inventory/                           # 库存管理模块
 │   │   ├── InventoryAdd.vue
 │   │   ├── InventoryEdit.vue
-│   │   └── InventoryList.vue
-│   ├── material/            # 材料管理模块
+│   │   ├── InventoryList.vue
+│   │   └── InventoryWarning.vue
+│   ├── material/                            # 材料管理模块
+│   │   ├── ExpiryWarning.vue
 │   │   ├── MaterialAdd.vue
 │   │   ├── MaterialEdit.vue
 │   │   └── MaterialList.vue
-│   ├── project/             # 项目管理模块
+│   ├── project/                             # 项目管理模块
 │   │   ├── ProjectAdd.vue
+│   │   ├── ProjectDetail.vue
 │   │   ├── ProjectEdit.vue
 │   │   └── ProjectList.vue
-│   ├── supplier/            # 供应商管理模块
+│   ├── supplier/                            # 供应商管理模块
 │   │   ├── SupplierAdd.vue
 │   │   ├── SupplierEdit.vue
 │   │   └── SupplierList.vue
-│   ├── user/                # 用户管理模块
+│   ├── user/                                # 用户管理模块
+│   │   ├── PasswordResetApproval.vue        # 密码重置审批页面
+│   │   ├── ProfileEdit.vue                  # 个人资料编辑页面
 │   │   ├── UserAdd.vue
 │   │   ├── UserEdit.vue
-│   │   ├── UserList.vue
-│   │   └── PasswordResetApproval.vue  # 密码重置审批页面
+│   │   └── UserList.vue
+│   ├── Dashboard.vue                        # 仪表盘页面
+│   ├── Home.vue                             # 首页
+│   ├── Login.vue                            # 登录页面
+│   ├── Register.vue                         # 注册页面
+│   └── Startup.vue                          # 启动页面
 ```
 
 ## 数据库设计
@@ -136,10 +164,10 @@ src
 ### 核心表结构
 1. **user**: 用户表，存储系统用户信息
 2. **supplier**: 供应商表，存储供应商信息
-3. **material**: 材料表，存储3D打印材料信息
+3. **material**: 材料表，存储3D打印材料详细信息（包括熔点、直径、重量等）
 4. **project**: 项目表，存储项目信息
 5. **inventory_record**: 库存记录表，记录材料出入库信息
-6. **material_application**: 耗材申请表，记录用户申请耗材的信息
+6. **application**: 耗材申请表，记录用户申请耗材的信息
 7. **password_reset_request**: 密码重置申请表，记录用户密码重置申请信息
 
 ### 数据库初始化
@@ -148,57 +176,80 @@ src
 ## 功能模块
 
 ### 用户管理
-- 用户注册、登录
+- 用户注册、登录、登出
 - 基于角色的访问控制(RBAC)
 - 用户信息管理
-- 密码重置功能
+- 个人资料编辑
+- 密码重置申请与审批功能
 
 ### 材料管理
-- 材料信息维护
-- 库存数量管理
+- 材料信息维护（名称、类型、品牌、颜色、重量、熔点、直径等）
 - 材料分类管理
+- 材料搜索与筛选
+- 材料过期预警
 
 ### 供应商管理
 - 供应商信息维护
 - 联系方式管理
+- 供应商评价与跟踪
 
 ### 库存管理（管理员专属）
-- 入库功能
-- 出库功能
+- 入库功能（材料入库登记）
+- 出库功能（材料出库登记）
 - 库存记录追踪
+- 库存预警管理
+- 库存统计分析
 
 ### 项目管理（管理员专属）
 - 项目信息维护
 - 项目状态管理
+- 项目预算管理
+- 项目耗材用量跟踪
 
 ### 耗材申请（普通用户）
 - 提交耗材申请
 - 申请状态跟踪
+- 我的申请列表
 
 ### 耗材申请审批（管理员专属）
 - 审批耗材申请
 - 管理申请状态
+- 申请历史记录
 
 ### 密码重置审批（管理员专属）
 - 审批用户密码重置申请
 - 管理密码重置申请状态
 
+### 预警系统
+- 材料过期预警
+- 库存不足预警
+- 项目预算超支预警
+
+### 数据分析与报表
+- 仪表盘数据展示
+- 每日报告生成
+- 数据可视化图表
+- Excel报表导出
+
 ## 角色权限
 
 ### 普通用户（user）
 - 可以查看材料信息和供应商信息
+- 可以查看材料过期预警
 - 可以提交耗材申请
 - 可以查看自己的申请状态
 - 可以申请重置密码
-- 无法访问用户管理、供应商管理、材料管理模块
+- 可以编辑个人资料
+- 无法访问用户管理、供应商管理、材料管理、库存管理、项目管理模块
 
 ### 管理员（admin）
 - 拥有所有功能权限
 - 可以管理用户、供应商、材料
 - 可以进行库存管理（入库、出库）
-- 可以管理项目信息
+- 可以管理项目信息和预算
 - 可以审批耗材申请
 - 可以审批密码重置申请
+- 可以查看所有报表和统计数据
 
 ## 环境配置
 
@@ -235,51 +286,39 @@ src
 4. 开发模式运行: `npm run serve`
 5. 生产环境构建: `npm run build`
 
-## 后端服务说明
+## 启动指南
 
-### 服务启动方式
-- **开发环境**: 直接运行jar包: `java -jar target/3d-printing-material-management-system-0.0.1-SNAPSHOT.jar`
-- **端口**: 默认8080
-- **访问地址**: http://localhost:8080
+### 开发环境启动
+1. 后端启动：在项目根目录运行 `mvn spring-boot:run`
+2. 前端启动：在frontend目录运行 `npm run serve`
+3. 访问前端地址：http://localhost:3000
 
-### 主要特性
-- RESTful API设计
-- JWT Token认证
-- Spring Security权限控制
-- MyBatis-Plus数据库访问
-- 跨域支持
-
-## 前端服务说明
-
-### 服务启动方式
-- **开发环境**: 进入frontend目录后运行: `npm run serve`
-- **端口**: 默认3000
-- **访问地址**: http://localhost:3000
-
-### 主要特性
-- Vue 3组件化开发
-- Element Plus UI组件库
-- Axios HTTP客户端
-- Vue Router路由管理
-- 代理配置解决跨域问题
-
-## API接口说明
-
-后端提供RESTful API接口，主要接口包括:
-- 用户认证接口: `/api/auth/**`
-- 用户管理接口: `/api/users/**`
-- 材料管理接口: `/api/materials/**`
-- 供应商管理接口: `/api/suppliers/**`
-- 项目管理接口: `/api/projects/**`
-- 库存管理接口: `/api/inventory/**`
-- 耗材申请接口: `/api/applications/**`
-- 密码重置接口: `/api/user/reset-password/**`
-
-## 默认账户
+### 默认账户
 
 - 管理员账户:
   - 用户名: admin
   - 密码: admin123
+
+## API接口说明
+
+后端提供RESTful API接口，主要接口包括:
+- 用户管理接口: `/api/user/**`
+- 材料管理接口: `/api/material/**`
+- 供应商管理接口: `/api/supplier/**`
+- 项目管理接口: `/api/project/**`
+- 库存管理接口: `/api/inventory/**`
+- 耗材申请接口: `/api/application/**`
+- 预警管理接口: `/api/expiry-warning/**`
+- 仪表盘接口: `/api/dashboard/**`
+- 每日报告接口: `/api/daily-report/**`
+
+## 系统特色
+
+1. **智能化预警**：系统能够自动监测材料过期、库存不足等情况并及时提醒
+2. **项目导向管理**：将材料使用与具体项目关联，便于成本核算和用量跟踪
+3. **数据可视化**：通过图表直观展示库存状况、使用趋势等信息
+4. **权限精细化**：基于角色的细粒度权限控制，确保数据安全
+5. **易用性设计**：简洁直观的用户界面，提升操作体验
 
 ## 常见问题及解决方案
 
@@ -328,3 +367,4 @@ src
 3. 密码在数据库中以明文形式存储（开发环境）
 4. 生产环境中应加强安全措施，如使用加密存储密码等
 5. 密码重置功能需要管理员审批，审批通过后密码将重置为默认密码123456
+6. 本系统专为3D打印耗材管理设计，特别适合实验室、创客工作室、小型制造企业使用
