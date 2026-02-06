@@ -4,8 +4,8 @@
       <!-- 左侧展示区域 -->
       <div class="login-left">
         <div class="left-content">
-          <h1>3D打印材料管理系统</h1>
-          <p class="subtitle">高效管理您的3D打印材料</p>
+          <h1>竹笋仓管 <span class="english-name">(Amboo Hub)</span></h1>
+          <p class="subtitle">3D打印耗材管理系统</p>
           <div class="image-placeholder">
             <img src="@/assets/images/login-illustration.png" alt="3D Printing" class="illustration-image" />
           </div>
@@ -292,6 +292,10 @@ export default {
   height: 100vh;
   background-color: var(--background-light);
   overflow: hidden;
+  background-image: url('@/assets/images/bg.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
 .login-wrapper {
@@ -350,6 +354,14 @@ export default {
   margin-bottom: 20px;
   color: white;
   line-height: 1.2;
+}
+
+.left-content h1 .english-name {
+  font-size: 20px;
+  font-weight: 400;
+  opacity: 1;
+  margin-left: 8px;
+  color: white;
 }
 
 .left-content .subtitle {

@@ -1,112 +1,111 @@
 <template>
   <div class="inventory-warning-container">
-    <!-- 标题区域 -->
-    <div class="page-title">
-      <el-icon><WarningFilled /></el-icon>
-      <span>库存预警管理</span>
+    <div class="page-header">
+      <h2 class="page-title">
+        <el-icon class="title-icon"><WarningFilled /></el-icon>
+        库存预警管理
+      </h2>
+      <p class="page-description">查看和管理库存预警信息，及时处理低库存情况</p>
     </div>
     
-    <!-- 操作区域 - 第二排 -->
-    <div class="search-section">
-      <div class="flex-between">
-        <div class="total-count">
-          共 <span class="text-primary">{{ totalWarnings }}</span> 条预警记录
-        </div>
-        <div class="action-buttons">
-          <el-dropdown>
+    <el-card class="modern-card">
+      <!-- 操作区域 -->
+      <div class="search-form">
+        <div class="search-row">
+          <div class="total-count">
+            共 <span class="text-primary">{{ totalWarnings }}</span> 条预警记录
+          </div>
+          <div class="search-actions">
             <el-button 
-              size="large"
-              class="export-button"
-            >
-              <el-icon><Download /></el-icon>
-              <span>导出</span>
-              <el-icon class="el-icon--right"><ArrowDown /></el-icon>
-            </el-button>
-            <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item @click="exportData">导出当前数据</el-dropdown-item>
-                <el-dropdown-item @click="showExportDialog">按日期导出</el-dropdown-item>
-                <el-dropdown-item @click="exportAllData">导出全部数据</el-dropdown-item>
-              </el-dropdown-menu>
-            </template>
-          </el-dropdown>
-        </div>
-      </div>
-    </div>
-    
-    <!-- 刷新按钮区域 - 第三排 -->
-    <div class="action-section">
-      <el-button 
-        type="primary" 
-        size="large" 
-        @click="refreshWarnings" 
-        :loading="loading"
-        class="refresh-button"
-      >
-        <el-icon><Refresh /></el-icon>
-        <span>刷新</span>
-      </el-button>
-    </div>
-    
-    <!-- 内容区域 -->
-    <div class="content-section">
-      <el-table 
-        :data="warnings" 
-        v-loading="loading" 
-        element-loading-text="加载中..."
-        style="width: 100%"
-        stripe
-        class="warning-table"
-      >
-        <el-table-column prop="materialName" label="材料名称" min-width="180" />
-        <el-table-column prop="currentStock" label="当前库存" width="120">
-          <template #default="scope">
-            <span :class="getStockClass(scope.row.currentStock)">{{ scope.row.currentStock }} kg</span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="avgDailyConsumption" label="日均消耗(kg)" width="150" />
-        <el-table-column label="预测库存趋势" min-width="200">
-          <template #default="scope">
-            <div class="prediction-chart">
-              <div 
-                v-for="(pred, index) in scope.row.predictions.slice(0, 5)" 
-                :key="index"
-                class="prediction-bar"
-                :style="{ height: getBarHeight(pred.predictedStock) + 'px', backgroundColor: getBarColor(pred.predictedStock) }"
-                :title="`${pred.date}: ${pred.predictedStock}kg`"
-              ></div>
-            </div>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="150" fixed="right">
-          <template #default="scope">
-            <el-button 
-              size="small" 
               type="primary" 
-              @click="handlePurchase(scope.row)"
-              class="purchase-button"
+              size="large" 
+              @click="refreshWarnings" 
+              :loading="loading"
+              class="modern-button"
             >
-              <el-icon><ShoppingCart /></el-icon>
-              <span>采购建议</span>
+              <el-icon><Refresh /></el-icon>
+              刷新
             </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-      
-      <div class="pagination-section" v-if="warnings.length > 0">
-        <el-pagination
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-          v-model:current-page="currentPage"
-          v-model:page-size="pageSize"
-          :page-sizes="[10, 20, 50]"
-          layout="total, sizes, prev, pager, next, jumper"
-          :total="totalWarnings"
-          class="warning-pagination"
-        >
-        </el-pagination>
+            <el-dropdown>
+              <el-button 
+                size="large"
+                class="modern-button"
+              >
+                <el-icon><Download /></el-icon>
+                导出
+                <el-icon class="el-icon--right"><ArrowDown /></el-icon>
+              </el-button>
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item @click="exportData">导出当前数据</el-dropdown-item>
+                  <el-dropdown-item @click="showExportDialog">按日期导出</el-dropdown-item>
+                  <el-dropdown-item @click="exportAllData">导出全部数据</el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
+          </div>
+        </div>
       </div>
-    </div>
+      
+      <!-- 内容区域 -->
+      <div class="content-section">
+        <el-table 
+          :data="warnings" 
+          v-loading="loading" 
+          element-loading-text="加载中..."
+          style="width: 100%"
+          class="modern-table"
+        >
+          <el-table-column prop="materialName" label="材料名称" min-width="180" />
+          <el-table-column prop="currentStock" label="当前库存" width="120">
+            <template #default="scope">
+              <span :class="getStockClass(scope.row.currentStock)">{{ scope.row.currentStock }} kg</span>
+            </template>
+          </el-table-column>
+          <el-table-column prop="avgDailyConsumption" label="日均消耗(kg)" width="150" />
+          <el-table-column label="预测库存趋势" min-width="200">
+            <template #default="scope">
+              <div class="prediction-chart">
+                <div 
+                  v-for="(pred, index) in scope.row.predictions.slice(0, 5)" 
+                  :key="index"
+                  class="prediction-bar"
+                  :style="{ height: getBarHeight(pred.predictedStock) + 'px', backgroundColor: getBarColor(pred.predictedStock) }"
+                  :title="`${pred.date}: ${pred.predictedStock}kg`"
+                ></div>
+              </div>
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" width="150" fixed="right">
+            <template #default="scope">
+              <el-button 
+                size="small" 
+                type="primary"
+                @click="handlePurchase(scope.row)"
+                class="modern-button"
+              >
+                <el-icon><ShoppingCart /></el-icon>
+                采购建议
+              </el-button>
+            </template>
+          </el-table-column>
+        </el-table>
+        
+        <div class="pagination-container" v-if="warnings.length > 0">
+          <el-pagination
+            @size-change="handleSizeChange"
+            @current-change="handleCurrentChange"
+            :current-page="currentPage"
+            :page-sizes="[10, 20, 50]"
+            :page-size="pageSize"
+            layout="total, sizes, prev, pager, next, jumper"
+            :total="totalWarnings"
+            class="modern-pagination"
+          >
+          </el-pagination>
+        </div>
+      </div>
+    </el-card>
     
     <!-- 导出日期筛选对话框 -->
     <el-dialog 
@@ -160,18 +159,18 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button size="large" @click="closeExportDialog" class="cancel-button">
+          <el-button size="large" @click="closeExportDialog" class="modern-button">
             <el-icon><Close /></el-icon>
-            <span>取消</span>
+            取消
           </el-button>
           <el-button 
             type="primary" 
             size="large" 
             @click="confirmExportByDate"
-            class="confirm-button"
+            class="modern-button"
           >
             <el-icon><Check /></el-icon>
-            <span>确定</span>
+            确定
           </el-button>
         </span>
       </template>
@@ -211,10 +210,10 @@
           <el-button 
             size="large" 
             @click="purchaseDialogVisible = false"
-            class="close-button"
+            class="modern-button"
           >
             <el-icon><Close /></el-icon>
-            <span>关闭</span>
+            关闭
           </el-button>
         </span>
       </template>
@@ -553,92 +552,90 @@ export default {
 
 <style scoped>
 .inventory-warning-container {
-  padding: 24px;
-  min-height: calc(100vh - 120px);
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+  background-color: var(--bg-color);
+  padding: var(--page-padding);
 }
 
-/* 标题样式 */
+.page-header {
+  margin-bottom: 32px;
+}
+
 .page-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 20px;
+  font-size: 24px;
   font-weight: 600;
   color: var(--text-primary);
   margin-bottom: 8px;
-}
-
-/* 搜索区域样式 - 第二排 */
-.search-section {
-  width: 100%;
-  margin-bottom: 16px;
-}
-
-.flex-between {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  width: 100%;
+  gap: 12px;
+}
+
+.title-icon {
+  font-size: 28px;
+  color: var(--primary-color);
+}
+
+.page-description {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.modern-card {
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--box-shadow-sm);
+  border: none;
+  overflow: hidden;
+  transition: var(--transition-all);
+}
+
+.modern-card:hover {
+  box-shadow: var(--box-shadow-md);
+}
+
+.search-form {
+  margin-bottom: 24px;
+}
+
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: space-between;
 }
 
 .total-count {
   font-size: 14px;
-  color: var(--text-secondary);
+  color: #64748B;
 }
 
 .total-count .text-primary {
-  color: var(--primary-color);
+  color: #0D9488;
   font-weight: 600;
 }
 
-/* 操作区域样式 - 第三排 */
-.action-section {
-  width: 100%;
-  margin-bottom: 20px;
-}
-
-.action-buttons {
+.search-actions {
   display: flex;
   gap: 12px;
 }
 
-.export-button,
-.refresh-button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  transition: var(--transition);
+.modern-button {
+  transition: var(--transition-all);
 }
 
-.export-button:hover,
-.refresh-button:hover {
+.modern-button:hover {
   transform: translateY(-1px);
 }
 
-/* 内容区域样式 */
 .content-section {
-  flex: 1;
-  min-height: 0;
   width: 100%;
 }
 
-.warning-table {
-  border-radius: var(--border-radius);
+.modern-table {
+  border-radius: var(--border-radius-md);
   overflow: hidden;
-  width: 100%;
-}
-
-.warning-table th {
-  font-weight: 600;
-  color: var(--text-secondary);
-  background-color: var(--background-light) !important;
-}
-
-.warning-table td {
-  color: var(--text-primary);
+  margin-bottom: 24px;
 }
 
 .prediction-chart {
@@ -674,17 +671,18 @@ export default {
   color: var(--success-color);
 }
 
-/* 分页样式 */
-.pagination-section {
-  margin-top: 24px;
+.pagination-container {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-color);
 }
 
-.warning-pagination {
+.modern-pagination {
   display: flex;
-  justify-content: flex-end;
-  gap: 8px;
+  align-items: center;
+  gap: var(--spacing-sm);
 }
 
 /* 导出对话框样式 */
@@ -732,15 +730,6 @@ export default {
   border-top: 1px solid var(--border-color);
 }
 
-.cancel-button,
-.confirm-button,
-.close-button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 24px;
-}
-
 /* 采购建议对话框样式 */
 .purchase-dialog {
   border-radius: var(--border-radius-lg);
@@ -777,27 +766,15 @@ export default {
   font-weight: 600;
 }
 
-.purchase-button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  transition: var(--transition);
-}
-
-.purchase-button:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--box-shadow-sm);
-}
-
 /* 响应式设计 */
 @media (max-width: 1200px) {
-  .flex-between {
+  .search-row {
     flex-direction: column;
     align-items: stretch;
     gap: 16px;
   }
   
-  .action-buttons {
+  .search-actions {
     justify-content: flex-start;
   }
 }
@@ -805,19 +782,17 @@ export default {
 @media (max-width: 768px) {
   .inventory-warning-container {
     padding: 16px;
-    min-height: calc(100vh - 100px);
   }
   
   .page-title {
     font-size: 18px;
   }
   
-  .action-buttons {
+  .search-actions {
     flex-direction: column;
   }
   
-  .export-button,
-  .refresh-button {
+  .modern-button {
     width: 100%;
     justify-content: center;
   }
@@ -826,7 +801,7 @@ export default {
     height: 100px;
   }
   
-  .pagination-section {
+  .pagination-container {
     justify-content: center;
   }
   
@@ -837,13 +812,6 @@ export default {
   
   .dialog-footer {
     flex-direction: column;
-  }
-  
-  .cancel-button,
-  .confirm-button,
-  .close-button {
-    width: 100%;
-    justify-content: center;
   }
   
   .purchase-item {

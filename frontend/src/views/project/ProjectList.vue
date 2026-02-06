@@ -1,83 +1,87 @@
 <template>
   <div class="project-list">
-    <div class="page-title">
-      <el-icon><OfficeBuilding /></el-icon>
-      <span>项目管理</span>
+    <div class="page-header">
+      <h2 class="page-title">
+        <el-icon class="title-icon"><OfficeBuilding /></el-icon>
+        项目管理
+      </h2>
+      <p class="page-description">管理项目信息，包括创建、编辑和监控项目状态</p>
     </div>
     
-    <el-card class="project-card">
+    <el-card class="modern-card">
       <!-- 搜索条件 -->
-      <div class="search-section mb-24">
-        <el-form :model="searchForm" class="search-form">
-          <div class="search-row">
-            <el-form-item label="项目名称" class="search-item">
-              <el-input 
-                v-model="searchForm.name" 
-                placeholder="项目名称" 
-                size="large"
-                class="search-input"
-              />
-            </el-form-item>
-            <el-form-item label="状态" class="search-item">
-              <el-select 
-                v-model="searchForm.status" 
-                placeholder="请选择状态" 
-                clearable
-                size="large"
-                class="search-select"
-              >
-                <el-option label="进行中" value="进行中"></el-option>
-                <el-option label="已完成" value="已完成"></el-option>
-                <el-option label="已暂停" value="已暂停"></el-option>
-              </el-select>
-            </el-form-item>
-            <div class="search-actions">
-              <el-button 
-                type="primary" 
-                size="large" 
-                @click="handleSearch"
-                class="search-button"
-              >
-                <el-icon><Search /></el-icon>
-                <span>搜索</span>
-              </el-button>
-              <el-button 
-                size="large" 
-                @click="handleReset"
-                class="reset-button"
-              >
-                <el-icon><Refresh /></el-icon>
-                <span>重置</span>
-              </el-button>
-            </div>
-            <div class="export-section">
-              <el-button 
-                type="success" 
-                size="large"
-                class="export-button"
-              >
-                <el-icon><Download /></el-icon>
-                <span>导出Excel</span>
-              </el-button>
-            </div>
+      <el-form 
+        :model="searchForm" 
+        class="search-form"
+      >
+        <div class="search-row">
+          <el-form-item label="项目名称" class="search-item">
+            <el-input 
+              v-model="searchForm.name" 
+              placeholder="请输入项目名称"
+              size="large"
+              class="modern-input"
+            ></el-input>
+          </el-form-item>
+          <el-form-item label="状态" class="search-item">
+            <el-select 
+              v-model="searchForm.status" 
+              placeholder="请选择状态" 
+              clearable
+              size="large"
+              class="modern-select"
+            >
+              <el-option label="进行中" value="进行中"></el-option>
+              <el-option label="已完成" value="已完成"></el-option>
+              <el-option label="已暂停" value="已暂停"></el-option>
+            </el-select>
+          </el-form-item>
+          <div class="search-actions">
+            <el-button 
+              @click="handleSearch"
+              size="large"
+              type="primary"
+              class="modern-button"
+            >
+              <el-icon><Search /></el-icon>
+              查询
+            </el-button>
+            <el-button 
+              @click="handleReset"
+              size="large"
+              class="modern-button"
+            >
+              <el-icon><Refresh /></el-icon>
+              重置
+            </el-button>
           </div>
-        </el-form>
-      </div>
+          <div class="export-section">
+            <el-button 
+              size="large"
+              type="success"
+              class="modern-button"
+            >
+              <el-icon><Download /></el-icon>
+              导出Excel
+            </el-button>
+          </div>
+        </div>
+      </el-form>
       
       <!-- 操作按钮区域 -->
       <div class="action-section mb-24">
         <div class="total-count">
-          共 <span class="text-primary">{{ total }}</span> 个项目
+          共 <span class="text-primary">{{ total }}</span> 条记录
         </div>
         <div class="action-buttons">
           <el-button 
-            type="primary" 
-            size="large" 
+            size="large"
+            type="primary"
+            class="modern-button"
             @click="handleAdd"
-            class="add-button"
           >
             <el-icon><Plus /></el-icon>
-            <span>新增项目</span>
+            新增项目
           </el-button>
         </div>
       </div>
@@ -87,9 +91,7 @@
         :data="tableData" 
         style="width: 100%" 
         v-loading="loading"
-        stripe
-        class="project-table"
-        :row-class-name="tableRowClassName"
+        class="modern-table"
       >
         <el-table-column prop="id" label="ID" width="80" />
         <el-table-column prop="name" label="项目名称" min-width="150" />
@@ -133,36 +135,36 @@
         </el-table-column>
         <el-table-column label="操作" width="250" fixed="right">
           <template #default="scope">
-            <div class="table-actions">
+            <div class="action-buttons">
               <el-button 
                 size="small" 
-                type="primary" 
-                link 
+                type="primary"
+                link
                 @click="handleViewDetail(scope.row)"
-                class="detail-button"
+                class="modern-button"
               >
                 <el-icon><View /></el-icon>
-                <span>详情</span>
+                详情
               </el-button>
               <el-button 
                 size="small" 
-                type="warning" 
-                link 
+                type="warning"
+                link
                 @click="handleEdit(scope.row)"
-                class="edit-button"
+                class="modern-button"
               >
                 <el-icon><Edit /></el-icon>
-                <span>编辑</span>
+                编辑
               </el-button>
               <el-button 
                 size="small" 
-                type="danger" 
-                link 
+                type="danger"
+                link
                 @click="handleDelete(scope.row)"
-                class="delete-button"
+                class="modern-button"
               >
                 <el-icon><Delete /></el-icon>
-                <span>删除</span>
+                删除
               </el-button>
             </div>
           </template>
@@ -170,16 +172,16 @@
       </el-table>
       
       <!-- 分页 -->
-      <div class="pagination-section mt-24">
+      <div class="pagination-container">
         <el-pagination
           @size-change="handleSizeChange"
           @current-change="handleCurrentChange"
-          v-model:current-page="currentPage"
-          v-model:page-size="pageSize"
+          :current-page="currentPage"
           :page-sizes="[10, 20, 50, 100]"
+          :page-size="pageSize"
           layout="total, sizes, prev, pager, next, jumper"
           :total="total"
-          class="project-pagination"
+          class="modern-pagination"
         >
         </el-pagination>
       </div>
@@ -367,19 +369,32 @@ export default {
   padding: var(--page-padding);
 }
 
-.page-title {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  font-size: var(--text-xl);
-  font-weight: var(--font-bold);
-  color: var(--text-primary);
-  margin-bottom: var(--spacing-lg);
-  padding-bottom: var(--spacing-md);
-  border-bottom: 1px solid var(--border-color);
+.page-header {
+  margin-bottom: 32px;
 }
 
-.project-card {
+.page-title {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.title-icon {
+  font-size: 28px;
+  color: var(--primary-color);
+}
+
+.page-description {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.modern-card {
   border-radius: var(--border-radius-lg);
   box-shadow: var(--box-shadow-sm);
   border: none;
@@ -387,56 +402,30 @@ export default {
   transition: var(--transition-all);
 }
 
-.project-card:hover {
+.modern-card:hover {
   box-shadow: var(--box-shadow-md);
 }
 
-.action-section {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: var(--spacing-lg);
-  background-color: var(--bg-card);
-  border-bottom: 1px solid var(--border-color);
-}
-
-.total-count {
-  font-size: var(--text-sm);
-  color: var(--text-secondary);
-}
-
-.total-count .text-primary {
-  color: var(--primary-color);
-  font-weight: var(--font-semibold);
-}
-
-.action-buttons {
-  display: flex;
-  gap: var(--spacing-sm);
-}
-
-.add-button {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-}
-
-.search-section {
-  padding: var(--spacing-lg);
-  background-color: var(--bg-card);
-  border-bottom: 1px solid var(--border-color);
-}
-
 .search-form {
-  width: 100%;
+  margin-bottom: 24px;
 }
 
 .search-row {
   display: flex;
   align-items: center;
-  gap: var(--spacing-lg);
+  gap: 16px;
   flex-wrap: wrap;
   justify-content: space-between;
+}
+
+.search-item {
+  flex: 1;
+  min-width: 250px;
+}
+
+.search-actions {
+  display: flex;
+  gap: 12px;
 }
 
 .export-section {
@@ -444,120 +433,76 @@ export default {
   align-items: center;
 }
 
-.search-item {
-  flex: 1;
-  min-width: 200px;
+.action-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding: 0 8px;
 }
 
-.search-input,
-.search-select {
-  width: 100%;
+.total-count {
+  font-size: 14px;
+  color: #64748B;
+}
+
+.total-count .text-primary {
+  color: #0D9488;
+  font-weight: 600;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 12px;
+}
+
+.modern-table {
   border-radius: var(--border-radius-md);
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+
+.pagination-container {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-color);
+}
+
+.modern-button {
   transition: var(--transition-all);
 }
 
-.search-input:focus,
-.search-select:focus {
-  box-shadow: 0 0 0 2px rgba(0, 174, 66, 0.2);
-}
-
-.search-actions {
-  display: flex;
-  gap: var(--spacing-sm);
-}
-
-.search-button,
-.reset-button {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-}
-
-.project-table {
-  border-radius: var(--border-radius-md);
-  overflow: hidden;
-}
-
-.table-row-even {
-  background-color: var(--bg-card);
-}
-
-.table-row-odd {
-  background-color: var(--bg-color);
+.modern-button:hover {
+  transform: translateY(-1px);
 }
 
 .status-tag {
   padding: 4px 8px;
-  font-size: var(--text-xs);
-  border-radius: var(--border-radius-full);
+  font-size: 12px;
+  border-radius: 100px;
 }
 
 .budget-status-tag {
   padding: 4px 8px;
-  font-size: var(--text-xs);
-  border-radius: var(--border-radius-full);
+  font-size: 12px;
+  border-radius: 100px;
 }
 
 .description-text {
-  font-size: var(--text-sm);
+  font-size: 14px;
   color: var(--text-secondary);
   line-height: 1.4;
 }
 
 .budget-text,
 .actual-cost-text {
-  font-size: var(--text-sm);
-  font-weight: var(--font-medium);
-}
-
-.table-actions {
-  display: flex;
-  gap: var(--spacing-sm);
-}
-
-.detail-button,
-.edit-button,
-.delete-button {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  transition: var(--transition-all);
-}
-
-.detail-button:hover {
-  color: var(--primary-color);
-}
-
-.edit-button:hover {
-  color: var(--warning-color);
-}
-
-.delete-button:hover {
-  color: var(--danger-color);
-}
-
-.pagination-section {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  padding: var(--spacing-lg);
-  background-color: var(--bg-card);
-  border-top: 1px solid var(--border-color);
-}
-
-.project-pagination {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
+  font-size: 14px;
+  font-weight: 500;
 }
 
 @media (max-width: 768px) {
-  .action-section {
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--spacing-md);
-  }
-  
   .search-row {
     flex-direction: column;
     align-items: stretch;
@@ -567,11 +512,17 @@ export default {
     min-width: 100%;
   }
   
+  .action-section {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+  
   .action-buttons {
     justify-content: center;
   }
   
-  .pagination-section {
+  .pagination-container {
     justify-content: center;
   }
 }

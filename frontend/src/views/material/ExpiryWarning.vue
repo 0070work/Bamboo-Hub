@@ -1,60 +1,58 @@
 <template>
   <div class="expiry-warning">
-    <!-- 标题区域 -->
-    <div class="page-title">
-      <el-icon><Warning /></el-icon>
-      <span>材料过期预警</span>
+    <div class="page-header">
+      <h2 class="page-title">
+        <el-icon class="title-icon"><Warning /></el-icon>
+        材料过期预警
+      </h2>
+      <p class="page-description">查看和管理即将过期和已过期的材料</p>
     </div>
     
-    <!-- 操作区域 - 第二排 -->
-    <div class="search-section">
-      <div class="flex-between">
-        <div class="total-count">
-          共 <span class="text-primary">{{ activeTab === 'expiring' ? expiringTotal : expiredTotal }}</span> 条记录
-        </div>
-        <div class="action-buttons gap-12">
-          <el-dropdown>
-            <el-button type="success" size="large" class="export-button">
-              <el-icon><Download /></el-icon>
-              <span>导出Excel</span>
-              <el-icon class="el-icon--right"><ArrowDown /></el-icon>
+    <el-card class="modern-card">
+      <!-- 操作区域 -->
+      <div class="search-form">
+        <div class="search-row">
+          <div class="total-count">
+            共 <span class="text-primary">{{ activeTab === 'expiring' ? expiringTotal : expiredTotal }}</span> 条记录
+          </div>
+          <div class="search-actions">
+            <el-button 
+              type="primary" 
+              size="large" 
+              @click="refreshData"
+              class="modern-button"
+            >
+              <el-icon><Refresh /></el-icon>
+              刷新
             </el-button>
-            <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item @click="exportData(activeTab)">
-                  <el-icon><Document /></el-icon>
-                  导出当前数据
-                </el-dropdown-item>
-                <el-dropdown-item @click="showExportDialog">
-                  <el-icon><Calendar /></el-icon>
-                  按日期导出
-                </el-dropdown-item>
-                <el-dropdown-item @click="exportAllData">
-                  <el-icon><DataAnalysis /></el-icon>
-                  导出全部数据
-                </el-dropdown-item>
-              </el-dropdown-menu>
-            </template>
-          </el-dropdown>
+            <el-dropdown>
+              <el-button size="large" class="modern-button">
+                <el-icon><Download /></el-icon>
+                导出Excel
+                <el-icon class="el-icon--right"><ArrowDown /></el-icon>
+              </el-button>
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item @click="exportData(activeTab)">
+                    <el-icon><Document /></el-icon>
+                    导出当前数据
+                  </el-dropdown-item>
+                  <el-dropdown-item @click="showExportDialog">
+                    <el-icon><Calendar /></el-icon>
+                    按日期导出
+                  </el-dropdown-item>
+                  <el-dropdown-item @click="exportAllData">
+                    <el-icon><DataAnalysis /></el-icon>
+                    导出全部数据
+                  </el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
+          </div>
         </div>
       </div>
-    </div>
-    
-    <!-- 刷新按钮区域 - 第三排 -->
-    <div class="action-section">
-      <el-button 
-        type="primary" 
-        size="large" 
-        @click="refreshData"
-        class="refresh-button"
-      >
-        <el-icon><Refresh /></el-icon>
-        <span>刷新</span>
-      </el-button>
-    </div>
-    
-    <!-- 标签页内容 -->
-    <div class="content-section">
+      
+      <!-- 标签页内容 -->
       <el-tabs v-model="activeTab" @tab-change="handleTabChange" class="modern-tabs">
         <el-tab-pane label="即将过期" name="expiring">
           <el-alert
@@ -70,7 +68,7 @@
             :data="expiringMaterials" 
             v-loading="expiringLoading" 
             style="width: 100%"
-            stripe
+            class="modern-table"
           >
             <el-table-column prop="id" label="ID" width="80" />
             <el-table-column prop="name" label="材料名称" min-width="120" />
@@ -95,7 +93,7 @@
           </el-table>
           
           <!-- 分页 -->
-          <div class="pagination-section">
+          <div class="pagination-container">
             <el-pagination
               v-model:current-page="expiringPage"
               v-model:page-size="expiringPageSize"
@@ -104,7 +102,7 @@
               layout="total, sizes, prev, pager, next, jumper"
               @size-change="handleExpiringSizeChange"
               @current-change="handleExpiringCurrentChange"
-              class="material-pagination"
+              class="modern-pagination"
             />
           </div>
         </el-tab-pane>
@@ -123,7 +121,7 @@
             :data="expiredMaterials" 
             v-loading="expiredLoading" 
             style="width: 100%"
-            stripe
+            class="modern-table"
           >
             <el-table-column prop="id" label="ID" width="80" />
             <el-table-column prop="name" label="材料名称" min-width="120" />
@@ -145,7 +143,7 @@
           </el-table>
           
           <!-- 分页 -->
-          <div class="pagination-section">
+          <div class="pagination-container">
             <el-pagination
               v-model:current-page="expiredPage"
               v-model:page-size="expiredPageSize"
@@ -154,12 +152,12 @@
               layout="total, sizes, prev, pager, next, jumper"
               @size-change="handleExpiredSizeChange"
               @current-change="handleExpiredCurrentChange"
-              class="material-pagination"
+              class="modern-pagination"
             />
           </div>
         </el-tab-pane>
       </el-tabs>
-    </div>
+    </el-card>
     
     <!-- 导出日期筛选对话框 -->
     <el-dialog 
@@ -656,101 +654,104 @@ export default {
 
 <style scoped>
 .expiry-warning {
-  padding: 24px;
-  min-height: calc(100vh - 120px);
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+  background-color: var(--bg-color);
+  padding: var(--page-padding);
 }
 
-/* 标题样式 */
+.page-header {
+  margin-bottom: 32px;
+}
+
 .page-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 20px;
+  font-size: 24px;
   font-weight: 600;
   color: var(--text-primary);
   margin-bottom: 8px;
-}
-
-/* 搜索区域样式 - 第二排 */
-.search-section {
-  width: 100%;
-  margin-bottom: 16px;
-}
-
-.flex-between {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  width: 100%;
+  gap: 12px;
+}
+
+.title-icon {
+  font-size: 28px;
+  color: var(--primary-color);
+}
+
+.page-description {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.modern-card {
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--box-shadow-sm);
+  border: none;
+  overflow: hidden;
+  transition: var(--transition-all);
+}
+
+.modern-card:hover {
+  box-shadow: var(--box-shadow-md);
+}
+
+.search-form {
+  margin-bottom: 24px;
+}
+
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: space-between;
 }
 
 .total-count {
   font-size: 14px;
-  color: var(--text-secondary);
+  color: #64748B;
 }
 
-/* 操作区域样式 - 第三排 */
-.action-section {
-  width: 100%;
-  margin-bottom: 20px;
+.total-count .text-primary {
+  color: #0D9488;
+  font-weight: 600;
 }
 
-.action-buttons {
+.search-actions {
   display: flex;
   gap: 12px;
 }
 
-.export-button,
-.refresh-button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  transition: var(--transition);
+.modern-button {
+  transition: var(--transition-all);
 }
 
-.export-button:hover,
-.refresh-button:hover {
+.modern-button:hover {
   transform: translateY(-1px);
 }
 
-/* 内容区域样式 */
 .content-section {
-  flex: 1;
-  min-height: 0;
   width: 100%;
 }
 
-/* 表格样式 */
-.el-table {
-  border-radius: var(--border-radius);
+.modern-table {
+  border-radius: var(--border-radius-md);
   overflow: hidden;
-  width: 100%;
+  margin-bottom: 24px;
 }
 
-.el-table th {
-  font-weight: 600;
-  color: var(--text-secondary);
-  background-color: var(--background-light) !important;
-}
-
-.el-table td {
-  color: var(--text-primary);
-}
-
-/* 分页样式 */
-.pagination-section {
-  margin-top: 24px;
+.pagination-container {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-color);
 }
 
-.material-pagination {
+.modern-pagination {
   display: flex;
-  justify-content: flex-end;
-  gap: 8px;
+  align-items: center;
+  gap: var(--spacing-sm);
 }
 
 /* 导出对话框样式 */
@@ -779,13 +780,13 @@ export default {
 
 /* 响应式设计 */
 @media (max-width: 1200px) {
-  .flex-between {
+  .search-row {
     flex-direction: column;
     align-items: stretch;
     gap: 16px;
   }
   
-  .action-buttons {
+  .search-actions {
     justify-content: flex-start;
   }
 }
@@ -793,7 +794,6 @@ export default {
 @media (max-width: 768px) {
   .expiry-warning {
     padding: 16px;
-    min-height: calc(100vh - 100px);
   }
   
   .page-title {
@@ -805,12 +805,11 @@ export default {
     gap: 8px;
   }
   
-  .action-buttons {
+  .search-actions {
     flex-direction: column;
   }
   
-  .export-button,
-  .refresh-button {
+  .modern-button {
     width: 100%;
     justify-content: center;
   }
@@ -824,7 +823,7 @@ export default {
     padding: 10px 8px;
   }
   
-  .pagination-section {
+  .pagination-container {
     justify-content: center;
   }
 }

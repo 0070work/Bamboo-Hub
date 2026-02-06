@@ -27,91 +27,90 @@
       </div>
     </div>
 
-    <!-- 每日报告摘要区域（仅管理员可见） -->
-    <div class="daily-report-container" v-if="currentUser.role === 'admin'">
-      <el-card class="modern-card">
-        <template #header>
-          <div class="card-header">
-            <span class="card-title">
-              <el-icon><Calendar /></el-icon>
-              每日报告摘要
-            </span>
-            <div class="header-actions">
-              <el-button 
-                @click="goToDailyReport"
-                class="modern-button primary"
-              >
-                <el-icon><Document /></el-icon>
-                查看完整报告
-              </el-button>
+    <!-- 每日报告摘要和材料分类区域（仅管理员可见） -->
+    <div class="report-category-grid" v-if="currentUser.role === 'admin'">
+      <!-- 每日报告摘要 - 左侧，占二分之一 -->
+      <div class="daily-report-container">
+        <el-card class="modern-card fixed-height-card">
+          <template #header>
+            <div class="card-header">
+              <span class="card-title">
+                <el-icon><Calendar /></el-icon>
+                每日报告摘要
+              </span>
+              <div class="header-actions">
+                <el-button 
+                  @click="goToDailyReport"
+                  class="modern-button primary"
+                >
+                  <el-icon><Document /></el-icon>
+                  查看完整报告
+                </el-button>
+              </div>
+            </div>
+          </template>
+          <div class="daily-report-content">
+            <div class="stat-grid">
+              <el-card class="modern-stat-card">
+                <div class="stat-icon">
+                  <el-icon class="icon-lg"><ArrowUp /></el-icon>
+                </div>
+                <div class="stat-content">
+                  <div class="stat-title">入库数量</div>
+                  <div class="stat-value">{{ dailyReportData.totalInbound || 0 }}</div>
+                  <div class="stat-desc">今日入库</div>
+                </div>
+              </el-card>
+              <el-card class="modern-stat-card">
+                <div class="stat-icon">
+                  <el-icon class="icon-lg"><ArrowDown /></el-icon>
+                </div>
+                <div class="stat-content">
+                  <div class="stat-title">出库数量</div>
+                  <div class="stat-value">{{ dailyReportData.totalOutbound || 0 }}</div>
+                  <div class="stat-desc">今日出库</div>
+                </div>
+              </el-card>
+              <el-card class="modern-stat-card">
+                <div class="stat-icon">
+                  <el-icon class="icon-lg"><TrendCharts /></el-icon>
+                </div>
+                <div class="stat-content">
+                  <div class="stat-title">库存净变</div>
+                  <div class="stat-value">{{ dailyReportData.totalStockChange || 0 }}</div>
+                  <div class="stat-desc">入库-出库</div>
+                </div>
+              </el-card>
+              <el-card class="modern-stat-card">
+                <div class="stat-icon">
+                  <el-icon class="icon-lg"><Timer /></el-icon>
+                </div>
+                <div class="stat-content">
+                  <div class="stat-title">待审批</div>
+                  <div class="stat-value">{{ dailyReportData.pendingApplications || 0 }}</div>
+                  <div class="stat-desc">待处理申请</div>
+                </div>
+              </el-card>
             </div>
           </div>
-        </template>
-        <div class="daily-report-content">
-          <div class="stat-grid">
-            <el-card class="modern-stat-card">
-              <div class="stat-icon">
-                <el-icon class="icon-lg"><ArrowUp /></el-icon>
-              </div>
-              <div class="stat-content">
-                <div class="stat-title">入库数量</div>
-                <div class="stat-value">{{ dailyReportData.totalInbound || 0 }}</div>
-                <div class="stat-desc">今日入库</div>
-              </div>
-            </el-card>
-            <el-card class="modern-stat-card">
-              <div class="stat-icon">
-                <el-icon class="icon-lg"><ArrowDown /></el-icon>
-              </div>
-              <div class="stat-content">
-                <div class="stat-title">出库数量</div>
-                <div class="stat-value">{{ dailyReportData.totalOutbound || 0 }}</div>
-                <div class="stat-desc">今日出库</div>
-              </div>
-            </el-card>
-            <el-card class="modern-stat-card">
-              <div class="stat-icon">
-                <el-icon class="icon-lg"><TrendCharts /></el-icon>
-              </div>
-              <div class="stat-content">
-                <div class="stat-title">库存净变</div>
-                <div class="stat-value">{{ dailyReportData.totalStockChange || 0 }}</div>
-                <div class="stat-desc">入库-出库</div>
-              </div>
-            </el-card>
-            <el-card class="modern-stat-card">
-              <div class="stat-icon">
-                <el-icon class="icon-lg"><Timer /></el-icon>
-              </div>
-              <div class="stat-content">
-                <div class="stat-title">待审批</div>
-                <div class="stat-value">{{ dailyReportData.pendingApplications || 0 }}</div>
-                <div class="stat-desc">待处理申请</div>
-              </div>
-            </el-card>
-            <el-card class="modern-stat-card">
-              <div class="stat-icon">
-                <el-icon class="icon-lg"><CheckCircle /></el-icon>
-              </div>
-              <div class="stat-content">
-                <div class="stat-title">已批准</div>
-                <div class="stat-value">{{ dailyReportData.approvedApplications || 0 }}</div>
-                <div class="stat-desc">今日批准</div>
-              </div>
-            </el-card>
-            <el-card class="modern-stat-card">
-              <div class="stat-icon">
-                <el-icon class="icon-lg"><Operation /></el-icon>
-              </div>
-              <div class="stat-content">
-                <div class="stat-title">活跃项目</div>
-                <div class="stat-value">{{ dailyReportData.activeProjects || 0 }}</div>
-                <div class="stat-desc">进行中项目</div>
-              </div>
-            </el-card>
-          </div>
-        </div>
-      </el-card>
+        </el-card>
+      </div>
+
+      <!-- 材料分类图表 - 右侧，占二分之一 -->
+      <div class="category-chart-container">
+        <el-card class="chart-card fixed-height-card">
+          <template #header>
+            <div class="chart-header">
+              <span class="chart-title">材料分类</span>
+              <el-button size="small" type="text" class="chart-action">
+                <el-icon><Download /></el-icon>
+                <span>导出</span>
+              </el-button>
+            </div>
+          </template>
+          <div ref="categoryChartRef" class="chart-container"></div>
+        </el-card>
+      </div>
     </div>
 
     <!-- 概览卡片区域 -->
@@ -151,31 +150,56 @@
 
     <!-- 图表和数据区域 -->
     <div class="charts-grid">
-      <!-- AI预测库存变化趋势图表 -->
+      <!-- AI库存预测图表 -->
       <el-card class="chart-card">
         <template #header>
           <div class="chart-header">
             <span class="chart-title">
               <el-icon><TrendCharts /></el-icon>
-              {{ chartTitle }}
+              AI库存预测
             </span>
           </div>
         </template>
         <div ref="chartRef" class="chart-wrapper"></div>
       </el-card>
 
-      <!-- 材料分类图表 -->
-      <el-card class="chart-card">
+      <!-- 快捷操作 - 改为每日报告摘要的形式 -->
+      <el-card class="chart-card quick-actions-card">
         <template #header>
           <div class="chart-header">
-            <span class="chart-title">材料分类</span>
-            <el-button size="small" type="text" class="chart-action">
-              <el-icon><Download /></el-icon>
-              <span>导出</span>
-            </el-button>
+            <span class="chart-title">
+              <el-icon><Operation /></el-icon>
+              快捷操作
+            </span>
           </div>
         </template>
-        <div ref="categoryChartRef" class="chart-container"></div>
+        <div class="quick-actions-grid">
+          <div
+            v-for="action in quickActions"
+            :key="action.key"
+            class="quick-action-item"
+            :class="`action-${action.type}`"
+            @click="handleQuickAction(action)"
+          >
+            <div class="quick-action-icon">
+              <el-icon v-if="action.icon === 'Plus'">
+                <Plus />
+              </el-icon>
+              <el-icon v-else-if="action.icon === 'Check'">
+                <Check />
+              </el-icon>
+              <el-icon v-else-if="action.icon === 'Edit'">
+                <Edit />
+              </el-icon>
+              <el-icon v-else-if="action.icon === 'Document'">
+                <Document />
+              </el-icon>
+            </div>
+            <div class="quick-action-content">
+              <div class="quick-action-title">{{ action.title }}</div>
+            </div>
+          </div>
+        </div>
       </el-card>
 
       <!-- 最近活动 -->
@@ -197,10 +221,18 @@
             :class="`activity-${activity.type}`"
           >
             <div class="activity-icon">
-              <el-icon v-if="activity.icon === 'Check'"><Check /></el-icon>
-              <el-icon v-else-if="activity.icon === 'Plus'"><Plus /></el-icon>
-              <el-icon v-else-if="activity.icon === 'Delete'"><Delete /></el-icon>
-              <el-icon v-else-if="activity.icon === 'Warning'"><Warning /></el-icon>
+              <el-icon v-if="activity.icon === 'Check'">
+                <Check />
+              </el-icon>
+              <el-icon v-else-if="activity.icon === 'Plus'">
+                <Plus />
+              </el-icon>
+              <el-icon v-else-if="activity.icon === 'Delete'">
+                <Delete />
+              </el-icon>
+              <el-icon v-else-if="activity.icon === 'Warning'">
+                <Warning />
+              </el-icon>
             </div>
             <div class="activity-content">
               <div class="activity-title">{{ activity.title }}</div>
@@ -253,27 +285,6 @@
           </div>
         </div>
       </el-card>
-    </div>
-
-    <!-- 快捷操作区域 -->
-    <div class="quick-actions">
-      <h2 class="section-title">快捷操作</h2>
-      <div class="action-buttons">
-        <el-button
-          v-for="action in quickActions"
-          :key="action.key"
-          :type="action.type"
-          size="large"
-          class="action-button"
-          @click="handleQuickAction(action)"
-        >
-          <el-icon :size="20" v-if="action.icon === 'Plus'"><Plus /></el-icon>
-          <el-icon :size="20" v-else-if="action.icon === 'Check'"><Check /></el-icon>
-          <el-icon :size="20" v-else-if="action.icon === 'Edit'"><Edit /></el-icon>
-          <el-icon :size="20" v-else-if="action.icon === 'Document'"><Document /></el-icon>
-          <span>{{ action.title }}</span>
-        </el-button>
-      </div>
     </div>
   </div>
 </template>
@@ -721,6 +732,18 @@ export default {
     const updateCategoryChart = () => {
       if (!categoryChart) return
       
+      // 计算总数值
+      const totalValue = 35 + 25 + 15 + 15 + 10
+      
+      // 准备带有百分比的数据
+      const chartData = [
+        { value: 35, name: 'PLA', percent: ((35 / totalValue) * 100).toFixed(1), itemStyle: { color: '#059669' } },
+        { value: 25, name: 'ABS', percent: ((25 / totalValue) * 100).toFixed(1), itemStyle: { color: '#F97316' } },
+        { value: 15, name: 'PETG', percent: ((15 / totalValue) * 100).toFixed(1), itemStyle: { color: '#0D9488' } },
+        { value: 15, name: 'TPU', percent: ((15 / totalValue) * 100).toFixed(1), itemStyle: { color: '#8B5CF6' } },
+        { value: 10, name: '其他', percent: ((10 / totalValue) * 100).toFixed(1), itemStyle: { color: '#64748B' } }
+      ]
+      
       const option = {
         tooltip: {
           trigger: 'item',
@@ -728,7 +751,9 @@ export default {
           borderColor: '#E2E8F0',
           borderWidth: 1,
           textStyle: {
-            color: '#1E293B'
+            color: '#1E293B',
+            fontSize: 14,
+            fontWeight: 'bold'
           },
           formatter: '{b}: {c} ({d}%)'
         },
@@ -737,23 +762,37 @@ export default {
           right: 10,
           top: 'center',
           textStyle: {
-            color: '#64748B'
+            color: '#64748B',
+            fontSize: 14,
+            fontWeight: 'bold'
+          },
+          formatter: function(name) {
+            const item = chartData.find(item => item.name === name)
+            return item ? `${name} (${item.percent}%)` : name
           }
         },
         series: [
           {
             name: '材料分类',
             type: 'pie',
-            radius: ['40%', '70%'],
+            radius: ['30%', '80%'],
+            center: ['40%', '50%'],
             avoidLabelOverlap: false,
             itemStyle: {
               borderRadius: 10,
               borderColor: '#fff',
-              borderWidth: 2
+              borderWidth: 2,
+              shadowBlur: 10,
+              shadowOffsetX: 0,
+              shadowColor: 'rgba(0, 0, 0, 0.1)'
             },
             label: {
-              show: false,
-              position: 'center'
+              show: true,
+              position: 'outside',
+              formatter: '{b}: {d}%',
+              fontSize: 14,
+              color: '#64748B',
+              fontWeight: 'bold'
             },
             emphasis: {
               label: {
@@ -761,18 +800,23 @@ export default {
                 fontSize: '18',
                 fontWeight: 'bold',
                 color: '#1E293B'
+              },
+              itemStyle: {
+                shadowBlur: 20,
+                shadowOffsetX: 0,
+                shadowColor: 'rgba(0, 0, 0, 0.2)'
               }
             },
             labelLine: {
-              show: false
+              show: true,
+              length: 20,
+              length2: 25,
+              lineStyle: {
+                color: '#CBD5E1',
+                width: 1.5
+              }
             },
-            data: [
-              { value: 35, name: 'PLA', itemStyle: { color: '#059669' } },
-              { value: 25, name: 'ABS', itemStyle: { color: '#F97316' } },
-              { value: 15, name: 'PETG', itemStyle: { color: '#0D9488' } },
-              { value: 15, name: 'TPU', itemStyle: { color: '#8B5CF6' } },
-              { value: 10, name: '其他', itemStyle: { color: '#64748B' } }
-            ]
+            data: chartData
           }
         ]
       }
@@ -893,9 +937,55 @@ export default {
   gap: 8px;
 }
 
-/* 每日报告 */
-.daily-report-container {
+/* 每日报告和材料分类网格布局 */
+.report-category-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
   margin-bottom: 32px;
+}
+
+.daily-report-container {
+  margin-bottom: 0;
+}
+
+.category-chart-container {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 固定高度卡片 */
+.fixed-height-card {
+  height: 480px;
+  display: flex;
+  flex-direction: column;
+}
+
+.fixed-height-card .el-card__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.daily-report-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.stat-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+/* 增大图表容器尺寸 */
+.chart-container {
+  height: 100%;
+  min-height: 360px;
+  width: 100%;
+  margin-top: 50px;
 }
 
 .modern-card {
@@ -1115,8 +1205,79 @@ export default {
 }
 
 .chart-container {
-  height: 320px;
+  height: 100%;
+  min-height: 240px;
   width: 100%;
+}
+
+/* 快捷操作卡片样式 */
+.quick-actions-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.quick-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  flex: 1;
+}
+
+.quick-action-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 8px;
+  border: 1px solid #E7E5E4;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+  transition: all 0.3s;
+  cursor: pointer;
+}
+
+.quick-action-item:hover {
+  box-shadow: 0 2px 12px 0 rgba(0,0,0,0.1);
+  transform: translateY(-2px);
+}
+
+.quick-action-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.action-primary .quick-action-icon {
+  background-color: #EFF6FF;
+  color: #3B82F6;
+}
+
+.action-success .quick-action-icon {
+  background-color: #ECFDF5;
+  color: #059669;
+}
+
+.action-warning .quick-action-icon {
+  background-color: #FFFBEB;
+  color: #F97316;
+}
+
+.action-info .quick-action-icon {
+  background-color: #F8FAFC;
+  color: #64748B;
+}
+
+.quick-action-content {
+  flex: 1;
+}
+
+.quick-action-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1E293B;
 }
 
 /* 活动列表 */
@@ -1248,38 +1409,7 @@ export default {
   padding: 40px 0;
 }
 
-/* 快捷操作 */
-.quick-actions {
-  margin-bottom: 32px;
-}
 
-.section-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #1E293B;
-  margin-bottom: 16px;
-}
-
-.action-buttons {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 16px;
-}
-
-.action-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  height: 64px;
-  border-radius: 12px;
-  transition: all 0.3s ease;
-}
-
-.action-button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-}
 
 /* 动画 */
 .count-up-enter-active,
@@ -1312,6 +1442,11 @@ export default {
 
   .date-picker {
     flex: 1;
+  }
+
+  /* 每日报告和材料分类网格在小屏幕上改为垂直排列 */
+  .report-category-grid {
+    grid-template-columns: 1fr;
   }
 
   .stat-grid {

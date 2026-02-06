@@ -3,7 +3,7 @@
     <div class="page-header">
       <h2 class="page-title">
         <el-icon class="title-icon"><View /></el-icon>
-        项目详情
+        {{ projectDetail.name || '项目详情' }}
       </h2>
       <p class="page-description">查看项目的详细信息和统计数据</p>
       <el-button 
@@ -233,7 +233,39 @@ export default {
 
 <style scoped>
 .project-detail {
-  padding: 20px;
+  background-color: var(--bg-color);
+  padding: var(--page-padding);
+}
+
+.page-header {
+  margin-bottom: var(--spacing-xl);
+}
+
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  font-size: var(--text-xl);
+  font-weight: var(--font-bold);
+  color: var(--text-primary);
+  margin-bottom: var(--spacing-md);
+  padding-bottom: var(--spacing-md);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.title-icon {
+  font-size: var(--text-lg);
+  color: var(--primary-color);
+}
+
+.page-description {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  margin-bottom: var(--spacing-lg);
+}
+
+.back-button {
+  margin-top: var(--spacing-sm);
 }
 
 .statistic-card {

@@ -3,61 +3,78 @@
     <div class="page-header">
       <h2 class="page-title">
         <el-icon class="title-icon"><Document /></el-icon>
-        我的耗材申请
+        我的申请
       </h2>
       <p class="page-description">查看和管理您提交的耗材申请记录</p>
-      <el-button 
-        @click="handleAdd"
-        class="modern-button primary"
-      >
-        <el-icon><Plus /></el-icon>
-        申请耗材
-      </el-button>
     </div>
     
     <el-card class="modern-card">
       <!-- 搜索条件 -->
       <el-form 
-        :inline="true" 
         :model="searchForm" 
         class="search-form"
       >
-        <el-form-item label="材料名称" class="search-item">
-          <el-input 
-            v-model="searchForm.materialName" 
-            placeholder="请输入材料名称"
-            class="modern-input"
-          ></el-input>
-        </el-form-item>
-        <el-form-item label="状态" class="search-item">
-          <el-select 
-            v-model="searchForm.status" 
-            placeholder="请选择状态" 
-            clearable
-            class="modern-select"
-          >
-            <el-option label="待审批" value="待审批"></el-option>
-            <el-option label="已批准" value="已批准"></el-option>
-            <el-option label="已拒绝" value="已拒绝"></el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item class="search-actions">
-          <el-button 
-            @click="handleSearch"
-            class="modern-button primary"
-          >
-            <el-icon><Search /></el-icon>
-            查询
-          </el-button>
-          <el-button 
-            @click="handleReset"
-            class="modern-button"
-          >
-            <el-icon><Refresh /></el-icon>
-            重置
-          </el-button>
-        </el-form-item>
+        <div class="search-row">
+          <el-form-item label="材料名称" class="search-item">
+            <el-input 
+              v-model="searchForm.materialName" 
+              placeholder="请输入材料名称"
+              size="large"
+              class="modern-input"
+            ></el-input>
+          </el-form-item>
+          <el-form-item label="状态" class="search-item">
+            <el-select 
+              v-model="searchForm.status" 
+              placeholder="请选择状态" 
+              clearable
+              size="large"
+              class="modern-select"
+            >
+              <el-option label="待审批" value="待审批"></el-option>
+              <el-option label="已批准" value="已批准"></el-option>
+              <el-option label="已拒绝" value="已拒绝"></el-option>
+            </el-select>
+          </el-form-item>
+          <div class="search-actions">
+            <el-button 
+              @click="handleSearch"
+              size="large"
+              type="primary"
+              class="modern-button"
+            >
+              <el-icon><Search /></el-icon>
+              查询
+            </el-button>
+            <el-button 
+              @click="handleReset"
+              size="large"
+              class="modern-button"
+            >
+              <el-icon><Refresh /></el-icon>
+              重置
+            </el-button>
+          </div>
+          <div class="action-buttons">
+            <el-button 
+              @click="handleAdd"
+              size="large"
+              type="primary"
+              class="modern-button"
+            >
+              <el-icon><Plus /></el-icon>
+              申请耗材
+            </el-button>
+          </div>
+        </div>
       </el-form>
+      
+      <!-- 操作按钮区域 -->
+      <div class="action-section mb-24">
+        <div class="total-count">
+          共 <span class="text-primary">{{ total }}</span> 条记录
+        </div>
+      </div>
       
       <!-- 申请列表 -->
       <el-table 
@@ -91,6 +108,8 @@
           <template #default="scope">
             <el-button 
               size="small" 
+              type="primary"
+              link
               @click="handleView(scope.row)"
               class="modern-button"
             >
@@ -257,13 +276,143 @@ export default {
 </script>
 
 <style scoped>
-.card-header {
+.my-application-list {
+  background-color: var(--bg-color);
+  padding: var(--page-padding);
+}
+
+.page-header {
+  margin-bottom: 32px;
+}
+
+.page-title {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.title-icon {
+  font-size: 28px;
+  color: var(--primary-color);
+}
+
+.page-description {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.modern-card {
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--box-shadow-sm);
+  border: none;
+  overflow: hidden;
+  transition: var(--transition-all);
+}
+
+.modern-card:hover {
+  box-shadow: var(--box-shadow-md);
+}
+
+.search-form {
+  margin-bottom: 24px;
+}
+
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.search-item {
+  flex: 1;
+  min-width: 250px;
+}
+
+.search-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.action-section {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  margin-bottom: 24px;
+  padding: 0 8px;
 }
 
-.demo-form-inline {
-  margin-bottom: 20px;
+.total-count {
+  font-size: 14px;
+  color: #64748B;
+}
+
+.total-count .text-primary {
+  color: #0D9488;
+  font-weight: 600;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 12px;
+}
+
+.modern-table {
+  border-radius: var(--border-radius-md);
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+
+.pagination-container {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-color);
+}
+
+.modern-button {
+  transition: var(--transition-all);
+}
+
+.modern-button:hover {
+  transform: translateY(-1px);
+}
+
+.status-tag {
+  padding: 4px 8px;
+  font-size: 12px;
+  border-radius: 100px;
+}
+
+@media (max-width: 768px) {
+  .search-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .search-item {
+    min-width: 100%;
+  }
+  
+  .action-section {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+  
+  .action-buttons {
+    justify-content: center;
+  }
+  
+  .pagination-container {
+    justify-content: center;
+  }
 }
 </style>

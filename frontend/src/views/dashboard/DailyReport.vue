@@ -1,20 +1,20 @@
 <template>
   <div class="daily-report">
-    <!-- 标题区域 -->
-    <div class="page-title">
-      <el-icon><DataAnalysis /></el-icon>
-      <span>每日报告</span>
+    <div class="page-header">
+      <h2 class="page-title">
+        <el-icon class="title-icon"><DataAnalysis /></el-icon>
+        每日报告
+      </h2>
+      <p class="page-description">查看指定日期的库存和申请统计数据</p>
     </div>
-    <div class="page-description">查看指定日期的库存和申请统计数据</div>
     
-    <!-- 搜索区域 - 第二排 -->
-    <div class="search-section">
-      <div class="flex-between">
-        <el-form 
-          :model="searchForm" 
-          inline
-          class="search-form"
-        >
+    <el-card class="modern-card">
+      <!-- 搜索条件 -->
+      <el-form 
+        :model="searchForm" 
+        class="search-form"
+      >
+        <div class="search-row">
           <el-form-item label="选择日期" class="search-item">
             <el-date-picker
               v-model="searchForm.date"
@@ -22,167 +22,168 @@
               placeholder="选择日期"
               format="YYYY-MM-DD"
               value-format="YYYY-MM-DD"
+              size="large"
               class="modern-datepicker"
             />
           </el-form-item>
-          <el-form-item class="search-actions">
+          <div class="search-actions">
             <el-button 
-              type="primary" 
-              size="large"
               @click="fetchDailyReport"
-              class="search-button"
+              size="large"
+              type="primary"
+              class="modern-button"
             >
               <el-icon><Search /></el-icon>
-              <span>查询</span>
+              查询
             </el-button>
             <el-button 
-              size="large"
               @click="resetDate"
-              class="reset-button"
+              size="large"
+              class="modern-button"
             >
               <el-icon><Calendar /></el-icon>
-              <span>今天</span>
+              今天
             </el-button>
-          </el-form-item>
-        </el-form>
-      </div>
-    </div>
-    
-    <!-- 内容区域 -->
-    <div class="content-section">
-      <div v-if="report" class="report-content">
-        <!-- 第一行统计卡片 -->
-        <div class="stat-grid">
-          <div class="stat-card">
-            <div class="stat-icon">
-              <el-icon class="icon-lg"><ArrowUp /></el-icon>
-            </div>
-            <div class="stat-content">
-              <div class="stat-title">入库数量</div>
-              <div class="stat-value">{{ report.totalInbound || 0 }}</div>
-              <div class="stat-desc">今日入库总量</div>
-            </div>
-          </div>
-          
-          <div class="stat-card">
-            <div class="stat-icon">
-              <el-icon class="icon-lg"><ArrowDown /></el-icon>
-            </div>
-            <div class="stat-content">
-              <div class="stat-title">出库数量</div>
-              <div class="stat-value">{{ report.totalOutbound || 0 }}</div>
-              <div class="stat-desc">今日出库总量</div>
-            </div>
-          </div>
-          
-          <div class="stat-card">
-            <div class="stat-icon">
-              <el-icon class="icon-lg"><TrendCharts /></el-icon>
-            </div>
-            <div class="stat-content">
-              <div class="stat-title">库存净变</div>
-              <div class="stat-value">{{ report.totalStockChange || 0 }}</div>
-              <div class="stat-desc">入库-出库</div>
-            </div>
-          </div>
-          
-          <div class="stat-card">
-            <div class="stat-icon">
-              <el-icon class="icon-lg"><Money /></el-icon>
-            </div>
-            <div class="stat-content">
-              <div class="stat-title">总消耗成本</div>
-              <div class="stat-value">¥{{ report.totalOutboundCost || 0 }}</div>
-              <div class="stat-desc">今日出库成本</div>
-            </div>
           </div>
         </div>
-        
-        <!-- 第二行统计卡片 -->
-        <div class="stat-grid">
-          <div class="stat-card">
-            <div class="stat-icon">
-              <el-icon class="icon-lg"><Timer /></el-icon>
-            </div>
-            <div class="stat-content">
-              <div class="stat-title">待审批</div>
-              <div class="stat-value">{{ report.pendingApplications || 0 }}</div>
-              <div class="stat-desc">待处理申请</div>
-            </div>
-          </div>
-          
-          <div class="stat-card">
-            <div class="stat-icon">
-              <el-icon class="icon-lg"><CheckCircle /></el-icon>
-            </div>
-            <div class="stat-content">
-              <div class="stat-title">已批准</div>
-              <div class="stat-value">{{ report.approvedApplications || 0 }}</div>
-              <div class="stat-desc">今日批准数</div>
-            </div>
-          </div>
-          
-          <div class="stat-card">
-            <div class="stat-icon">
-              <el-icon class="icon-lg"><Operation /></el-icon>
-            </div>
-            <div class="stat-content">
-              <div class="stat-title">活跃项目</div>
-              <div class="stat-value">{{ report.activeProjects || 0 }}</div>
-              <div class="stat-desc">进行中项目</div>
-            </div>
-          </div>
-          
-          <div class="stat-card">
-            <div class="stat-icon">
-              <el-icon class="icon-lg"><Plus /></el-icon>
-            </div>
-            <div class="stat-content">
-              <div class="stat-title">新增项目</div>
-              <div class="stat-value">{{ report.newProjectsToday || 0 }}</div>
-              <div class="stat-desc">今日新增</div>
-            </div>
-          </div>
-        </div>
-        
-        <!-- 表格部分 -->
-        <div class="table-grid">
-          <div class="table-section">
-            <div class="table-header">
-              <el-icon><Goods /></el-icon>
-              <span>材料使用情况</span>
-            </div>
-            <el-table 
-              :data="materialUsageList" 
-              style="width: 100%"
-              class="modern-table"
-            >
-              <el-table-column prop="name" label="材料名称" min-width="180" />
-              <el-table-column prop="usage" label="使用量" width="120" />
-            </el-table>
-          </div>
-          
-          <div class="table-section">
-            <div class="table-header">
-              <el-icon><Briefcase /></el-icon>
-              <span>项目使用情况</span>
-            </div>
-            <el-table 
-              :data="projectUsageList" 
-              style="width: 100%"
-              class="modern-table"
-            >
-              <el-table-column prop="name" label="项目名称" min-width="180" />
-              <el-table-column prop="usage" label="使用量" width="120" />
-            </el-table>
-          </div>
-        </div>
-      </div>
+      </el-form>
       
-      <div v-else class="no-data">
-        <el-empty description="暂无报告数据，请选择日期查询" />
+      <!-- 内容区域 -->
+      <div class="content-section">
+        <div v-if="report" class="report-content">
+          <!-- 第一行统计卡片 -->
+          <div class="stat-grid">
+            <div class="stat-card">
+              <div class="stat-icon">
+                <el-icon class="icon-lg"><ArrowUp /></el-icon>
+              </div>
+              <div class="stat-content">
+                <div class="stat-title">入库数量</div>
+                <div class="stat-value">{{ report.totalInbound || 0 }}</div>
+                <div class="stat-desc">今日入库总量</div>
+              </div>
+            </div>
+            
+            <div class="stat-card">
+              <div class="stat-icon">
+                <el-icon class="icon-lg"><ArrowDown /></el-icon>
+              </div>
+              <div class="stat-content">
+                <div class="stat-title">出库数量</div>
+                <div class="stat-value">{{ report.totalOutbound || 0 }}</div>
+                <div class="stat-desc">今日出库总量</div>
+              </div>
+            </div>
+            
+            <div class="stat-card">
+              <div class="stat-icon">
+                <el-icon class="icon-lg"><TrendCharts /></el-icon>
+              </div>
+              <div class="stat-content">
+                <div class="stat-title">库存净变</div>
+                <div class="stat-value">{{ report.totalStockChange || 0 }}</div>
+                <div class="stat-desc">入库-出库</div>
+              </div>
+            </div>
+            
+            <div class="stat-card">
+              <div class="stat-icon">
+                <el-icon class="icon-lg"><Money /></el-icon>
+              </div>
+              <div class="stat-content">
+                <div class="stat-title">总消耗成本</div>
+                <div class="stat-value">¥{{ report.totalOutboundCost || 0 }}</div>
+                <div class="stat-desc">今日出库成本</div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- 第二行统计卡片 -->
+          <div class="stat-grid">
+            <div class="stat-card">
+              <div class="stat-icon">
+                <el-icon class="icon-lg"><Timer /></el-icon>
+              </div>
+              <div class="stat-content">
+                <div class="stat-title">待审批</div>
+                <div class="stat-value">{{ report.pendingApplications || 0 }}</div>
+                <div class="stat-desc">待处理申请</div>
+              </div>
+            </div>
+            
+            <div class="stat-card">
+              <div class="stat-icon">
+                <el-icon class="icon-lg"><CheckCircle /></el-icon>
+              </div>
+              <div class="stat-content">
+                <div class="stat-title">已批准</div>
+                <div class="stat-value">{{ report.approvedApplications || 0 }}</div>
+                <div class="stat-desc">今日批准数</div>
+              </div>
+            </div>
+            
+            <div class="stat-card">
+              <div class="stat-icon">
+                <el-icon class="icon-lg"><Operation /></el-icon>
+              </div>
+              <div class="stat-content">
+                <div class="stat-title">活跃项目</div>
+                <div class="stat-value">{{ report.activeProjects || 0 }}</div>
+                <div class="stat-desc">进行中项目</div>
+              </div>
+            </div>
+            
+            <div class="stat-card">
+              <div class="stat-icon">
+                <el-icon class="icon-lg"><Plus /></el-icon>
+              </div>
+              <div class="stat-content">
+                <div class="stat-title">新增项目</div>
+                <div class="stat-value">{{ report.newProjectsToday || 0 }}</div>
+                <div class="stat-desc">今日新增</div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- 表格部分 -->
+          <div class="table-grid">
+            <div class="table-section">
+              <div class="table-header">
+                <el-icon><Goods /></el-icon>
+                <span>材料使用情况</span>
+              </div>
+              <el-table 
+                :data="materialUsageList" 
+                style="width: 100%"
+                class="modern-table"
+              >
+                <el-table-column prop="name" label="材料名称" min-width="180" />
+                <el-table-column prop="usage" label="使用量" width="120" />
+              </el-table>
+            </div>
+            
+            <div class="table-section">
+              <div class="table-header">
+                <el-icon><Briefcase /></el-icon>
+                <span>项目使用情况</span>
+              </div>
+              <el-table 
+                :data="projectUsageList" 
+                style="width: 100%"
+                class="modern-table"
+              >
+                <el-table-column prop="name" label="项目名称" min-width="180" />
+                <el-table-column prop="usage" label="使用量" width="120" />
+              </el-table>
+            </div>
+          </div>
+        </div>
+        
+        <div v-else class="no-data">
+          <el-empty description="暂无报告数据，请选择日期查询" />
+        </div>
       </div>
-    </div>
+    </el-card>
   </div>
 </template>
 
@@ -291,72 +292,78 @@ export default {
 
 <style scoped>
 .daily-report {
-  padding: 24px;
-  min-height: calc(100vh - 120px);
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+  background-color: var(--bg-color);
+  padding: var(--page-padding);
 }
 
-/* 标题样式 */
+.page-header {
+  margin-bottom: 32px;
+}
+
 .page-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 20px;
+  font-size: 24px;
   font-weight: 600;
   color: var(--text-primary);
-  margin-bottom: 4px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.title-icon {
+  font-size: 28px;
+  color: var(--primary-color);
 }
 
 .page-description {
   font-size: 14px;
   color: var(--text-secondary);
-  margin-bottom: 16px;
+  margin: 0;
 }
 
-/* 搜索区域样式 */
-.search-section {
-  width: 100%;
-  margin-bottom: 20px;
+.modern-card {
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--box-shadow-sm);
+  border: none;
+  overflow: hidden;
+  transition: var(--transition-all);
 }
 
-.flex-between {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
+.modern-card:hover {
+  box-shadow: var(--box-shadow-md);
 }
 
 .search-form {
-  width: 100%;
+  margin-bottom: 24px;
+}
+
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: space-between;
 }
 
 .search-item {
-  margin-right: 16px;
+  flex: 1;
+  min-width: 250px;
 }
 
-.modern-datepicker {
-  width: 200px;
-}
-
-.search-button,
-.reset-button {
+.search-actions {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  transition: var(--transition);
+  gap: 12px;
 }
 
-.search-button:hover,
-.reset-button:hover {
+.modern-button {
+  transition: var(--transition-all);
+}
+
+.modern-button:hover {
   transform: translateY(-1px);
 }
 
-/* 内容区域样式 */
 .content-section {
-  flex: 1;
-  min-height: 0;
   width: 100%;
 }
 
@@ -454,7 +461,7 @@ export default {
 }
 
 .modern-table {
-  border-radius: var(--border-radius);
+  border-radius: var(--border-radius-md);
   overflow: hidden;
   width: 100%;
 }
@@ -493,28 +500,19 @@ export default {
 @media (max-width: 768px) {
   .daily-report {
     padding: 16px;
-    min-height: calc(100vh - 100px);
   }
   
   .page-title {
     font-size: 18px;
   }
   
-  .flex-between {
+  .search-row {
     flex-direction: column;
     align-items: stretch;
-    gap: 16px;
-  }
-  
-  .search-form {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
   }
   
   .search-item {
-    margin-right: 0;
-    width: 100%;
+    min-width: 100%;
   }
   
   .modern-datepicker {
@@ -527,8 +525,7 @@ export default {
     width: 100%;
   }
   
-  .search-button,
-  .reset-button {
+  .modern-button {
     flex: 1;
     justify-content: center;
   }

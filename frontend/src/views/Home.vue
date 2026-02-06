@@ -1,30 +1,22 @@
 <template>
   <el-container style="height: 100vh">
-    <!-- 顶部导航栏 - 占满宽度 -->
-    <el-header style="background-color: #059669; border-bottom: none; padding: 0; margin: 0; line-height: 60px; height: 60px;">
-      <div class="header-content">
-        <h2 style="color: #FFFFFF; margin: 0; padding-left: 20px; line-height: 60px;">3D打印材料管理系统</h2>
-        <div class="user-info">
-          <el-avatar :size="30" icon="UserFilled" />
-          <span style="color: #FFFFFF; margin-right: 15px;">{{ currentUser.realName || currentUser.username }} ({{ currentUser.role === 'admin' ? '管理员' : '普通用户' }})</span>
-          <el-button 
-            type="danger" 
-            size="small" 
-            @click="handleCommand('logout')"
-          >
-            退出
-          </el-button>
-        </div>
-      </div>
-    </el-header>
-    
     <el-container>
-      <!-- 侧边栏 - 位于下方 -->
-      <el-aside width="200px" style="background-color: #FFFFFF !important; border-right: 1px solid #E5E7EB; margin-top: 0; padding-top: 60px;" >
+      <!-- 侧边栏 - 固定在左侧，不随页面滚动 -->
+      <el-aside width="200px" style="background-color: #FFFFFF !important; border-right: 1px solid #E5E7EB; position: fixed; left: 0; top: 0; height: 100vh; overflow-y: auto; z-index: 999; display: flex; flex-direction: column;" >
+        <!-- Logo和系统名称 -->
+        <div class="sidebar-header" style="padding: 20px; text-align: center; border-bottom: 1px solid #E5E7EB;">
+          <img src="@/assets/images/Logo.png" alt="竹笋仓管" style="width: 60px; height: 60px; margin-bottom: 12px;" />
+          <h1 style="font-size: 20px; font-weight: 700; margin: 0 0 4px 0; color: #1F2937;">竹笋仓管</h1>
+          <p style="font-size: 12px; color: #9CA3AF; margin: 0;">Amboo Hub</p>
+          <p style="font-size: 12px; color: #9CA3AF; margin: 4px 0 0 0;">3D打印耗材管理系统</p>
+        </div>
+        
+        <!-- 导航菜单 -->
         <el-menu
           :default-active="$route.path"
           class="el-menu-vertical"
           router
+          style="flex: 1; overflow-y: auto;"
         >
           <el-menu-item index="/dashboard">
             <el-icon><DataAnalysis /></el-icon>
@@ -32,22 +24,14 @@
           </el-menu-item>
           <template v-if="currentUser.role === 'admin'">
             <!-- 管理员菜单 -->
-            <el-sub-menu index="/material-management">
-              <template #title>
-                <el-icon><Collection /></el-icon>
-                <span>材料管理</span>
-              </template>
-              <el-menu-item index="/materials">材料列表</el-menu-item>
-              <el-menu-item index="/materials/expiry-warning">过期预警</el-menu-item>
-            </el-sub-menu>
-            <el-sub-menu index="/user-management">
-              <template #title>
-                <el-icon><User /></el-icon>
-                <span>用户管理</span>
-              </template>
-              <el-menu-item index="/users">用户列表</el-menu-item>
-              <el-menu-item index="/user/password-reset-approval">密码重置审批</el-menu-item>
-            </el-sub-menu>
+            <el-menu-item index="/materials">
+              <el-icon><Collection /></el-icon>
+              <span>材料管理</span>
+            </el-menu-item>
+            <el-menu-item index="/users">
+              <el-icon><User /></el-icon>
+              <span>用户管理</span>
+            </el-menu-item>
             <el-menu-item index="/suppliers">
               <el-icon><Shop /></el-icon>
               <span>供应商管理</span>
@@ -56,16 +40,13 @@
               <el-icon><Box /></el-icon>
               <span>库存管理</span>
             </el-menu-item>
-            <el-menu-item index="/inventory/warnings">
-              <el-icon><Warning /></el-icon>
-              <span>库存预警</span>
-            </el-menu-item>
-            <el-sub-menu index="/reports">
+            <el-sub-menu index="/warning-management">
               <template #title>
-                <el-icon><Memo /></el-icon>
-                <span>报表管理</span>
+                <el-icon><Warning /></el-icon>
+                <span>预警信息</span>
               </template>
-              <el-menu-item index="/daily-report">每日报告</el-menu-item>
+              <el-menu-item index="/materials/expiry-warning">过期预警</el-menu-item>
+              <el-menu-item index="/inventory/warnings">库存预警</el-menu-item>
             </el-sub-menu>
             <el-sub-menu index="/projects">
               <template #title>
@@ -73,29 +54,57 @@
                 <span>项目管理</span>
               </template>
               <el-menu-item index="/projects">项目列表</el-menu-item>
+            </el-sub-menu>
+            <el-sub-menu index="/approval-management">
+              <template #title>
+                <el-icon><CircleCheck /></el-icon>
+                <span>审批管理</span>
+              </template>
               <el-menu-item index="/applications">耗材申请审批</el-menu-item>
+              <el-menu-item index="/user/password-reset-approval">密码重置审批</el-menu-item>
             </el-sub-menu>
           </template>
           <template v-else>
             <!-- 普通用户菜单 -->
-            <el-sub-menu index="/material-query">
-              <template #title>
-                <el-icon><Collection /></el-icon>
-                <span>材料查询</span>
-              </template>
-              <el-menu-item index="/materials">材料列表</el-menu-item>
-              <el-menu-item index="/materials/expiry-warning">过期预警</el-menu-item>
-            </el-sub-menu>
+            <el-menu-item index="/materials">
+              <el-icon><Collection /></el-icon>
+              <span>材料查询</span>
+            </el-menu-item>
             <el-menu-item index="/my-applications">
               <el-icon><Tickets /></el-icon>
               <span>我的耗材申请</span>
             </el-menu-item>
           </template>
+          <!-- 每日报告 - 放在所有菜单的最底部 -->
+          <el-menu-item index="/daily-report">
+            <el-icon><Memo /></el-icon>
+            <span>每日报告</span>
+          </el-menu-item>
         </el-menu>
+        
+        <!-- 用户信息和退出按钮 -->
+        <div class="sidebar-footer" style="padding: 20px; border-top: 1px solid #E5E7EB; margin-top: auto;">
+          <div class="user-info" style="display: flex; align-items: center; margin-bottom: 16px;">
+            <el-avatar :size="40" icon="UserFilled" style="margin-right: 12px;" />
+            <div>
+              <p style="font-size: 14px; font-weight: 500; margin: 0 0 2px 0; color: #1F2937;">{{ currentUser.realName || currentUser.username }}</p>
+              <p style="font-size: 12px; color: #9CA3AF; margin: 0;">{{ currentUser.role === 'admin' ? '管理员' : '普通用户' }}</p>
+            </div>
+          </div>
+          <el-button 
+            type="danger" 
+            size="small" 
+            @click="handleCommand('logout')"
+            style="width: 100%;"
+          >
+            <el-icon><SwitchButton /></el-icon>
+            <span>退出</span>
+          </el-button>
+        </div>
       </el-aside>
       
       <!-- 内容区域 -->
-      <el-main>
+      <el-main style="margin-left: 200px; padding-left: 24px; padding-right: 24px; min-height: 100vh;">
         <router-view />
       </el-main>
     </el-container>
@@ -115,7 +124,9 @@ import {
   Box,
   Document,
   Tickets,
-  Memo
+  Memo,
+  CircleCheck,
+  SwitchButton
 } from '@element-plus/icons-vue'
 
 export default {
@@ -128,7 +139,9 @@ export default {
     Box,
     Document,
     Tickets,
-    Memo
+    Memo,
+    CircleCheck,
+    SwitchButton
   },
   setup() {
     const router = useRouter()
@@ -167,54 +180,11 @@ export default {
 </script>
 
 <style scoped>
-.el-header {
-  display: flex;
-  align-items: center;
-  padding: 0 20px;
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 1000;
-  box-sizing: border-box;
-}
-
-.header-content {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
-}
-
-.user-info {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-  }
-
-  .user-info span {
-    color: #FFFFFF;
-    font-size: 14px;
-  }
-
-  .user-info .el-button {
-    margin-left: 10px;
-  }
-
-.el-dropdown-link {
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #FFFFFF;
-}
-
 /* 内容区背景 */
 .el-main {
   background-color: #FAFAF9;
   padding: 20px;
-  margin-top: 60px;
-  min-height: calc(100vh - 60px);
+  min-height: 100vh;
 }
 
 /* 侧边栏容器 */

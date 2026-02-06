@@ -1,87 +1,83 @@
 <template>
   <div class="material-list">
-    <!-- 标题区域 -->
     <div class="page-title">
       <el-icon><Collection /></el-icon>
-      <span>材料列表</span>
+      <span>材料管理</span>
     </div>
     
-    <!-- 搜索区域 - 第二排 -->
-    <div class="search-section">
-      <el-form :model="searchForm" class="search-form">
-        <div class="search-row gap-16">
-          <el-form-item label="材料名称" class="search-item">
-            <el-input v-model="searchForm.name" placeholder="请输入材料名称" size="large" />
-          </el-form-item>
-          <el-form-item label="材料类型" class="search-item">
-            <el-select v-model="searchForm.type" placeholder="请选择材料类型" clearable size="large">
-              <el-option 
-                v-for="option in materialTypeOptions" 
-                :key="option.value" 
-                :label="option.label" 
-                :value="option.value" 
-              />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="品牌" class="search-item">
-            <el-select v-model="searchForm.brand" placeholder="请选择品牌" clearable size="large">
-              <el-option 
-                v-for="option in materialBrandOptions" 
-                :key="option.value" 
-                :label="option.label" 
-                :value="option.value" 
-              />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="批次号" class="search-item">
-            <el-input v-model="searchForm.batchNumber" placeholder="请输入批次号" size="large" />
-          </el-form-item>
-          <div class="search-actions gap-12">
-            <el-button type="primary" size="large" @click="handleSearch">
-              <el-icon><Search /></el-icon>
-              <span>搜索</span>
-            </el-button>
-            <el-button size="large" @click="handleReset">
-              <el-icon><Refresh /></el-icon>
-              <span>重置</span>
-            </el-button>
-          </div>
-          <div class="export-section">
-            <el-dropdown>
-              <el-button type="success" size="large" class="export-button">
-                <el-icon><Download /></el-icon>
-                <span>导出Excel</span>
-                <el-icon class="el-icon--right"><ArrowDown /></el-icon>
+    <el-card class="material-card">
+      <!-- 搜索条件 -->
+      <div class="search-section mb-24">
+        <el-form :model="searchForm" class="search-form">
+          <div class="search-row gap-16">
+            <el-form-item label="材料名称" class="search-item">
+              <el-input v-model="searchForm.name" placeholder="请输入材料名称" size="large" />
+            </el-form-item>
+            <el-form-item label="材料类型" class="search-item">
+              <el-select v-model="searchForm.type" placeholder="请选择材料类型" clearable size="large">
+                <el-option 
+                  v-for="option in materialTypeOptions" 
+                  :key="option.value" 
+                  :label="option.label" 
+                  :value="option.value" 
+                />
+              </el-select>
+            </el-form-item>
+            <el-form-item label="品牌" class="search-item">
+              <el-select v-model="searchForm.brand" placeholder="请选择品牌" clearable size="large">
+                <el-option 
+                  v-for="option in materialBrandOptions" 
+                  :key="option.value" 
+                  :label="option.label" 
+                  :value="option.value" 
+                />
+              </el-select>
+            </el-form-item>
+            <el-form-item label="批次号" class="search-item">
+              <el-input v-model="searchForm.batchNumber" placeholder="请输入批次号" size="large" />
+            </el-form-item>
+            <div class="search-actions gap-12">
+              <el-button type="primary" size="large" @click="handleSearch">
+                <el-icon><Search /></el-icon>
+                <span>搜索</span>
               </el-button>
-              <template #dropdown>
-                <el-dropdown-menu>
-                  <el-dropdown-item @click="handleExport()">全部导出</el-dropdown-item>
-                  <el-dropdown-item @click="showExportDialog()">按日期导出</el-dropdown-item>
-                </el-dropdown-menu>
-              </template>
-            </el-dropdown>
+              <el-button size="large" @click="handleReset">
+                <el-icon><Refresh /></el-icon>
+                <span>重置</span>
+              </el-button>
+            </div>
+            <div class="export-section">
+              <el-dropdown>
+                <el-button type="success" size="large" class="export-button">
+                  <el-icon><Download /></el-icon>
+                  <span>导出Excel</span>
+                  <el-icon class="el-icon--right"><ArrowDown /></el-icon>
+                </el-button>
+                <template #dropdown>
+                  <el-dropdown-menu>
+                    <el-dropdown-item @click="handleExport()">全部导出</el-dropdown-item>
+                    <el-dropdown-item @click="showExportDialog()">按日期导出</el-dropdown-item>
+                  </el-dropdown-menu>
+                </template>
+              </el-dropdown>
+            </div>
           </div>
-        </div>
-      </el-form>
-    </div>
-    
-    <!-- 操作按钮区域 - 第三排 -->
-    <div class="action-section">
-      <div class="flex-between">
+        </el-form>
+      </div>
+      
+      <!-- 操作按钮 -->
+      <div class="action-section mb-24 flex-between">
         <div class="total-count">
           共 <span class="text-primary">{{ pagination.total }}</span> 条记录
         </div>
-        <div class="action-buttons gap-12">
+        <div class="action-buttons">
           <el-button type="primary" size="large" @click="handleAdd" class="add-button">
             <el-icon><Plus /></el-icon>
             <span>添加材料</span>
           </el-button>
         </div>
       </div>
-    </div>
-    
-    <!-- 内容区域 -->
-    <div class="content-section">
+      
       <!-- 表格数据 -->
       <el-table 
         :data="tableData" 
@@ -159,7 +155,7 @@
       </el-table>
       
       <!-- 分页 -->
-      <div class="pagination-section">
+      <div class="pagination-section mt-24">
         <el-pagination
           v-model:current-page="pagination.currentPage"
           v-model:page-size="pagination.pageSize"
@@ -171,7 +167,7 @@
           class="material-pagination"
         />
       </div>
-    </div>
+    </el-card>
   
   <!-- 导出日期筛选对话框 -->
   <el-dialog 
@@ -581,172 +577,133 @@ export default {
 
 <style scoped>
 .material-list {
-  padding: 24px;
-  min-height: calc(100vh - 120px);
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+  background-color: var(--bg-color);
+  padding: var(--page-padding);
+  min-height: 100vh;
 }
 
-/* 标题样式 */
 .page-title {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 20px;
-  font-weight: 600;
+  gap: var(--spacing-sm);
+  font-size: var(--text-xl);
+  font-weight: var(--font-bold);
   color: var(--text-primary);
-  margin-bottom: 4px;
+  margin-bottom: var(--spacing-lg);
+  padding-bottom: var(--spacing-md);
+  border-bottom: 1px solid var(--border-color);
 }
 
-/* 搜索区域样式 */
+.material-card {
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--box-shadow-sm);
+  border: none;
+  overflow: hidden;
+  transition: var(--transition-all);
+}
+
+.material-card:hover {
+  box-shadow: var(--box-shadow-md);
+}
+
 .search-section {
-  background-color: var(--background-light);
-  padding: 24px;
-  border-radius: var(--border-radius);
-  margin-bottom: 20px;
+  background-color: var(--bg-card);
+  padding: var(--spacing-lg);
+  border-radius: var(--border-radius-md);
+  margin-bottom: var(--spacing-lg);
+}
+
+.search-form {
   width: 100%;
 }
 
 .search-row {
   display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
   flex-wrap: wrap;
-  align-items: end;
   justify-content: space-between;
+}
+
+.export-section {
+  display: flex;
+  align-items: center;
 }
 
 .search-item {
   flex: 1;
   min-width: 200px;
-  margin-right: 16px;
-}
-
-.search-form .el-form-item {
-  margin-bottom: 0;
-}
-
-.search-form .el-form-item__label {
-  font-weight: 500;
-  color: var(--text-secondary);
 }
 
 .search-actions {
   display: flex;
-  align-items: end;
-  margin-right: 16px;
+  gap: var(--spacing-sm);
 }
 
-.export-section {
-  display: flex;
-  align-items: end;
-}
-
-/* 操作区域样式 */
 .action-section {
-  width: 100%;
-  margin-bottom: 20px;
-}
-
-.flex-between {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  width: 100%;
+  margin-bottom: var(--spacing-lg);
+  padding: 0 var(--spacing-lg);
 }
 
 .total-count {
-  font-size: 14px;
+  font-size: var(--text-sm);
   color: var(--text-secondary);
 }
 
 .total-count .text-primary {
   color: var(--primary-color);
-  font-weight: 600;
+  font-weight: var(--font-semibold);
 }
 
 .action-buttons {
   display: flex;
-  gap: 12px;
+  gap: var(--spacing-sm);
 }
 
-.add-button,
-.export-button {
+.add-button {
   display: flex;
   align-items: center;
-  gap: 8px;
-  transition: var(--transition);
-}
-
-.add-button:hover,
-.export-button:hover {
-  transform: translateY(-1px);
-}
-
-/* 内容区域样式 */
-.content-section {
-  flex: 1;
-  min-height: 0;
-  width: 100%;
-}
-
-/* 表格样式 */
-.el-table {
-  border-radius: var(--border-radius);
-  overflow: hidden;
-  width: 100%;
-}
-
-.el-table th {
-  font-weight: 600;
-  color: var(--text-secondary);
-  background-color: var(--background-light) !important;
-}
-
-.el-table td {
-  color: var(--text-primary);
-}
-
-.el-table .expired-row {
-  background-color: rgba(225, 29, 72, 0.05) !important;
-}
-
-.el-table .low-stock-row {
-  background-color: rgba(249, 115, 22, 0.05) !important;
+  gap: var(--spacing-xs);
 }
 
 .table-actions {
   display: flex;
-  gap: 8px;
+  gap: var(--spacing-xs);
 }
 
 .edit-button,
 .delete-button {
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px 8px;
-  transition: var(--transition);
+  gap: var(--spacing-xs);
+  transition: var(--transition-all);
 }
 
 .edit-button:hover {
-  background-color: var(--primary-light);
+  color: var(--primary-color);
 }
 
 .delete-button:hover {
-  background-color: rgba(225, 29, 72, 0.1);
+  color: var(--danger-color);
 }
 
-/* 分页样式 */
 .pagination-section {
-  margin-top: 24px;
   display: flex;
   justify-content: flex-end;
+  align-items: center;
+  margin-top: var(--spacing-lg);
+  padding: var(--spacing-lg);
+  background-color: var(--bg-card);
+  border-top: 1px solid var(--border-color);
 }
 
 .material-pagination {
   display: flex;
-  justify-content: flex-end;
-  gap: 8px;
+  align-items: center;
+  gap: var(--spacing-sm);
 }
 
 /* 导出对话框样式 */
@@ -799,7 +756,6 @@ export default {
 @media (max-width: 768px) {
   .material-list {
     padding: 16px;
-    min-height: calc(100vh - 100px);
   }
   
   .search-section {
@@ -815,8 +771,7 @@ export default {
     flex-direction: column;
   }
   
-  .add-button,
-  .export-button {
+  .add-button {
     width: 100%;
     justify-content: center;
   }
@@ -837,6 +792,10 @@ export default {
   
   .edit-button,
   .delete-button {
+    justify-content: center;
+  }
+  
+  .pagination-section {
     justify-content: center;
   }
 }

@@ -1,73 +1,66 @@
 <template>
   <div class="supplier-list">
-    <div class="page-header">
-      <h2 class="page-title">
-        <el-icon class="title-icon"><List /></el-icon>
-        供应商列表
-      </h2>
-      <p class="page-description">管理和维护供应商信息，确保供应链稳定</p>
+    <div class="page-title">
+      <el-icon><List /></el-icon>
+      <span>供应商管理</span>
     </div>
     
-    <el-card class="modern-card">
+    <el-card class="supplier-card">
       <!-- 搜索条件 -->
-      <el-form 
-        :model="searchForm" 
-        class="search-form"
-      >
-        <div class="search-row">
-          <el-form-item label="供应商名称" class="search-item">
-            <el-input 
-              v-model="searchForm.name" 
-              placeholder="请输入供应商名称"
-              size="large"
-              class="modern-input"
-            />
-          </el-form-item>
-          <div class="search-actions">
-            <el-button 
-              @click="handleSearch"
-              size="large"
-              type="primary"
-              class="modern-button"
-            >
-              <el-icon><Search /></el-icon>
-              搜索
-            </el-button>
-            <el-button 
-              @click="handleReset"
-              size="large"
-              class="modern-button"
-            >
-              <el-icon><Refresh /></el-icon>
-              重置
-            </el-button>
-          </div>
-          <div class="export-section">
-            <el-dropdown>
-              <el-button size="large" type="success" class="modern-button">
-                <el-icon><Download /></el-icon>
-                导出Excel
-                <el-icon class="dropdown-icon"><ArrowDown /></el-icon>
+      <div class="search-section mb-24">
+        <el-form :model="searchForm" class="search-form">
+          <div class="search-row gap-16">
+            <el-form-item label="供应商名称" class="search-item">
+              <el-input 
+                v-model="searchForm.name" 
+                placeholder="请输入供应商名称"
+                size="large"
+              />
+            </el-form-item>
+            <div class="search-actions gap-12">
+              <el-button 
+                @click="handleSearch"
+                size="large"
+                type="primary"
+              >
+                <el-icon><Search /></el-icon>
+                <span>搜索</span>
               </el-button>
-              <template #dropdown>
-                <el-dropdown-menu>
-                  <el-dropdown-item @click="handleExport()">
-                    <el-icon><Document /></el-icon>
-                    全部导出
-                  </el-dropdown-item>
-                  <el-dropdown-item @click="showExportDialog()">
-                    <el-icon><Calendar /></el-icon>
-                    按日期导出
-                  </el-dropdown-item>
-                </el-dropdown-menu>
-              </template>
-            </el-dropdown>
+              <el-button 
+                @click="handleReset"
+                size="large"
+              >
+                <el-icon><Refresh /></el-icon>
+                <span>重置</span>
+              </el-button>
+            </div>
+            <div class="export-section">
+              <el-dropdown>
+                <el-button size="large" type="success" class="export-button">
+                  <el-icon><Download /></el-icon>
+                  <span>导出Excel</span>
+                  <el-icon class="el-icon--right"><ArrowDown /></el-icon>
+                </el-button>
+                <template #dropdown>
+                  <el-dropdown-menu>
+                    <el-dropdown-item @click="handleExport()">
+                      <el-icon><Document /></el-icon>
+                      <span>全部导出</span>
+                    </el-dropdown-item>
+                    <el-dropdown-item @click="showExportDialog()">
+                      <el-icon><Calendar /></el-icon>
+                      <span>按日期导出</span>
+                    </el-dropdown-item>
+                  </el-dropdown-menu>
+                </template>
+              </el-dropdown>
+            </div>
           </div>
-        </div>
-      </el-form>
+        </el-form>
+      </div>
       
       <!-- 操作按钮 -->
-      <div class="action-section mb-24">
+      <div class="action-section mb-24 flex-between">
         <div class="total-count">
           共 <span class="text-primary">{{ pagination.total }}</span> 条记录
         </div>
@@ -76,10 +69,10 @@
             @click="handleAdd"
             size="large"
             type="primary"
-            class="modern-button"
+            class="add-button"
           >
             <el-icon><Plus /></el-icon>
-            添加供应商
+            <span>添加供应商</span>
           </el-button>
         </div>
       </div>
@@ -89,7 +82,6 @@
         :data="tableData" 
         border 
         style="width: 100%"
-        class="modern-table"
       >
         <el-table-column prop="id" label="ID" width="80" />
         <el-table-column prop="name" label="供应商名称" min-width="150">
@@ -112,26 +104,26 @@
         </el-table-column>
         <el-table-column label="操作" width="180" fixed="right">
           <template #default="scope">
-            <div class="action-buttons">
+            <div class="table-actions">
               <el-button 
                 size="small" 
                 type="primary"
                 link
                 @click="handleEdit(scope.row)"
-                class="modern-button"
+                class="edit-button"
               >
                 <el-icon><Edit /></el-icon>
-                编辑
+                <span>编辑</span>
               </el-button>
               <el-button 
                 size="small" 
                 type="danger"
                 link
                 @click="handleDelete(scope.row)"
-                class="modern-button"
+                class="delete-button"
               >
                 <el-icon><Delete /></el-icon>
-                删除
+                <span>删除</span>
               </el-button>
             </div>
           </template>
@@ -139,7 +131,7 @@
       </el-table>
       
       <!-- 分页 -->
-      <div class="pagination-container">
+      <div class="pagination-section mt-24">
         <el-pagination
           v-model:current-page="pagination.currentPage"
           v-model:page-size="pagination.pageSize"
@@ -148,7 +140,7 @@
           layout="total, sizes, prev, pager, next, jumper"
           @size-change="handleSizeChange"
           @current-change="handleCurrentChange"
-          class="modern-pagination"
+          class="supplier-pagination"
         />
       </div>
     </el-card>
@@ -159,19 +151,15 @@
       title="按日期导出" 
       width="500px" 
       :before-close="closeExportDialog"
-      class="modern-dialog"
+      class="export-dialog"
     >
-      <el-form 
-        :model="exportDateRange" 
-        label-width="100px"
-        class="modern-form"
-      >
+      <el-form :model="exportDateRange" label-width="100px" class="export-form">
         <el-form-item label="起始日期" class="form-item">
           <el-date-picker
             v-model="exportDateRange.startDate"
             type="date"
             placeholder="选择起始日期"
-            class="modern-input"
+            size="large"
             @change="onStartDateChange"
           />
         </el-form-item>
@@ -188,7 +176,7 @@
             v-model="exportDateRange.endDate"
             type="date"
             placeholder="选择结束日期"
-            class="modern-input"
+            size="large"
           />
         </el-form-item>
         <el-form-item label="结束日期" v-else class="form-item">
@@ -196,15 +184,15 @@
             v-model="computedEndDate"
             readonly
             placeholder="自动计算的结束日期"
-            class="modern-input"
+            size="large"
           />
         </el-form-item>
       </el-form>
       <template #footer>
-        <span class="dialog-footer">
-          <el-button size="large" @click="closeExportDialog" class="modern-button">取消</el-button>
-          <el-button size="large" type="primary" @click="confirmExportByDate" class="modern-button">确定</el-button>
-        </span>
+        <div class="dialog-footer gap-12">
+          <el-button size="large" @click="closeExportDialog">取消</el-button>
+          <el-button size="large" type="primary" @click="confirmExportByDate">确定</el-button>
+        </div>
       </template>
     </el-dialog>
   
@@ -472,38 +460,53 @@ export default {
 </script>
 
 <style scoped>
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+.supplier-list {
+  background-color: var(--bg-color);
+  padding: var(--page-padding);
+  min-height: 100vh;
 }
 
-.supplier-list {
-  background-color: #fff;
-  padding: 20px;
-  border-radius: 4px;
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  font-size: var(--text-xl);
+  font-weight: var(--font-bold);
+  color: var(--text-primary);
+  margin-bottom: var(--spacing-lg);
+  padding-bottom: var(--spacing-md);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.supplier-card {
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--box-shadow-sm);
+  border: none;
+  overflow: hidden;
+  transition: var(--transition-all);
+}
+
+.supplier-card:hover {
+  box-shadow: var(--box-shadow-md);
+}
+
+.search-section {
+  background-color: var(--bg-card);
+  padding: var(--spacing-lg);
+  border-radius: var(--border-radius-md);
+  margin-bottom: var(--spacing-lg);
 }
 
 .search-form {
-  margin-bottom: 24px;
+  width: 100%;
 }
 
 .search-row {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: var(--spacing-md);
   flex-wrap: wrap;
   justify-content: space-between;
-}
-
-.search-item {
-  flex: 1;
-  min-width: 300px;
-}
-
-.search-actions {
-  display: flex;
-  gap: 12px;
 }
 
 .export-section {
@@ -511,26 +514,158 @@ export default {
   align-items: center;
 }
 
+.search-item {
+  flex: 1;
+  min-width: 200px;
+}
+
+.search-actions {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
 .action-section {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 24px;
-  padding: 0 8px;
+  margin-bottom: var(--spacing-lg);
+  padding: 0 var(--spacing-lg);
 }
 
 .total-count {
-  font-size: 14px;
-  color: #64748B;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
 }
 
 .total-count .text-primary {
-  color: #0D9488;
-  font-weight: 600;
+  color: var(--primary-color);
+  font-weight: var(--font-semibold);
 }
 
 .action-buttons {
   display: flex;
+  gap: var(--spacing-sm);
+}
+
+.add-button {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.table-actions {
+  display: flex;
+  gap: var(--spacing-xs);
+}
+
+.edit-button,
+.delete-button {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  transition: var(--transition-all);
+}
+
+.edit-button:hover {
+  color: var(--primary-color);
+}
+
+.delete-button:hover {
+  color: var(--danger-color);
+}
+
+.pagination-section {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-top: var(--spacing-lg);
+  padding: var(--spacing-lg);
+  background-color: var(--bg-card);
+  border-top: 1px solid var(--border-color);
+}
+
+.supplier-pagination {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+/* 导出对话框样式 */
+.export-dialog .el-dialog__header {
+  background-color: var(--background-light);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.export-dialog .el-dialog__title {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.range-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
   gap: 12px;
+}
+
+/* 响应式设计 */
+@media (max-width: 1200px) {
+  .search-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+  
+  .search-actions {
+    justify-content: flex-start;
+  }
+  
+  .action-section {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+  
+  .action-buttons {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 768px) {
+  .supplier-list {
+    padding: 16px;
+  }
+  
+  .search-item {
+    min-width: auto;
+  }
+  
+  .search-actions {
+    flex-direction: column;
+  }
+  
+  .export-section {
+    margin-top: 16px;
+  }
+  
+  .export-button {
+    width: 100%;
+    justify-content: center;
+  }
+  
+  .add-button {
+    width: 100%;
+    justify-content: center;
+  }
+  
+  .pagination-section {
+    justify-content: center;
+  }
 }
 </style>

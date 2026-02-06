@@ -9,7 +9,7 @@
       <!-- 搜索条件 -->
       <div class="search-section mb-24">
         <el-form :model="searchForm" class="search-form">
-          <div class="search-row">
+          <div class="search-row gap-16">
             <el-form-item label="材料名称" class="search-item">
               <el-input 
                 v-model="searchForm.materialName" 
@@ -26,7 +26,7 @@
                 class="search-input"
               />
             </el-form-item>
-            <div class="search-actions">
+            <div class="search-actions gap-12">
               <el-button 
                 type="primary" 
                 size="large" 
@@ -48,6 +48,7 @@
             <div class="export-section">
               <el-dropdown>
                 <el-button 
+                  type="success" 
                   size="large"
                   class="export-button"
                 >
@@ -67,8 +68,8 @@
         </el-form>
       </div>
       
-      <!-- 操作按钮区域 -->
-      <div class="action-section mb-24">
+      <!-- 操作按钮 -->
+      <div class="action-section mb-24 flex-between">
         <div class="total-count">
           共 <span class="text-primary">{{ total }}</span> 条记录
         </div>
@@ -550,41 +551,11 @@ export default {
   box-shadow: var(--box-shadow-md);
 }
 
-.action-section {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: var(--spacing-lg);
-  background-color: var(--bg-card);
-  border-bottom: 1px solid var(--border-color);
-}
-
-.total-count {
-  font-size: var(--text-sm);
-  color: var(--text-secondary);
-}
-
-.total-count .text-primary {
-  color: var(--primary-color);
-  font-weight: var(--font-semibold);
-}
-
-.action-buttons {
-  display: flex;
-  gap: var(--spacing-md);
-}
-
-.add-button,
-.export-button {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-}
-
 .search-section {
-  padding: var(--spacing-lg);
   background-color: var(--bg-card);
-  border-bottom: 1px solid var(--border-color);
+  padding: var(--spacing-lg);
+  border-radius: var(--border-radius-md);
+  margin-bottom: var(--spacing-lg);
 }
 
 .search-form {
@@ -594,7 +565,7 @@ export default {
 .search-row {
   display: flex;
   align-items: center;
-  gap: var(--spacing-lg);
+  gap: var(--spacing-md);
   flex-wrap: wrap;
   justify-content: space-between;
 }
@@ -609,44 +580,48 @@ export default {
   min-width: 200px;
 }
 
-.search-input {
-  width: 100%;
-  border-radius: var(--border-radius-md);
-  transition: var(--transition-all);
-}
-
-.search-input:focus {
-  box-shadow: 0 0 0 2px rgba(0, 174, 66, 0.2);
-}
-
 .search-actions {
   display: flex;
   gap: var(--spacing-sm);
 }
 
-.search-button,
-.reset-button {
+.action-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-lg);
+  padding: 0 var(--spacing-lg);
+}
+
+.total-count {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.total-count .text-primary {
+  color: var(--primary-color);
+  font-weight: var(--font-semibold);
+}
+
+.action-buttons {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
+.add-button {
   display: flex;
   align-items: center;
   gap: var(--spacing-xs);
+  transition: var(--transition-all);
 }
 
-.inventory-table {
-  border-radius: var(--border-radius-md);
-  overflow: hidden;
-}
-
-.table-row-even {
-  background-color: var(--bg-card);
-}
-
-.table-row-odd {
-  background-color: var(--bg-color);
+.add-button:hover {
+  transform: translateY(-1px);
 }
 
 .table-actions {
   display: flex;
-  gap: var(--spacing-sm);
+  gap: var(--spacing-xs);
 }
 
 .edit-button,
@@ -669,6 +644,7 @@ export default {
   display: flex;
   justify-content: flex-end;
   align-items: center;
+  margin-top: var(--spacing-lg);
   padding: var(--spacing-lg);
   background-color: var(--bg-card);
   border-top: 1px solid var(--border-color);
@@ -686,17 +662,17 @@ export default {
 }
 
 .export-form {
-  padding: var(--spacing-lg);
+  padding: 24px;
 }
 
 .form-item {
-  margin-bottom: var(--spacing-lg);
+  margin-bottom: 24px;
 }
 
 .form-input {
   width: 100%;
   border-radius: var(--border-radius-md);
-  transition: var(--transition-all);
+  transition: var(--transition);
 }
 
 .form-input:focus {
@@ -706,14 +682,14 @@ export default {
 .radio-group {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--spacing-md);
+  gap: 16px;
 }
 
 .dialog-footer {
   display: flex;
-  gap: var(--spacing-md);
+  gap: 12px;
   justify-content: flex-end;
-  padding: var(--spacing-lg);
+  padding: 24px;
   border-top: 1px solid var(--border-color);
 }
 
@@ -721,32 +697,80 @@ export default {
 .confirm-button {
   display: flex;
   align-items: center;
-  gap: var(--spacing-xs);
-  padding: 0 var(--spacing-lg);
+  gap: 8px;
+  padding: 0 24px;
 }
 
-@media (max-width: 768px) {
-  .action-section {
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--spacing-md);
-  }
-  
+/* 响应式设计 */
+@media (max-width: 1200px) {
   .search-row {
     flex-direction: column;
     align-items: stretch;
+    gap: 16px;
   }
   
-  .search-item {
-    min-width: 100%;
+  .search-actions {
+    justify-content: flex-start;
+  }
+  
+  .action-section {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
   }
   
   .action-buttons {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 768px) {
+  .inventory-list {
+    padding: 16px;
+  }
+  
+  .page-title {
+    font-size: 18px;
+  }
+  
+  .search-item {
+    min-width: auto;
+  }
+  
+  .search-actions {
+    flex-direction: column;
+  }
+  
+  .export-section {
+    margin-top: 16px;
+  }
+  
+  .export-button {
+    width: 100%;
     justify-content: center;
+  }
+  
+  .add-button {
+    width: 100%;
+    justify-content: center;
+  }
+  
+  .inventory-table {
+    font-size: 13px;
+  }
+  
+  .inventory-table th,
+  .inventory-table td {
+    padding: 10px 8px;
   }
   
   .pagination-section {
     justify-content: center;
+  }
+  
+  .radio-group {
+    flex-direction: column;
+    align-items: flex-start;
   }
   
   .dialog-footer {

@@ -96,3 +96,12 @@ export function rejectPasswordReset(requestId, data) {
     data
   })
 }
+
+// 管理员直接重置用户密码
+export function adminResetPassword(userId) {
+  return request({
+    url: `/user/reset-password/admin/${userId}`,
+    method: 'post',
+    data: {}
+  })
+}

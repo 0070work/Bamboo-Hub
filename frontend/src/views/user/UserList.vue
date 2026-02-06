@@ -2,7 +2,7 @@
   <div class="user-list">
     <div class="page-title">
       <el-icon><User /></el-icon>
-      <span>用户列表</span>
+      <span>用户管理</span>
     </div>
     
     <el-card class="user-card">
@@ -51,7 +51,6 @@
         :data="tableData" 
         style="width: 100%"
         stripe
-        :row-class-name="tableRowClassName"
       >
         <el-table-column prop="id" label="ID" width="80" />
         <el-table-column prop="username" label="用户名" min-width="120" />
@@ -129,7 +128,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { getUserList, deleteUser, approvePasswordReset } from '@/api/user'
+import { getUserList, deleteUser, requestPasswordReset, getPendingResetRequests, approvePasswordReset } from '@/api/user'
 
 export default {
   name: 'UserListView',
@@ -199,20 +198,49 @@ export default {
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
-        approvePasswordReset(row.id)
-          .then(response => {
-            if (response.code === 200) {
-              ElMessage.success('密码重置成功')
-            } else {
-              ElMessage.error(response.msg || '密码重置失败')
-            }
-          })
-          .catch(() => {
-            ElMessage.error('密码重置失败')
-          })
+        // 先创建密码重置申请
+        requestPasswordReset({
+          username: row.username,
+          email: row.email,
+          phone: row.phone
+        }).then(createResponse => {
+          if (createResponse.code === 200) {
+            // 获取待审批的重置申请列表
+            getPendingResetRequests().then(listResponse => {
+              if (listResponse.code === 200) {
+                // 查找刚创建的申请
+                const resetRequest = listResponse.data.find(req => req.userId === row.id && req.status === 'pending');
+                if (resetRequest) {
+                  // 批准该申请
+                  approvePasswordReset(resetRequest.id, {
+                    approverId: 1 // 假设当前管理员ID为1
+                  }).then(approveResponse => {
+                    if (approveResponse.code === 200) {
+                      ElMessage.success('密码重置成功');
+                    } else {
+                      ElMessage.error(approveResponse.msg || '密码重置失败');
+                    }
+                  }).catch(() => {
+                    ElMessage.error('密码重置失败');
+                  });
+                } else {
+                  ElMessage.error('未找到密码重置申请');
+                }
+              } else {
+                ElMessage.error('获取重置申请列表失败');
+              }
+            }).catch(() => {
+              ElMessage.error('获取重置申请列表失败');
+            });
+          } else {
+            ElMessage.error(createResponse.msg || '创建重置申请失败');
+          }
+        }).catch(() => {
+          ElMessage.error('创建重置申请失败');
+        });
       }).catch(() => {
         // 取消操作
-      })
+      });
     }
     
     // 删除用户
