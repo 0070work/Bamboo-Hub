@@ -1,82 +1,118 @@
 <template>
   <div class="application-add">
-    <el-card>
-      <template #header>
-        <div class="card-header">
-          <span>申请耗材</span>
+    <div class="page-header">
+      <h2 class="page-title">
+        <el-icon class="title-icon"><Plus /></el-icon>
+        申请耗材
+      </h2>
+      <p class="page-description">提交耗材申请，确保项目所需材料及时供应</p>
+    </div>
+    
+    <el-card class="modern-card">
+      <el-form 
+        :model="form" 
+        :rules="rules" 
+        ref="formRef" 
+        label-width="120px"
+        class="modern-form"
+      >
+        <div class="form-grid">
+          <el-form-item label="材料名称" prop="materialId" class="form-item">
+            <el-select 
+              v-model="form.materialId" 
+              placeholder="请选择材料" 
+              filterable
+              remote
+              :remote-method="searchMaterials"
+              :loading="materialLoading"
+              class="modern-select"
+            >
+              <el-option 
+                v-for="item in materialOptions" 
+                :key="item.id" 
+                :label="item.name" 
+                :value="item.id">
+              </el-option>
+            </el-select>
+          </el-form-item>
+          
+          <el-form-item label="申请数量" prop="quantity" class="form-item">
+            <el-input-number 
+              v-model="form.quantity" 
+              :min="1" 
+              placeholder="请输入申请数量"
+              class="modern-input-number"
+            ></el-input-number>
+          </el-form-item>
+          
+          <!-- 单位已统一为kg，无需选择 -->
+          <input type="hidden" v-model="form.unit" value="kg" />
+          
+          <el-form-item label="供应商" prop="supplierId" class="form-item">
+            <el-select 
+              v-model="form.supplierId" 
+              placeholder="请选择供应商" 
+              filterable
+              remote
+              :remote-method="searchSuppliers"
+              :loading="supplierLoading"
+              class="modern-select"
+            >
+              <el-option 
+                v-for="item in supplierOptions" 
+                :key="item.id" 
+                :label="item.name" 
+                :value="item.id">
+              </el-option>
+            </el-select>
+          </el-form-item>
+          
+          <el-form-item label="项目名称" prop="projectId" class="form-item">
+            <el-select 
+              v-model="form.projectId" 
+              placeholder="请选择项目" 
+              filterable
+              remote
+              :remote-method="searchProjects"
+              :loading="projectLoading"
+              class="modern-select"
+            >
+              <el-option 
+                v-for="item in projectOptions" 
+                :key="item.id" 
+                :label="item.name" 
+                :value="item.id">
+              </el-option>
+            </el-select>
+          </el-form-item>
+          
+          <el-form-item label="申请理由" prop="reason" class="form-item full-width">
+            <el-input 
+              v-model="form.reason" 
+              type="textarea" 
+              placeholder="请输入申请理由"
+              :rows="4"
+              class="modern-textarea"
+            ></el-input>
+          </el-form-item>
         </div>
-      </template>
-      
-      <el-form :model="form" :rules="rules" ref="formRef" label-width="120px">
-        <el-form-item label="材料名称" prop="materialId">
-          <el-select 
-            v-model="form.materialId" 
-            placeholder="请选择材料" 
-            filterable
-            remote
-            :remote-method="searchMaterials"
-            :loading="materialLoading"
+        
+        <el-form-item class="form-actions">
+          <el-button 
+            @click="handleSubmit" 
+            :loading="submitLoading"
+            class="modern-button primary"
           >
-            <el-option 
-              v-for="item in materialOptions" 
-              :key="item.id" 
-              :label="item.name" 
-              :value="item.id">
-            </el-option>
-          </el-select>
-        </el-form-item>
-        
-
-        <el-form-item label="申请数量" prop="quantity">
-          <el-input-number v-model="form.quantity" :min="1" placeholder="请输入申请数量"></el-input-number>
-        </el-form-item>
-        
-        <!-- 单位已统一为kg，无需选择 -->
-        <input type="hidden" v-model="form.unit" value="kg" />
-        
-        <el-form-item label="供应商" prop="supplierId">
-          <el-select 
-            v-model="form.supplierId" 
-            placeholder="请选择供应商" 
-            filterable
-            remote
-            :remote-method="searchSuppliers"
-            :loading="supplierLoading"
+            <el-icon><Check /></el-icon>
+            提交申请
+          </el-button>
+          <el-button 
+            @click="handleCancel"
+            class="modern-button"
           >
-            <el-option 
-              v-for="item in supplierOptions" 
-              :key="item.id" 
-              :label="item.name" 
-              :value="item.id">
-            </el-option>
-          </el-select>
-        </el-form-item>
-        
-        <el-form-item label="项目名称" prop="projectId">
-          <el-select 
-            v-model="form.projectId" 
-            placeholder="请选择项目" 
-            filterable
-            remote
-            :remote-method="searchProjects"
-            :loading="projectLoading"
-          >
-            <el-option 
-              v-for="item in projectOptions" 
-              :key="item.id" 
-              :label="item.name" 
-              :value="item.id">
-            </el-option>
-          </el-select>
-        </el-form-item>
-        
-        <el-form-item label="申请理由" prop="reason">
-          <el-input v-model="form.reason" type="textarea" placeholder="请输入申请理由"></el-input>
-        </el-form-item>
-        
-        <el-form-item>
-          <el-button type="primary" style="background-color: #00ae42; border-color: #00ae42;" @click="handleSubmit" :loading="submitLoading">提交申请</el-button>
-          <el-button style="background-color: #00ae42; border-color: #00ae42;" @click="handleCancel">取消</el-button>
+            <el-icon><Close /></el-icon>
+            取消
+          </el-button>
         </el-form-item>
       </el-form>
     </el-card>
@@ -87,6 +123,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
+
 import { addApplication } from '@/api/application'
 import { getMaterialList } from '@/api/material'
 import { getSupplierList } from '@/api/supplier'

@@ -1,62 +1,120 @@
 <template>
   <div class="my-application-list">
-    <el-card>
-      <template #header>
-        <div class="card-header">
-          <span>我的耗材申请</span>
-          <el-button type="primary" @click="handleAdd">申请耗材</el-button>
-        </div>
-      </template>
-      
+    <div class="page-header">
+      <h2 class="page-title">
+        <el-icon class="title-icon"><Document /></el-icon>
+        我的耗材申请
+      </h2>
+      <p class="page-description">查看和管理您提交的耗材申请记录</p>
+      <el-button 
+        @click="handleAdd"
+        class="modern-button primary"
+      >
+        <el-icon><Plus /></el-icon>
+        申请耗材
+      </el-button>
+    </div>
+    
+    <el-card class="modern-card">
       <!-- 搜索条件 -->
-      <el-form :inline="true" :model="searchForm" class="demo-form-inline">
-        <el-form-item label="材料名称">
-          <el-input v-model="searchForm.materialName" placeholder="材料名称"></el-input>
+      <el-form 
+        :inline="true" 
+        :model="searchForm" 
+        class="search-form"
+      >
+        <el-form-item label="材料名称" class="search-item">
+          <el-input 
+            v-model="searchForm.materialName" 
+            placeholder="请输入材料名称"
+            class="modern-input"
+          ></el-input>
         </el-form-item>
-        <el-form-item label="状态">
-          <el-select v-model="searchForm.status" placeholder="请选择状态" clearable>
+        <el-form-item label="状态" class="search-item">
+          <el-select 
+            v-model="searchForm.status" 
+            placeholder="请选择状态" 
+            clearable
+            class="modern-select"
+          >
             <el-option label="待审批" value="待审批"></el-option>
             <el-option label="已批准" value="已批准"></el-option>
             <el-option label="已拒绝" value="已拒绝"></el-option>
           </el-select>
         </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">查询</el-button>
-          <el-button @click="handleReset">重置</el-button>
+        <el-form-item class="search-actions">
+          <el-button 
+            @click="handleSearch"
+            class="modern-button primary"
+          >
+            <el-icon><Search /></el-icon>
+            查询
+          </el-button>
+          <el-button 
+            @click="handleReset"
+            class="modern-button"
+          >
+            <el-icon><Refresh /></el-icon>
+            重置
+          </el-button>
         </el-form-item>
       </el-form>
       
       <!-- 申请列表 -->
-      <el-table :data="tableData" style="width: 100%" v-loading="loading">
-        <el-table-column prop="id" label="ID" width="80"></el-table-column>
-        <el-table-column prop="materialName" label="材料名称"></el-table-column>
-        <el-table-column prop="quantity" label="申请数量"></el-table-column>
-        <el-table-column prop="unit" label="单位"></el-table-column>
-        <el-table-column prop="projectName" label="项目名称"></el-table-column>
-        <el-table-column prop="status" label="状态">
+      <el-table 
+        :data="tableData" 
+        style="width: 100%" 
+        v-loading="loading"
+        class="modern-table"
+      >
+        <el-table-column prop="id" label="ID" width="80" />
+        <el-table-column prop="materialName" label="材料名称" min-width="150" />
+        <el-table-column prop="quantity" label="申请数量" width="100" />
+        <el-table-column prop="unit" label="单位" width="80" />
+        <el-table-column prop="projectName" label="项目名称" min-width="150" />
+        <el-table-column prop="status" label="状态" width="100">
           <template #default="scope">
-            <el-tag :type="getStatusTagType(scope.row.status)">{{ scope.row.status }}</el-tag>
+            <el-tag 
+              :type="getStatusTagType(scope.row.status)"
+              class="status-tag"
+            >
+              {{ scope.row.status }}
+            </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="comment" label="审批意见"></el-table-column>
-        <el-table-column prop="createTime" label="申请时间"></el-table-column>
-        <el-table-column label="操作" width="150">
+        <el-table-column prop="comment" label="审批意见" min-width="150">
           <template #default="scope">
-            <el-button size="small" @click="handleView(scope.row)">查看详情</el-button>
+            {{ scope.row.comment || '无' }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="createTime" label="申请时间" width="180" />
+        <el-table-column label="操作" width="120" fixed="right">
+          <template #default="scope">
+            <el-button 
+              size="small" 
+              @click="handleView(scope.row)"
+              class="modern-button"
+            >
+              <el-icon><View /></el-icon>
+              查看
+            </el-button>
           </template>
         </el-table-column>
       </el-table>
       
       <!-- 分页 -->
-      <el-pagination
-        @size-change="handleSizeChange"
-        @current-change="handleCurrentChange"
-        :current-page="currentPage"
-        :page-sizes="[10, 20, 50, 100]"
-        :page-size="pageSize"
-        layout="total, sizes, prev, pager, next, jumper"
-        :total="total">
-      </el-pagination>
+      <div class="pagination-container">
+        <el-pagination
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+          :current-page="currentPage"
+          :page-sizes="[10, 20, 50, 100]"
+          :page-size="pageSize"
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="total"
+          class="modern-pagination"
+        >
+        </el-pagination>
+      </div>
     </el-card>
   </div>
 </template>
@@ -65,6 +123,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
+
 import { getMyApplicationList } from '@/api/application'
 
 export default {

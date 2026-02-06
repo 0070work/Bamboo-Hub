@@ -1,78 +1,64 @@
 <template>
   <div class="inventory-warning-container">
-    <el-card class="warning-card">
-      <template #header>
-        <div class="card-header">
-          <span>库存预警管理</span>
-          <div>
-            <el-dropdown>
-              <el-button type="primary" style="background-color: #00ae42; border-color: #00ae42; margin-right: 10px;">
-                导出 <el-icon><arrow-down /></el-icon>
-              </el-button>
-              <template #dropdown>
-                <el-dropdown-menu>
-                  <el-dropdown-item @click="exportData">导出当前数据</el-dropdown-item>
-                  <el-dropdown-item @click="showExportDialog">按日期导出</el-dropdown-item>
-                  <el-dropdown-item @click="exportAllData">导出全部数据</el-dropdown-item>
-                </el-dropdown-menu>
-              </template>
-            </el-dropdown>
-            <el-button type="primary" style="background-color: #00ae42; border-color: #00ae42;" @click="refreshWarnings" :loading="loading">刷新</el-button>
-          </div>
+    <!-- 标题区域 -->
+    <div class="page-title">
+      <el-icon><WarningFilled /></el-icon>
+      <span>库存预警管理</span>
+    </div>
+    
+    <!-- 操作区域 - 第二排 -->
+    <div class="search-section">
+      <div class="flex-between">
+        <div class="total-count">
+          共 <span class="text-primary">{{ totalWarnings }}</span> 条预警记录
         </div>
-      </template>
-      
-      <!-- 导出日期筛选对话框 -->
-      <el-dialog v-model="exportDialogVisible" title="按日期导出" width="500px" :before-close="closeExportDialog">
-        <el-form :model="exportDateRange" label-width="100px">
-          <el-form-item label="起始日期">
-            <el-date-picker
-              v-model="exportDateRange.startDate"
-              type="date"
-              placeholder="选择起始日期"
-              style="width: 100%;"
-              @change="onStartDateChange"
-            />
-          </el-form-item>
-          <el-form-item label="时间范围">
-            <el-radio-group v-model="exportDateRange.rangeType" @change="onRangeTypeChange">
-              <el-radio label="custom">自定义结束日期</el-radio>
-              <el-radio label="7days">7天</el-radio>
-              <el-radio label="30days">30天</el-radio>
-              <el-radio label="90days">90天</el-radio>
-            </el-radio-group>
-          </el-form-item>
-          <el-form-item label="结束日期" v-if="exportDateRange.rangeType === 'custom'">
-            <el-date-picker
-              v-model="exportDateRange.endDate"
-              type="date"
-              placeholder="选择结束日期"
-              style="width: 100%;"
-            />
-          </el-form-item>
-          <el-form-item label="结束日期" v-else>
-            <el-input
-              v-model="computedEndDate"
-              readonly
-              placeholder="自动计算的结束日期"
-              style="width: 100%;"
-            />
-          </el-form-item>
-        </el-form>
-        <template #footer>
-          <span class="dialog-footer">
-            <el-button @click="closeExportDialog">取消</el-button>
-            <el-button color="#00ae42" @click="confirmExportByDate">确定</el-button>
-          </span>
-        </template>
-      </el-dialog>
-      
+        <div class="action-buttons">
+          <el-dropdown>
+            <el-button 
+              size="large"
+              class="export-button"
+            >
+              <el-icon><Download /></el-icon>
+              <span>导出</span>
+              <el-icon class="el-icon--right"><ArrowDown /></el-icon>
+            </el-button>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item @click="exportData">导出当前数据</el-dropdown-item>
+                <el-dropdown-item @click="showExportDialog">按日期导出</el-dropdown-item>
+                <el-dropdown-item @click="exportAllData">导出全部数据</el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 刷新按钮区域 - 第三排 -->
+    <div class="action-section">
+      <el-button 
+        type="primary" 
+        size="large" 
+        @click="refreshWarnings" 
+        :loading="loading"
+        class="refresh-button"
+      >
+        <el-icon><Refresh /></el-icon>
+        <span>刷新</span>
+      </el-button>
+    </div>
+    
+    <!-- 内容区域 -->
+    <div class="content-section">
       <el-table 
         :data="warnings" 
         v-loading="loading" 
         element-loading-text="加载中..."
-        style="width: 100%">
-        <el-table-column prop="materialName" label="材料名称" width="180" />
+        style="width: 100%"
+        stripe
+        class="warning-table"
+      >
+        <el-table-column prop="materialName" label="材料名称" min-width="180" />
         <el-table-column prop="currentStock" label="当前库存" width="120">
           <template #default="scope">
             <span :class="getStockClass(scope.row.currentStock)">{{ scope.row.currentStock }} kg</span>
@@ -92,38 +78,144 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="150">
+        <el-table-column label="操作" width="150" fixed="right">
           <template #default="scope">
-            <el-button size="small" type="primary" style="background-color: #00ae42; border-color: #00ae42;" @click="handlePurchase(scope.row)">采购建议</el-button>
+            <el-button 
+              size="small" 
+              type="primary" 
+              @click="handlePurchase(scope.row)"
+              class="purchase-button"
+            >
+              <el-icon><ShoppingCart /></el-icon>
+              <span>采购建议</span>
+            </el-button>
           </template>
         </el-table-column>
       </el-table>
       
-      <div class="pagination-container" v-if="warnings.length > 0">
+      <div class="pagination-section" v-if="warnings.length > 0">
         <el-pagination
           @size-change="handleSizeChange"
           @current-change="handleCurrentChange"
-          :current-page="currentPage"
+          v-model:current-page="currentPage"
+          v-model:page-size="pageSize"
           :page-sizes="[10, 20, 50]"
-          :page-size="pageSize"
           layout="total, sizes, prev, pager, next, jumper"
-          :total="totalWarnings">
+          :total="totalWarnings"
+          class="warning-pagination"
+        >
         </el-pagination>
       </div>
-    </el-card>
+    </div>
+    
+    <!-- 导出日期筛选对话框 -->
+    <el-dialog 
+      v-model="exportDialogVisible" 
+      title="按日期导出" 
+      width="500px" 
+      :before-close="closeExportDialog"
+      class="export-dialog"
+    >
+      <el-form :model="exportDateRange" label-width="120px" class="export-form">
+        <el-form-item label="起始日期" class="form-item">
+          <el-date-picker
+            v-model="exportDateRange.startDate"
+            type="date"
+            placeholder="选择起始日期"
+            size="large"
+            class="form-input"
+            @change="onStartDateChange"
+          />
+        </el-form-item>
+        <el-form-item label="时间范围" class="form-item">
+          <el-radio-group 
+            v-model="exportDateRange.rangeType" 
+            @change="onRangeTypeChange"
+            class="radio-group"
+          >
+            <el-radio label="custom" class="radio-item">自定义结束日期</el-radio>
+            <el-radio label="7days" class="radio-item">7天</el-radio>
+            <el-radio label="30days" class="radio-item">30天</el-radio>
+            <el-radio label="90days" class="radio-item">90天</el-radio>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item label="结束日期" v-if="exportDateRange.rangeType === 'custom'" class="form-item">
+          <el-date-picker
+            v-model="exportDateRange.endDate"
+            type="date"
+            placeholder="选择结束日期"
+            size="large"
+            class="form-input"
+          />
+        </el-form-item>
+        <el-form-item label="结束日期" v-else class="form-item">
+          <el-input
+            v-model="computedEndDate"
+            readonly
+            placeholder="自动计算的结束日期"
+            size="large"
+            class="form-input"
+          />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button size="large" @click="closeExportDialog" class="cancel-button">
+            <el-icon><Close /></el-icon>
+            <span>取消</span>
+          </el-button>
+          <el-button 
+            type="primary" 
+            size="large" 
+            @click="confirmExportByDate"
+            class="confirm-button"
+          >
+            <el-icon><Check /></el-icon>
+            <span>确定</span>
+          </el-button>
+        </span>
+      </template>
+    </el-dialog>
     
     <!-- 采购建议对话框 -->
-    <el-dialog v-model="purchaseDialogVisible" title="采购建议" width="500px">
-      <div v-if="selectedWarning">
-        <p><strong>材料名称：</strong>{{ selectedWarning.materialName }}</p>
-        <p><strong>当前库存：</strong>{{ selectedWarning.currentStock }} kg</p>
-        <p><strong>日均消耗：</strong>{{ selectedWarning.avgDailyConsumption }} kg/天</p>
-        <p><strong>建议采购量：</strong>{{ calculateRecommendedPurchase(selectedWarning) }} kg</p>
-        <p><strong>预计可用天数：</strong>{{ calculateAvailableDays(selectedWarning) }} 天</p>
+    <el-dialog 
+      v-model="purchaseDialogVisible" 
+      title="采购建议" 
+      width="500px"
+      class="purchase-dialog"
+    >
+      <div v-if="selectedWarning" class="purchase-content">
+        <div class="purchase-item">
+          <span class="purchase-label">材料名称：</span>
+          <span class="purchase-value">{{ selectedWarning.materialName }}</span>
+        </div>
+        <div class="purchase-item">
+          <span class="purchase-label">当前库存：</span>
+          <span class="purchase-value">{{ selectedWarning.currentStock }} kg</span>
+        </div>
+        <div class="purchase-item">
+          <span class="purchase-label">日均消耗：</span>
+          <span class="purchase-value">{{ selectedWarning.avgDailyConsumption }} kg/天</span>
+        </div>
+        <div class="purchase-item">
+          <span class="purchase-label">建议采购量：</span>
+          <span class="purchase-value purchase-recommended">{{ calculateRecommendedPurchase(selectedWarning) }} kg</span>
+        </div>
+        <div class="purchase-item">
+          <span class="purchase-label">预计可用天数：</span>
+          <span class="purchase-value">{{ calculateAvailableDays(selectedWarning) }} 天</span>
+        </div>
       </div>
       <template #footer>
         <span class="dialog-footer">
-          <el-button style="background-color: #00ae42; border-color: #00ae42;" @click="purchaseDialogVisible = false">关闭</el-button>
+          <el-button 
+            size="large" 
+            @click="purchaseDialogVisible = false"
+            class="close-button"
+          >
+            <el-icon><Close /></el-icon>
+            <span>关闭</span>
+          </el-button>
         </span>
       </template>
     </el-dialog>
@@ -135,13 +227,18 @@ import { ref, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getInventoryWarnings } from '@/api/dashboard'
 import { exportExcelWithHeaders } from '@/utils/exportExcel'
-import { ArrowDown } from '@element-plus/icons-vue'
+import { 
+  WarningFilled, 
+  Download, 
+  ArrowDown, 
+  Refresh, 
+  Check, 
+  Close, 
+  ShoppingCart 
+} from '@element-plus/icons-vue'
 
 export default {
   name: 'InventoryWarningView',
-  components: {
-    ArrowDown,
-  },
   setup() {
     const warnings = ref([])
     const loading = ref(false)
@@ -441,7 +538,14 @@ export default {
       confirmExportByDate,
       closeExportDialog,
       onStartDateChange,
-      onRangeTypeChange
+      onRangeTypeChange,
+      WarningFilled,
+      Download,
+      ArrowDown,
+      Refresh,
+      ShoppingCart,
+      Check,
+      Close
     }
   }
 }
@@ -449,13 +553,92 @@ export default {
 
 <style scoped>
 .inventory-warning-container {
-  padding: 20px;
+  padding: 24px;
+  min-height: calc(100vh - 120px);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
-.card-header {
+/* 标题样式 */
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+/* 搜索区域样式 - 第二排 */
+.search-section {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.flex-between {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  width: 100%;
+}
+
+.total-count {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.total-count .text-primary {
+  color: var(--primary-color);
+  font-weight: 600;
+}
+
+/* 操作区域样式 - 第三排 */
+.action-section {
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 12px;
+}
+
+.export-button,
+.refresh-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: var(--transition);
+}
+
+.export-button:hover,
+.refresh-button:hover {
+  transform: translateY(-1px);
+}
+
+/* 内容区域样式 */
+.content-section {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.warning-table {
+  border-radius: var(--border-radius);
+  overflow: hidden;
+  width: 100%;
+}
+
+.warning-table th {
+  font-weight: 600;
+  color: var(--text-secondary);
+  background-color: var(--background-light) !important;
+}
+
+.warning-table td {
+  color: var(--text-primary);
 }
 
 .prediction-chart {
@@ -469,7 +652,7 @@ export default {
   flex: 1;
   min-width: 20px;
   border-radius: 2px 2px 0 0;
-  transition: all 0.3s;
+  transition: var(--transition);
 }
 
 .prediction-bar:hover {
@@ -478,26 +661,195 @@ export default {
 }
 
 .stock-low {
-  color: #f56c6c;
-  font-weight: bold;
+  color: var(--danger-color);
+  font-weight: 600;
 }
 
 .stock-medium {
-  color: #e6a23c;
-  font-weight: bold;
+  color: var(--warning-color);
+  font-weight: 600;
 }
 
 .stock-normal {
-  color: #67c23a;
+  color: var(--success-color);
 }
 
-.pagination-container {
-  margin-top: 20px;
+/* 分页样式 */
+.pagination-section {
+  margin-top: 24px;
   display: flex;
-  justify-content: center;
+  justify-content: flex-end;
+}
+
+.warning-pagination {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* 导出对话框样式 */
+.export-dialog {
+  border-radius: var(--border-radius-lg);
+  overflow: hidden;
+}
+
+.export-form {
+  padding: 24px;
+}
+
+.form-item {
+  margin-bottom: 24px;
+}
+
+.form-input {
+  width: 100%;
+  border-radius: var(--border-radius-md);
+  transition: var(--transition);
+}
+
+.form-input:focus {
+  box-shadow: 0 0 0 2px rgba(0, 174, 66, 0.2);
+}
+
+.radio-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.radio-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
 }
 
 .dialog-footer {
-  text-align: right;
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  padding: 24px;
+  border-top: 1px solid var(--border-color);
+}
+
+.cancel-button,
+.confirm-button,
+.close-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 24px;
+}
+
+/* 采购建议对话框样式 */
+.purchase-dialog {
+  border-radius: var(--border-radius-lg);
+  overflow: hidden;
+}
+
+.purchase-content {
+  padding: 24px;
+}
+
+.purchase-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 12px;
+  background-color: var(--background-light);
+  border-radius: var(--border-radius-md);
+}
+
+.purchase-label {
+  font-weight: 600;
+  color: var(--text-secondary);
+  min-width: 100px;
+}
+
+.purchase-value {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.purchase-recommended {
+  color: var(--primary-color);
+  font-weight: 600;
+}
+
+.purchase-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: var(--transition);
+}
+
+.purchase-button:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--box-shadow-sm);
+}
+
+/* 响应式设计 */
+@media (max-width: 1200px) {
+  .flex-between {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+  
+  .action-buttons {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 768px) {
+  .inventory-warning-container {
+    padding: 16px;
+    min-height: calc(100vh - 100px);
+  }
+  
+  .page-title {
+    font-size: 18px;
+  }
+  
+  .action-buttons {
+    flex-direction: column;
+  }
+  
+  .export-button,
+  .refresh-button {
+    width: 100%;
+    justify-content: center;
+  }
+  
+  .prediction-chart {
+    height: 100px;
+  }
+  
+  .pagination-section {
+    justify-content: center;
+  }
+  
+  .radio-group {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .dialog-footer {
+    flex-direction: column;
+  }
+  
+  .cancel-button,
+  .confirm-button,
+  .close-button {
+    width: 100%;
+    justify-content: center;
+  }
+  
+  .purchase-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
 }
 </style>

@@ -1,17 +1,16 @@
 <template>
   <el-container style="height: 100vh">
     <!-- 顶部导航栏 - 占满宽度 -->
-    <el-header style="background-color: #00ae42; box-shadow: 0 2px 4px rgba(0,0,0,.08); padding: 0; margin: 0; line-height: 60px; height: 60px;">
+    <el-header style="background-color: #059669; border-bottom: none; padding: 0; margin: 0; line-height: 60px; height: 60px;">
       <div class="header-content">
-        <h2 style="color: #fff; margin: 0; padding-left: 20px; line-height: 60px;">3D打印材料管理系统</h2>
+        <h2 style="color: #FFFFFF; margin: 0; padding-left: 20px; line-height: 60px;">3D打印材料管理系统</h2>
         <div class="user-info">
           <el-avatar :size="30" icon="UserFilled" />
-          <span style="color: #fff; margin-right: 15px;">{{ currentUser.realName || currentUser.username }} ({{ currentUser.role === 'admin' ? '管理员' : '普通用户' }})</span>
+          <span style="color: #FFFFFF; margin-right: 15px;">{{ currentUser.realName || currentUser.username }} ({{ currentUser.role === 'admin' ? '管理员' : '普通用户' }})</span>
           <el-button 
             type="danger" 
             size="small" 
             @click="handleCommand('logout')"
-            style="background-color: #ff4d4f; border-color: #ff4d4f;"
           >
             退出
           </el-button>
@@ -21,12 +20,10 @@
     
     <el-container>
       <!-- 侧边栏 - 位于下方 -->
-      <el-aside width="200px" style="background-color: #0015ae !important;" >
+      <el-aside width="200px" style="background-color: #FFFFFF !important; border-right: 1px solid #E5E7EB; margin-top: 0; padding-top: 60px;" >
         <el-menu
           :default-active="$route.path"
           class="el-menu-vertical"
-          text-color="#fff"
-          active-text-color="#4200ae"
           router
         >
           <el-menu-item index="/dashboard">
@@ -190,80 +187,178 @@ export default {
 }
 
 .user-info {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-}
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
 
-.user-info span {
-  color: #fff;
-  font-size: 14px;
-}
+  .user-info span {
+    color: #FFFFFF;
+    font-size: 14px;
+  }
+
+  .user-info .el-button {
+    margin-left: 10px;
+  }
 
 .el-dropdown-link {
   cursor: pointer;
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #fff;
+  color: #FFFFFF;
 }
 
+/* 内容区背景 */
 .el-main {
-  background-color: #f5f5f5;
+  background-color: #FAFAF9;
   padding: 20px;
   margin-top: 60px;
-  height: calc(100vh - 60px);
-  overflow-y: auto;
+  min-height: calc(100vh - 60px);
 }
 
+/* 侧边栏容器 */
 .el-menu-vertical {
   height: 100%;
-  background-color: #0015ae !important;
+  background-color: #FFFFFF !important;
+  border-right: none !important;
 }
 
+/* 主菜单（一级菜单）默认状态 */
 .el-menu-vertical .el-menu-item {
-  background-color: #0015ae !important;
-  color: #fff !important;
+  background-color: transparent !important;
+  color: #4B5563 !important;
+  font-size: 14px;
+  height: 48px;
+  line-height: 48px;
+  margin: 4px 12px;
+  border-radius: 8px;
 }
 
+.el-menu-vertical .el-menu-item .el-icon {
+  color: #9CA3AF !important;
+  margin-right: 12px;
+}
+
+/* 主菜单悬停状态 */
 .el-menu-vertical .el-menu-item:hover {
-  background-color: #00ae99 !important;
+  background-color: #F9FAFB !important;
+  color: #1F2937 !important;
 }
 
+.el-menu-vertical .el-menu-item:hover .el-icon {
+  color: #6B7280 !important;
+}
+
+/* 主菜单选中状态 */
 .el-menu-vertical .el-menu-item.is-active {
-  background-color: #4200ae !important;
-  color: #fff !important;
-  border-left: 4px solid #fff;
-  font-weight: bold;
+  background-color: #F0FDFA !important;
+  color: #0D9488 !important;
+  font-weight: 600;
+  position: relative;
 }
 
+.el-menu-vertical .el-menu-item.is-active::before {
+  content: '';
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #0D9488;
+}
+
+.el-menu-vertical .el-menu-item.is-active .el-icon {
+  color: #0D9488 !important;
+  margin-left: 6px;
+}
+
+/* 子菜单标题默认状态 */
 .el-sub-menu__title {
-  background-color: #006cae !important;
-  color: #fff !important;
+  background-color: #FFFFFF !important;
+  color: #4B5563 !important;
+  font-size: 14px;
+  height: 48px;
+  line-height: 48px;
+  margin: 4px 12px;
+  border-radius: 8px;
 }
 
+.el-sub-menu__title .el-icon {
+  color: #9CA3AF !important;
+  margin-right: 12px;
+}
+
+/* 子菜单标题悬停状态 */
+.el-sub-menu__title:hover {
+  background-color: #F9FAFB !important;
+  color: #1F2937 !important;
+}
+
+.el-sub-menu__title:hover .el-icon {
+  color: #6B7280 !important;
+}
+
+/* 子菜单背景 */
 .el-menu--popup {
-  background-color: #0015ae !important;
-  color: #fff !important;
+  background-color: #FFFFFF !important;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
 }
 
 .el-sub-menu .el-menu {
-  background-color: #0015ae !important;
-  color: #fff !important;
+  background-color: #FFFFFF !important;
 }
 
+/* 子菜单（二级菜单）默认状态 */
 .el-sub-menu .el-menu .el-menu-item {
-  background-color: #006cae !important;
-  color: #fff !important;
+  background-color: transparent !important;
+  color: #9CA3AF !important;
+  font-size: 14px;
+  height: 40px;
+  line-height: 40px;
+  margin: 2px 0;
+  padding-left: 48px !important;
+  border-radius: 0;
 }
 
+/* 子菜单悬停状态 */
 .el-sub-menu .el-menu .el-menu-item:hover {
-  background-color: #00ae99 !important;
-  color: #fff !important;
+  background-color: #F9FAFB !important;
+  color: #6B7280 !important;
 }
 
+/* 子菜单选中状态 */
 .el-sub-menu .el-menu .el-menu-item.is-active {
-  background-color: #4200ae !important;
-  color: #fff !important;
+  background-color: #ECFDF5 !important;
+  color: #059669 !important;
+  font-weight: 600;
+  border-radius: 0;
+}
+
+.el-sub-menu .el-menu .el-menu-item.is-active::before {
+  content: '';
+  position: absolute;
+  left: 36px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: #10B981;
+}
+
+.el-sub-menu .el-menu .el-menu-item.is-active .el-icon {
+  color: #059669 !important;
+}
+
+/* 卡片样式 */
+.el-card {
+  background-color: #FFFFFF !important;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
 }
 </style>

@@ -1,14 +1,21 @@
 <template>
   <div class="password-reset-approval">
-    <el-card>
-      <template #header>
-        <div class="card-header">
-          <span>密码重置审批</span>
-        </div>
-      </template>
-      
+    <div class="page-header">
+      <h2 class="page-title">
+        <el-icon class="title-icon"><Lock /></el-icon>
+        密码重置审批
+      </h2>
+      <p class="page-description">审批用户的密码重置申请，确保账户安全</p>
+    </div>
+    
+    <el-card class="modern-card">
       <!-- 表格数据 -->
-      <el-table :data="tableData" border style="width: 100%">
+      <el-table 
+        :data="tableData" 
+        border 
+        style="width: 100%"
+        class="modern-table"
+      >
         <el-table-column prop="id" label="申请ID" width="80" />
         <el-table-column prop="username" label="用户名" />
         <el-table-column prop="email" label="邮箱" />
@@ -18,25 +25,43 @@
             {{ scope.row.createTime ? scope.row.createTime.replace('T', ' ') : '' }}
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="200">
+        <el-table-column label="操作" width="180" fixed="right">
           <template #default="scope">
-            <el-button size="small" type="primary" @click="handleApprove(scope.row)">批准</el-button>
-            <el-button size="small" type="danger" @click="handleReject(scope.row)">拒绝</el-button>
+            <div class="action-buttons">
+              <el-button 
+                size="small" 
+                @click="handleApprove(scope.row)"
+                class="modern-button primary"
+              >
+                <el-icon><Check /></el-icon>
+                批准
+              </el-button>
+              <el-button 
+                size="small" 
+                @click="handleReject(scope.row)"
+                class="modern-button danger"
+              >
+                <el-icon><Close /></el-icon>
+                拒绝
+              </el-button>
+            </div>
           </template>
         </el-table-column>
       </el-table>
       
       <!-- 分页 -->
-      <el-pagination
-        v-model:current-page="pagination.currentPage"
-        v-model:page-size="pagination.pageSize"
-        :page-sizes="[10, 20, 50, 100]"
-        :total="pagination.total"
-        layout="total, sizes, prev, pager, next, jumper"
-        @size-change="handleSizeChange"
-        @current-change="handleCurrentChange"
-        style="margin-top: 20px; justify-content: flex-end;"
-      />
+      <div class="pagination-container">
+        <el-pagination
+          v-model:current-page="pagination.currentPage"
+          v-model:page-size="pagination.pageSize"
+          :page-sizes="[10, 20, 50, 100]"
+          :total="pagination.total"
+          layout="total, sizes, prev, pager, next, jumper"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+          class="modern-pagination"
+        />
+      </div>
     </el-card>
   </div>
 </template>
@@ -44,6 +69,7 @@
 <script>
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+
 import { getPendingResetRequests, approvePasswordReset, rejectPasswordReset } from '@/api/user'
 
 export default {

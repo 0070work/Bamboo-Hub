@@ -1,50 +1,98 @@
 <template>
   <div class="profile-edit">
-    <el-card>
-      <template #header>
-        <div class="card-header">
-          <span>个人资料</span>
-        </div>
-      </template>
-      
+    <div class="page-header">
+      <h2 class="page-title">
+        <el-icon class="title-icon"><UserFilled /></el-icon>
+        个人资料
+      </h2>
+      <p class="page-description">更新您的个人信息和密码</p>
+    </div>
+    
+    <el-card class="modern-card">
       <el-form 
         ref="formRef" 
         :model="form" 
         :rules="rules" 
         label-width="120px"
-        style="max-width: 600px;"
+        class="modern-form"
       >
-        <el-form-item label="用户名" prop="username">
-          <el-input v-model="form.username" disabled />
-        </el-form-item>
+        <div class="form-grid">
+          <el-form-item label="用户名" prop="username" class="form-item">
+            <el-input 
+              v-model="form.username" 
+              disabled 
+              class="modern-input"
+            />
+          </el-form-item>
+          
+          <el-form-item label="真实姓名" prop="realName" class="form-item">
+            <el-input 
+              v-model="form.realName"
+              placeholder="请输入真实姓名"
+              class="modern-input"
+            />
+          </el-form-item>
+          
+          <el-form-item label="邮箱" prop="email" class="form-item">
+            <el-input 
+              v-model="form.email"
+              placeholder="请输入邮箱地址"
+              class="modern-input"
+            />
+          </el-form-item>
+          
+          <el-form-item label="手机号" prop="phone" class="form-item">
+            <el-input 
+              v-model="form.phone"
+              placeholder="请输入手机号"
+              class="modern-input"
+            />
+          </el-form-item>
+          
+          <el-form-item label="当前密码" prop="currentPassword" class="form-item">
+            <el-input 
+              v-model="form.currentPassword" 
+              type="password" 
+              placeholder="请输入当前密码"
+              class="modern-input"
+            />
+          </el-form-item>
+          
+          <el-form-item label="新密码" prop="newPassword" class="form-item">
+            <el-input 
+              v-model="form.newPassword" 
+              type="password" 
+              placeholder="留空则不修改密码"
+              class="modern-input"
+            />
+          </el-form-item>
+          
+          <el-form-item label="确认新密码" prop="confirmPassword" class="form-item">
+            <el-input 
+              v-model="form.confirmPassword" 
+              type="password" 
+              placeholder="再次输入新密码"
+              class="modern-input"
+            />
+          </el-form-item>
+        </div>
         
-        <el-form-item label="当前密码" prop="currentPassword">
-          <el-input v-model="form.currentPassword" type="password" placeholder="请输入当前密码" />
-        </el-form-item>
-        
-        <el-form-item label="新密码" prop="newPassword">
-          <el-input v-model="form.newPassword" type="password" placeholder="留空则不修改密码" />
-        </el-form-item>
-        
-        <el-form-item label="确认新密码" prop="confirmPassword">
-          <el-input v-model="form.confirmPassword" type="password" placeholder="再次输入新密码" />
-        </el-form-item>
-        
-        <el-form-item label="真实姓名" prop="realName">
-          <el-input v-model="form.realName" />
-        </el-form-item>
-        
-        <el-form-item label="邮箱" prop="email">
-          <el-input v-model="form.email" />
-        </el-form-item>
-        
-        <el-form-item label="手机号" prop="phone">
-          <el-input v-model="form.phone" />
-        </el-form-item>
-        
-        <el-form-item>
-          <el-button type="primary" @click="onSubmit" :loading="loading">更新资料</el-button>
-          <el-button @click="onCancel">取消</el-button>
+        <el-form-item class="form-actions">
+          <el-button 
+            @click="onSubmit" 
+            :loading="loading"
+            class="modern-button primary"
+          >
+            <el-icon><Check /></el-icon>
+            更新资料
+          </el-button>
+          <el-button 
+            @click="onCancel"
+            class="modern-button"
+          >
+            <el-icon><Close /></el-icon>
+            取消
+          </el-button>
         </el-form-item>
       </el-form>
     </el-card>
@@ -55,6 +103,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
+
 import { updateUser } from '@/api/user'
 
 export default {

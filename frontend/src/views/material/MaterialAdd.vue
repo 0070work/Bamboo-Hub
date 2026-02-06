@@ -1,131 +1,157 @@
 <template>
   <div class="material-add">
-    <el-card>
-      <template #header>
-        <div class="card-header">
-          <span>添加材料</span>
-        </div>
-      </template>
-      
+    <div class="page-title">
+      <el-icon><Plus /></el-icon>
+      <span>添加材料</span>
+    </div>
+    
+    <el-card class="material-card">
       <el-form 
         ref="formRef" 
         :model="form" 
         :rules="rules" 
-        label-width="120px"
-        style="max-width: 600px;"
+        class="material-form"
       >
-        <el-form-item label="材料名称" prop="name">
-          <el-input v-model="form.name" />
-        </el-form-item>
+        <div class="form-grid">
+          <el-form-item label="材料名称" prop="name" class="form-item">
+            <el-input v-model="form.name" placeholder="请输入材料名称" size="large" />
+          </el-form-item>
+          
+          <el-form-item label="材料类型" prop="type" class="form-item">
+            <el-input v-model="form.type" placeholder="请输入材料类型" size="large" />
+          </el-form-item>
+          
+          <el-form-item label="品牌" prop="brand" class="form-item">
+            <el-input v-model="form.brand" placeholder="请输入品牌" size="large" />
+          </el-form-item>
+          
+          <el-form-item label="颜色" prop="color" class="form-item">
+            <el-input v-model="form.color" placeholder="请输入颜色" size="large" />
+          </el-form-item>
+          
+          <el-form-item label="重量(kg)" prop="weight" class="form-item">
+            <el-input-number 
+              v-model="form.weight" 
+              :min="0" 
+              :precision="2" 
+              controls-position="right" 
+              size="large"
+              style="width: 100%"
+            />
+          </el-form-item>
+          
+          <el-form-item label="熔点(°C)" prop="meltingPoint" class="form-item">
+            <el-input-number 
+              v-model="form.meltingPoint" 
+              :min="0" 
+              :precision="2" 
+              controls-position="right" 
+              size="large"
+              style="width: 100%"
+            />
+          </el-form-item>
+          
+          <el-form-item label="直径(mm)" prop="diameter" class="form-item">
+            <el-input-number 
+              v-model="form.diameter" 
+              :min="0" 
+              :precision="2" 
+              controls-position="right" 
+              size="large"
+              style="width: 100%"
+            />
+          </el-form-item>
+          
+          <el-form-item label="库存数量" prop="stockQuantity" class="form-item">
+            <el-input-number 
+              v-model="form.stockQuantity" 
+              :min="0" 
+              controls-position="right" 
+              size="large"
+              style="width: 100%"
+            />
+          </el-form-item>
+          
+          <el-form-item label="单价" prop="unitPrice" class="form-item">
+            <el-input-number 
+              v-model="form.unitPrice" 
+              :min="0" 
+              :precision="2" 
+              controls-position="right" 
+              size="large"
+              style="width: 100%"
+            />
+          </el-form-item>
+          
+          <el-form-item label="供应商ID" prop="supplierId" class="form-item">
+            <el-input-number 
+              v-model="form.supplierId" 
+              :min="0" 
+              controls-position="right" 
+              size="large"
+              style="width: 100%"
+            />
+          </el-form-item>
+          
+          <el-form-item label="批次号" prop="batchNumber" class="form-item">
+            <el-input v-model="form.batchNumber" placeholder="请输入批次号" size="large" />
+          </el-form-item>
+          
+          <el-form-item label="生产日期" prop="productionDate" class="form-item">
+            <el-date-picker
+              v-model="form.productionDate"
+              type="date"
+              placeholder="选择生产日期"
+              format="YYYY-MM-DD"
+              value-format="YYYY-MM-DD"
+              size="large"
+              style="width: 100%"
+            />
+          </el-form-item>
+          
+          <el-form-item label="有效期" prop="expiryDate" class="form-item">
+            <el-date-picker
+              v-model="form.expiryDate"
+              type="date"
+              placeholder="选择有效期"
+              format="YYYY-MM-DD"
+              value-format="YYYY-MM-DD"
+              size="large"
+              style="width: 100%"
+            />
+          </el-form-item>
+          
+          <el-form-item label="描述" prop="description" class="form-item full-width">
+            <el-input 
+              v-model="form.description" 
+              type="textarea"
+              :rows="4"
+              placeholder="请输入材料描述"
+              size="large"
+            />
+          </el-form-item>
+        </div>
         
-        <el-form-item label="材料类型" prop="type">
-          <el-input v-model="form.type" />
-        </el-form-item>
-        
-        <el-form-item label="品牌" prop="brand">
-          <el-input v-model="form.brand" />
-        </el-form-item>
-        
-        <el-form-item label="颜色" prop="color">
-          <el-input v-model="form.color" />
-        </el-form-item>
-        
-        <el-form-item label="重量(kg)" prop="weight">
-          <el-input-number 
-            v-model="form.weight" 
-            :min="0" 
-            :precision="2" 
-            controls-position="right" 
-            style="width: 100%"
-          />
-        </el-form-item>
-        
-        <el-form-item label="熔点(°C)" prop="meltingPoint">
-          <el-input-number 
-            v-model="form.meltingPoint" 
-            :min="0" 
-            :precision="2" 
-            controls-position="right" 
-            style="width: 100%"
-          />
-        </el-form-item>
-        
-        <el-form-item label="直径(mm)" prop="diameter">
-          <el-input-number 
-            v-model="form.diameter" 
-            :min="0" 
-            :precision="2" 
-            controls-position="right" 
-            style="width: 100%"
-          />
-        </el-form-item>
-        
-        <el-form-item label="库存数量" prop="stockQuantity">
-          <el-input-number 
-            v-model="form.stockQuantity" 
-            :min="0" 
-            controls-position="right" 
-            style="width: 100%"
-          />
-        </el-form-item>
-        
-        <el-form-item label="单价" prop="unitPrice">
-          <el-input-number 
-            v-model="form.unitPrice" 
-            :min="0" 
-            :precision="2" 
-            controls-position="right" 
-            style="width: 100%"
-          />
-        </el-form-item>
-        
-        <el-form-item label="供应商ID" prop="supplierId">
-          <el-input-number 
-            v-model="form.supplierId" 
-            :min="0" 
-            controls-position="right" 
-            style="width: 100%"
-          />
-        </el-form-item>
-        
-        <el-form-item label="描述" prop="description">
-          <el-input 
-            v-model="form.description" 
-            type="textarea"
-            :rows="3"
-          />
-        </el-form-item>
-        
-        <el-form-item label="批次号" prop="batchNumber">
-          <el-input v-model="form.batchNumber" placeholder="请输入批次号" />
-        </el-form-item>
-        
-        <el-form-item label="生产日期" prop="productionDate">
-          <el-date-picker
-            v-model="form.productionDate"
-            type="date"
-            placeholder="选择生产日期"
-            format="YYYY-MM-DD"
-            value-format="YYYY-MM-DD"
-            style="width: 100%"
-          />
-        </el-form-item>
-        
-        <el-form-item label="有效期" prop="expiryDate">
-          <el-date-picker
-            v-model="form.expiryDate"
-            type="date"
-            placeholder="选择有效期"
-            format="YYYY-MM-DD"
-            value-format="YYYY-MM-DD"
-            style="width: 100%"
-          />
-        </el-form-item>
-        
-        <el-form-item>
-          <el-button type="primary" style="background-color: #00ae42; border-color: #00ae42;" @click="onSubmit" :loading="loading">提交</el-button>
-          <el-button style="background-color: #00ae42; border-color: #00ae42;" @click="onCancel">取消</el-button>
-        </el-form-item>
+        <div class="form-actions gap-16">
+          <el-button 
+            type="primary" 
+            size="large" 
+            @click="onSubmit" 
+            :loading="loading"
+            class="submit-button"
+          >
+            <el-icon><Check /></el-icon>
+            <span>提交</span>
+          </el-button>
+          <el-button 
+            size="large" 
+            @click="onCancel"
+            class="cancel-button"
+          >
+            <el-icon><ArrowLeft /></el-icon>
+            <span>取消</span>
+          </el-button>
+        </div>
       </el-form>
     </el-card>
   </div>
@@ -135,6 +161,7 @@
 import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
+
 import { addMaterial } from '@/api/material'
 
 export default {
@@ -222,15 +249,113 @@ export default {
 </script>
 
 <style scoped>
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+.material-add {
+  padding: 24px;
+  min-height: calc(100vh - 120px);
 }
 
-.material-add {
-  background-color: #fff;
-  padding: 20px;
-  border-radius: 4px;
+.material-card {
+  border-radius: calc(var(--border-radius) + 4px);
+  overflow: hidden;
+}
+
+/* 表单样式 */
+.material-form {
+  padding: 0 24px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+  margin-bottom: 32px;
+}
+
+.form-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-item.full-width {
+  grid-column: 1 / -1;
+}
+
+.material-form .el-form-item {
+  margin-bottom: 0;
+}
+
+.material-form .el-form-item__label {
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.material-form .el-input__inner,
+.material-form .el-input-number,
+.material-form .el-date-picker__input {
+  border-radius: var(--border-radius);
+  transition: var(--transition);
+}
+
+.material-form .el-input__inner:focus,
+.material-form .el-input-number.is-focus .el-input__inner {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.1);
+}
+
+/* 表单操作按钮样式 */
+.form-actions {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 24px;
+  background-color: var(--background-light);
+  border-top: 1px solid var(--border-color);
+  margin-top: 24px;
+}
+
+.submit-button,
+.cancel-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: var(--transition);
+  padding: 12px 24px;
+}
+
+.submit-button:hover,
+.cancel-button:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--card-shadow);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .material-add {
+    padding: 16px;
+    min-height: calc(100vh - 100px);
+  }
+  
+  .material-form {
+    padding: 0 16px;
+  }
+  
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  
+  .form-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 16px;
+  }
+  
+  .submit-button,
+  .cancel-button {
+    width: 100%;
+    justify-content: center;
+  }
 }
 </style>

@@ -1,109 +1,278 @@
 <template>
-  <div class="dashboard-container">
-    <!-- 每日报告摘要区域 -->
+  <div class="modern-dashboard">
+    <!-- 页面标题 -->
+    <div class="page-header">
+      <h1 class="page-title">仪表盘</h1>
+      <div class="page-actions">
+        <el-date-picker
+          v-model="selectedDate"
+          type="date"
+          placeholder="选择日期"
+          format="YYYY-MM-DD"
+          value-format="YYYY-MM-DD"
+          size="medium"
+          @change="handleDateChange"
+          class="date-picker"
+        />
+        <el-button
+          type="primary"
+          size="medium"
+          @click="refreshData"
+          :loading="loading"
+          class="refresh-button"
+        >
+          <el-icon><Refresh /></el-icon>
+          <span>刷新数据</span>
+        </el-button>
+      </div>
+    </div>
+
+    <!-- 每日报告摘要区域（仅管理员可见） -->
     <div class="daily-report-container" v-if="currentUser.role === 'admin'">
-      <el-card class="daily-report-card">
+      <el-card class="modern-card">
         <template #header>
           <div class="card-header">
-            <span>每日报告摘要</span>
-            <div>
-              <el-date-picker
-                v-model="reportDate"
-                type="date"
-                placeholder="选择日期"
-                format="YYYY-MM-DD"
-                value-format="YYYY-MM-DD"
-                size="small"
-                @change="fetchDailyReport"
-                style="margin-right: 10px;"
-              />
-              <el-button size="small" style="background-color: #00ae42; border-color: #00ae42; margin-right: 10px;" @click="refreshData">刷新</el-button>
-              <el-button size="small" type="primary" style="background-color: #00ae42; border-color: #00ae42;" @click="goToDailyReport">查看完整报告</el-button>
+            <span class="card-title">
+              <el-icon><Calendar /></el-icon>
+              每日报告摘要
+            </span>
+            <div class="header-actions">
+              <el-button 
+                @click="goToDailyReport"
+                class="modern-button primary"
+              >
+                <el-icon><Document /></el-icon>
+                查看完整报告
+              </el-button>
             </div>
           </div>
         </template>
         <div class="daily-report-content">
-          <el-row :gutter="20">
-            <el-col :span="4">
-              <div class="stat-card">
+          <div class="stat-grid">
+            <el-card class="modern-stat-card">
+              <div class="stat-icon">
+                <el-icon class="icon-lg"><ArrowUp /></el-icon>
+              </div>
+              <div class="stat-content">
                 <div class="stat-title">入库数量</div>
                 <div class="stat-value">{{ dailyReportData.totalInbound || 0 }}</div>
                 <div class="stat-desc">今日入库</div>
               </div>
-            </el-col>
-            <el-col :span="4">
-              <div class="stat-card">
+            </el-card>
+            <el-card class="modern-stat-card">
+              <div class="stat-icon">
+                <el-icon class="icon-lg"><ArrowDown /></el-icon>
+              </div>
+              <div class="stat-content">
                 <div class="stat-title">出库数量</div>
                 <div class="stat-value">{{ dailyReportData.totalOutbound || 0 }}</div>
                 <div class="stat-desc">今日出库</div>
               </div>
-            </el-col>
-            <el-col :span="4">
-              <div class="stat-card">
+            </el-card>
+            <el-card class="modern-stat-card">
+              <div class="stat-icon">
+                <el-icon class="icon-lg"><TrendCharts /></el-icon>
+              </div>
+              <div class="stat-content">
                 <div class="stat-title">库存净变</div>
                 <div class="stat-value">{{ dailyReportData.totalStockChange || 0 }}</div>
                 <div class="stat-desc">入库-出库</div>
               </div>
-            </el-col>
-            <el-col :span="4">
-              <div class="stat-card">
+            </el-card>
+            <el-card class="modern-stat-card">
+              <div class="stat-icon">
+                <el-icon class="icon-lg"><Timer /></el-icon>
+              </div>
+              <div class="stat-content">
                 <div class="stat-title">待审批</div>
                 <div class="stat-value">{{ dailyReportData.pendingApplications || 0 }}</div>
                 <div class="stat-desc">待处理申请</div>
               </div>
-            </el-col>
-            <el-col :span="4">
-              <div class="stat-card">
+            </el-card>
+            <el-card class="modern-stat-card">
+              <div class="stat-icon">
+                <el-icon class="icon-lg"><CheckCircle /></el-icon>
+              </div>
+              <div class="stat-content">
                 <div class="stat-title">已批准</div>
                 <div class="stat-value">{{ dailyReportData.approvedApplications || 0 }}</div>
                 <div class="stat-desc">今日批准</div>
               </div>
-            </el-col>
-            <el-col :span="4">
-              <div class="stat-card">
+            </el-card>
+            <el-card class="modern-stat-card">
+              <div class="stat-icon">
+                <el-icon class="icon-lg"><Operation /></el-icon>
+              </div>
+              <div class="stat-content">
                 <div class="stat-title">活跃项目</div>
                 <div class="stat-value">{{ dailyReportData.activeProjects || 0 }}</div>
                 <div class="stat-desc">进行中项目</div>
               </div>
-            </el-col>
-          </el-row>
+            </el-card>
+          </div>
         </div>
       </el-card>
     </div>
-    
-    <!-- 主要内容区域：图表和数据区域上下排列 -->
-    <div class="main-content-container">
-      <!-- 图表区域：占50%高度 -->
-      <div class="chart-container">
-        <el-card class="chart-card">
-          <template #header>
-            <div class="card-header">
-              <span>{{ chartTitle }}</span>
-            </div>
-          </template>
-          <div ref="chartRef" class="chart-wrapper"></div>
-        </el-card>
-      </div>
-      
-      <!-- 数据区域：占50%高度 -->
-      <div class="data-container">
-        <el-card class="data-card">
-          <template #header>
-            <div class="card-header">
-              <span>{{ dataTitle }}</span>
-            </div>
-          </template>
-          <div class="data-content">
-            <el-row :gutter="20">
-              <el-col :span="12" v-for="item in dataList" :key="item.key">
-                <div class="data-item">
-                  <div class="data-label">{{ item.label }}</div>
-                  <div class="data-value">{{ item.value }}</div>
-                </div>
-              </el-col>
-            </el-row>
+
+    <!-- 概览卡片区域 -->
+    <div class="overview-cards">
+      <el-card
+        v-for="(card, index) in overviewCards"
+        :key="card.key"
+        class="overview-card"
+        :class="`card-${card.type}`"
+        @mouseenter="cardHover(index, true)"
+        @mouseleave="cardHover(index, false)"
+      >
+        <div class="card-header">
+          <div class="card-title">
+            <el-icon :size="24" class="card-icon">
+              <component :is="card.icon" />
+            </el-icon>
+            <span>{{ card.title }}</span>
           </div>
-        </el-card>
+          <div class="card-trend" v-if="card.trend !== undefined">
+            <el-icon :size="16" :class="card.trend > 0 ? 'trend-up' : 'trend-down'">
+              <component :is="card.trend > 0 ? TrendingUp : TrendingDown" />
+            </el-icon>
+            <span :class="card.trend > 0 ? 'trend-up' : 'trend-down'">
+              {{ Math.abs(card.trend) }}%
+            </span>
+          </div>
+        </div>
+        <div class="card-value">
+          <transition name="count-up">
+            <span :key="card.value" class="value">{{ card.value.toLocaleString() }}</span>
+          </transition>
+        </div>
+        <div class="card-desc">{{ card.description }}</div>
+      </el-card>
+    </div>
+
+    <!-- 图表和数据区域 -->
+    <div class="charts-grid">
+      <!-- AI预测库存变化趋势图表 -->
+      <el-card class="chart-card">
+        <template #header>
+          <div class="chart-header">
+            <span class="chart-title">
+              <el-icon><TrendCharts /></el-icon>
+              {{ chartTitle }}
+            </span>
+          </div>
+        </template>
+        <div ref="chartRef" class="chart-wrapper"></div>
+      </el-card>
+
+      <!-- 材料分类图表 -->
+      <el-card class="chart-card">
+        <template #header>
+          <div class="chart-header">
+            <span class="chart-title">材料分类</span>
+            <el-button size="small" type="text" class="chart-action">
+              <el-icon><Download /></el-icon>
+              <span>导出</span>
+            </el-button>
+          </div>
+        </template>
+        <div ref="categoryChartRef" class="chart-container"></div>
+      </el-card>
+
+      <!-- 最近活动 -->
+      <el-card class="activity-card">
+        <template #header>
+          <div class="chart-header">
+            <span class="chart-title">最近活动</span>
+            <el-button size="small" type="text" class="chart-action">
+              <span>查看全部</span>
+              <el-icon><ArrowRight /></el-icon>
+            </el-button>
+          </div>
+        </template>
+        <div class="activity-list">
+          <div
+            v-for="activity in recentActivities"
+            :key="activity.id"
+            class="activity-item"
+            :class="`activity-${activity.type}`"
+          >
+            <div class="activity-icon">
+              <el-icon v-if="activity.icon === 'Check'"><Check /></el-icon>
+              <el-icon v-else-if="activity.icon === 'Plus'"><Plus /></el-icon>
+              <el-icon v-else-if="activity.icon === 'Delete'"><Delete /></el-icon>
+              <el-icon v-else-if="activity.icon === 'Warning'"><Warning /></el-icon>
+            </div>
+            <div class="activity-content">
+              <div class="activity-title">{{ activity.title }}</div>
+              <div class="activity-desc">{{ activity.description }}</div>
+              <div class="activity-time">{{ activity.time }}</div>
+            </div>
+            <div class="activity-status" v-if="activity.status">
+              <el-tag :type="activity.statusType" size="small">{{ activity.status }}</el-tag>
+            </div>
+          </div>
+        </div>
+      </el-card>
+
+      <!-- 预警信息 -->
+      <el-card class="warning-card">
+        <template #header>
+          <div class="chart-header">
+            <span class="chart-title">预警信息</span>
+            <el-badge :value="warnings.length" :max="99" class="warning-badge">
+              <el-button size="small" type="text" class="chart-action">
+                <el-icon><Warning /></el-icon>
+                <span>全部预警</span>
+              </el-button>
+            </el-badge>
+          </div>
+        </template>
+        <div class="warning-list">
+          <div
+            v-for="warning in warnings"
+            :key="warning.id"
+            class="warning-item"
+            :class="`warning-${warning.level}`"
+          >
+            <div class="warning-icon">
+              <el-icon><Warning /></el-icon>
+            </div>
+            <div class="warning-content">
+              <div class="warning-title">{{ warning.title }}</div>
+              <div class="warning-desc">{{ warning.description }}</div>
+            </div>
+            <div class="warning-actions">
+              <el-button size="small" type="text" @click="handleWarningAction(warning)">
+                <span>处理</span>
+                <el-icon><ArrowRight /></el-icon>
+              </el-button>
+            </div>
+          </div>
+          <div v-if="warnings.length === 0" class="empty-warnings">
+            <el-empty description="暂无预警信息" class="empty-state" />
+          </div>
+        </div>
+      </el-card>
+    </div>
+
+    <!-- 快捷操作区域 -->
+    <div class="quick-actions">
+      <h2 class="section-title">快捷操作</h2>
+      <div class="action-buttons">
+        <el-button
+          v-for="action in quickActions"
+          :key="action.key"
+          :type="action.type"
+          size="large"
+          class="action-button"
+          @click="handleQuickAction(action)"
+        >
+          <el-icon :size="20" v-if="action.icon === 'Plus'"><Plus /></el-icon>
+          <el-icon :size="20" v-else-if="action.icon === 'Check'"><Check /></el-icon>
+          <el-icon :size="20" v-else-if="action.icon === 'Edit'"><Edit /></el-icon>
+          <el-icon :size="20" v-else-if="action.icon === 'Document'"><Document /></el-icon>
+          <span>{{ action.title }}</span>
+        </el-button>
       </div>
     </div>
   </div>
@@ -111,79 +280,280 @@
 
 <script>
 import { ref, onMounted, computed, nextTick } from 'vue'
-import { getAdminStats, getMaterialInventoryStats, getInventoryWarnings } from '@/api/dashboard'
 import { useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
+import { getAdminStats, getMaterialInventoryStats, getInventoryWarnings } from '@/api/dashboard'
 import { getDailyReport } from '@/api/dailyReport'
+// 导入Element Plus图标组件
+import {
+  DataAnalysis,
+  TrendingUp,
+  Calendar,
+  Refresh,
+  Document,
+  ArrowUp,
+  ArrowDown,
+  Operation,
+  Timer,
+  CheckCircle,
+  Download,
+  ArrowRight,
+  Warning,
+  Check,
+  Plus,
+  Delete,
+  Edit
+} from '@element-plus/icons-vue'
+import * as echarts from 'echarts'
 
 export default {
   name: 'DashboardView',
+  components: {
+    Calendar,
+    Refresh,
+    Document,
+    ArrowUp,
+    ArrowDown,
+    Operation,
+    Timer,
+    CheckCircle,
+    Download,
+    ArrowRight,
+    Warning,
+    Check,
+    Plus,
+    Delete,
+    Edit
+  },
   setup() {
-    const chartRef = ref(null)
+    const router = useRouter()
     const currentUser = JSON.parse(localStorage.getItem('user') || '{}')
+    const loading = ref(false)
+    const selectedDate = ref(new Date().toISOString().split('T')[0])
+    
+    // 图表引用
+    const chartRef = ref(null)
+    const categoryChartRef = ref(null)
+    let chart = null
+    let categoryChart = null
+    
+    // 数据
     const dashboardStats = ref({})
     const materialInventoryStats = ref({})
     const dailyReportData = ref({})
-    const reportDate = ref(new Date().toISOString().split('T')[0])
     
     // 图表标题
     const chartTitle = computed(() => {
       return currentUser.role === 'admin' ? 'AI预测库存变化趋势' : 'AI预测出库数量统计'
     })
     
-    // 数据标题
-    const dataTitle = computed(() => {
-      return currentUser.role === 'admin' ? '系统概览' : '材料信息'
-    })
-    
-    // 右侧数据列表
-    const dataList = computed(() => {
-      if (currentUser.role === 'admin') {
-        return [
-          { key: 'totalUsers', label: '用户总数', value: dashboardStats.value.totalUsers || 0 },
-          { key: 'totalSuppliers', label: '供应商数量', value: dashboardStats.value.totalSuppliers || 0 },
-          { key: 'totalMaterials', label: '材料种类', value: dashboardStats.value.totalMaterials || 0 },
-          { key: 'totalProjects', label: '项目总数', value: dashboardStats.value.totalProjects || 0 },
-          { key: 'activeProjects', label: '进行中项目', value: dashboardStats.value.activeProjects || 0 },
-          { key: 'totalApplications', label: '申请总数', value: dashboardStats.value.totalApplications || 0 },
-          { key: 'pendingApplications', label: '待处理申请', value: dashboardStats.value.pendingApplications || 0 }
-        ]
-      } else {
-        return [
-          { key: 'material1', label: 'PLA材料', value: '白色, 1.75mm' },
-          { key: 'material2', label: 'ABS材料', value: '黑色, 1.75mm' },
-          { key: 'material3', label: 'PETG材料', value: '透明, 1.75mm' },
-          { key: 'material4', label: 'TPU材料', value: '柔性, 1.75mm' },
-          { key: 'material5', label: '尼龙材料', value: '白色, 1.75mm' },
-          { key: 'material6', label: '碳纤维材料', value: '黑色, 1.75mm' }
-        ]
+    // 概览卡片数据
+    const overviewCards = ref([
+      {
+        key: 'totalMaterials',
+        title: '材料种类',
+        value: 0,
+        trend: 12,
+        description: '总材料种类数',
+        icon: DataAnalysis,
+        type: 'primary',
+        hover: false
+      },
+      {
+        key: 'totalInventory',
+        title: '库存总量',
+        value: 0,
+        trend: -5,
+        description: '当前库存总量',
+        icon: TrendingUp,
+        type: 'success',
+        hover: false
+      },
+      {
+        key: 'pendingApplications',
+        title: '待审批',
+        value: 0,
+        trend: 8,
+        description: '待处理申请数',
+        icon: Timer,
+        type: 'warning',
+        hover: false
+      },
+      {
+        key: 'expiredMaterials',
+        title: '已过期',
+        value: 0,
+        trend: 3,
+        description: '已过期材料数',
+        icon: Warning,
+        type: 'danger',
+        hover: false
       }
-    })
+    ])
     
-    let chart = null
+    // 最近活动数据
+    const recentActivities = ref([
+      {
+        id: 1,
+        title: '材料入库',
+        description: 'PLA材料入库 50kg',
+        time: '10分钟前',
+        type: 'success',
+        icon: 'Check',
+        status: '已完成',
+        statusType: 'success'
+      },
+      {
+        id: 2,
+        title: '申请提交',
+        description: '张三提交了耗材申请',
+        time: '30分钟前',
+        type: 'info',
+        icon: 'Plus',
+        status: '待审批',
+        statusType: 'warning'
+      },
+      {
+        id: 3,
+        title: '材料出库',
+        description: 'ABS材料出库 20kg',
+        time: '2小时前',
+        type: 'info',
+        icon: 'Delete',
+        status: '已完成',
+        statusType: 'success'
+      },
+      {
+        id: 4,
+        title: '库存预警',
+        description: 'PETG材料库存不足',
+        time: '4小时前',
+        type: 'warning',
+        icon: 'Warning',
+        status: '待处理',
+        statusType: 'warning'
+      }
+    ])
     
-    // 初始化图表
-    const initChart = () => {
-      // 动态导入echarts以避免在不支持的环境中报错
-      import('echarts').then((echartsModule) => {
-        // 确保DOM元素已渲染且有尺寸
-        if (chartRef.value && chartRef.value.clientWidth > 0 && chartRef.value.clientHeight > 0) {
-          chart = echartsModule.init(chartRef.value)
-          // 初始化时先显示空图表，等数据获取后再更新
-          updateChart()
-        } else {
-          // 如果DOM元素还没有尺寸，稍后再试
-          setTimeout(() => {
-            if (chartRef.value && chartRef.value.clientWidth > 0 && chartRef.value.clientHeight > 0) {
-              chart = echartsModule.init(chartRef.value)
-              // 初始化时先显示空图表，等数据获取后再更新
-              updateChart()
-            }
-          }, 100)
-        }
+    // 预警信息
+    const warnings = ref([
+      {
+        id: 1,
+        title: '库存不足',
+        description: 'PLA材料库存低于预警阈值',
+        level: 'warning',
+        icon: 'Warning'
+      },
+      {
+        id: 2,
+        title: '材料过期',
+        description: 'ABS材料已过期，请注意检查',
+        level: 'danger',
+        icon: 'Warning'
+      }
+    ])
+    
+    // 快捷操作
+    const quickActions = ref([
+      {
+        key: 'addMaterial',
+        title: '添加材料',
+        icon: 'Plus',
+        type: 'primary'
+      },
+      {
+        key: 'addInventory',
+        title: '入库记录',
+        icon: 'Check',
+        type: 'success'
+      },
+      {
+        key: 'addApplication',
+        title: '提交申请',
+        icon: 'Edit',
+        type: 'warning'
+      },
+      {
+        key: 'viewReports',
+        title: '查看报表',
+        icon: 'Document',
+        type: 'info'
+      }
+    ])
+    
+    // 卡片悬停效果
+    const cardHover = (index, hover) => {
+      overviewCards.value[index].hover = hover
+    }
+    
+    // 处理日期变化
+    const handleDateChange = () => {
+      fetchData()
+    }
+    
+    // 刷新数据
+    const refreshData = () => {
+      loading.value = true
+      fetchData().finally(() => {
+        loading.value = false
       })
     }
     
-    // 更新图表数据
+    // 处理快捷操作
+    const handleQuickAction = (action) => {
+      switch (action.key) {
+        case 'addMaterial':
+          router.push('/materials/add')
+          break
+        case 'addInventory':
+          router.push('/inventory/add')
+          break
+        case 'addApplication':
+          router.push('/application/add')
+          break
+        case 'viewReports':
+          router.push('/daily-report')
+          break
+        default:
+          break
+      }
+    }
+    
+    // 处理预警操作
+    const handleWarningAction = (warning) => {
+      ElMessage.info(`处理预警: ${warning.title}`)
+    }
+    
+    // 跳转到每日报告页面
+    const goToDailyReport = () => {
+      router.push('/daily-report')
+    }
+    
+    // 初始化AI预测图表
+    const initChart = () => {
+      if (chartRef.value) {
+        chart = echarts.init(chartRef.value)
+        updateChart()
+        
+        window.addEventListener('resize', () => {
+          chart.resize()
+        })
+      }
+    }
+    
+    // 初始化材料分类图表
+    const initCategoryChart = () => {
+      if (categoryChartRef.value) {
+        categoryChart = echarts.init(categoryChartRef.value)
+        updateCategoryChart()
+        
+        window.addEventListener('resize', () => {
+          categoryChart.resize()
+        })
+      }
+    }
+    
+    // 更新AI预测图表
     const updateChart = () => {
       if (!chart) return
       
@@ -318,10 +688,10 @@ export default {
             smooth: true,
             data: [...inventoryData, ...Array(3).fill(null)], // 填充null使预测数据不会连接到历史数据
             itemStyle: {
-              color: '#00AE42'
+              color: '#0D9488'
             },
             lineStyle: {
-              color: '#00AE42'
+              color: '#0D9488'
             },
             showSymbol: true
           },
@@ -331,10 +701,10 @@ export default {
             smooth: true,
             data: [...Array(dates.length).fill(null), ...prediction], // 在历史数据位置填充null
             itemStyle: {
-              color: '#FF6B6B'
+              color: '#F97316'
             },
             lineStyle: {
-              color: '#FF6B6B',
+              color: '#F97316',
               type: 'dashed'
             },
             showSymbol: true,
@@ -345,284 +715,642 @@ export default {
       }
       
       chart.setOption(option)
+    }
+    
+    // 更新材料分类图表
+    const updateCategoryChart = () => {
+      if (!categoryChart) return
       
-      // 尝试手动触发图表渲染
-      setTimeout(() => {
-        if (chart) {
-          chart.resize()
-        }
-      }, 100)
-    }
-    
-    // 窗口大小改变时重置图表
-    const resizeChart = () => {
-      if (chart) {
-        chart.resize()
+      const option = {
+        tooltip: {
+          trigger: 'item',
+          backgroundColor: 'rgba(255, 255, 255, 0.95)',
+          borderColor: '#E2E8F0',
+          borderWidth: 1,
+          textStyle: {
+            color: '#1E293B'
+          },
+          formatter: '{b}: {c} ({d}%)'
+        },
+        legend: {
+          orient: 'vertical',
+          right: 10,
+          top: 'center',
+          textStyle: {
+            color: '#64748B'
+          }
+        },
+        series: [
+          {
+            name: '材料分类',
+            type: 'pie',
+            radius: ['40%', '70%'],
+            avoidLabelOverlap: false,
+            itemStyle: {
+              borderRadius: 10,
+              borderColor: '#fff',
+              borderWidth: 2
+            },
+            label: {
+              show: false,
+              position: 'center'
+            },
+            emphasis: {
+              label: {
+                show: true,
+                fontSize: '18',
+                fontWeight: 'bold',
+                color: '#1E293B'
+              }
+            },
+            labelLine: {
+              show: false
+            },
+            data: [
+              { value: 35, name: 'PLA', itemStyle: { color: '#059669' } },
+              { value: 25, name: 'ABS', itemStyle: { color: '#F97316' } },
+              { value: 15, name: 'PETG', itemStyle: { color: '#0D9488' } },
+              { value: 15, name: 'TPU', itemStyle: { color: '#8B5CF6' } },
+              { value: 10, name: '其他', itemStyle: { color: '#64748B' } }
+            ]
+          }
+        ]
       }
+      
+      categoryChart.setOption(option)
     }
     
-
-    // 获取仪表盘统计数据
-    const fetchDashboardStats = async () => {
-      if (currentUser.role === 'admin') {
-        try {
+    // 获取数据
+    const fetchData = async () => {
+      try {
+        // 获取管理员统计数据
+        if (currentUser.role === 'admin') {
           const statsResponse = await getAdminStats()
           if (statsResponse.code === 200) {
-            dashboardStats.value = statsResponse.data
+            const data = statsResponse.data
+            dashboardStats.value = data
+            overviewCards.value[0].value = data.totalMaterials || 0
+            overviewCards.value[1].value = data.totalInventory || 0
+            overviewCards.value[2].value = data.pendingApplications || 0
+            overviewCards.value[3].value = data.expiredMaterials || 0
           }
           
           const inventoryResponse = await getMaterialInventoryStats()
           if (inventoryResponse.code === 200) {
             materialInventoryStats.value = inventoryResponse.data
-            // 数据获取完成后，确保图表被更新
-            nextTick(() => {
-              updateChart()
-            })
-          } else {
-            // 如果API调用失败，仍然尝试更新图表以显示默认数据
-            nextTick(() => {
-              updateChart()
-            })
           }
-        } catch (error) {
-          console.error('获取仪表盘数据失败:', error)
-          // 出错时也尝试更新图表以显示默认数据
-          nextTick(() => {
-            updateChart()
-          })
-        }
-      }
-    }
-    
-    // 获取库存预警信息
-    const fetchInventoryWarnings = async () => {
-      if (currentUser.role === 'admin') {
-        try {
+          
           const warningsResponse = await getInventoryWarnings()
           if (warningsResponse.code === 200) {
-            console.log('库存预警信息:', warningsResponse);
+            // 处理预警数据
           }
-        } catch (error) {
-          console.error('获取库存预警信息失败:', error)
         }
+        
+        // 获取每日报告数据
+        const reportResponse = await getDailyReport(selectedDate.value)
+        if (reportResponse.code === 200) {
+          dailyReportData.value = reportResponse.data
+        }
+        
+        // 更新图表
+        nextTick(() => {
+          updateChart()
+          if (categoryChart) categoryChart.resize()
+        })
+        
+      } catch (error) {
+        console.error('获取数据失败:', error)
+        ElMessage.error('获取数据失败')
       }
     }
     
+    // 组件挂载时初始化
     onMounted(() => {
-      // 确保DOM元素已渲染后再初始化图表
       nextTick(() => {
+        fetchData()
         initChart()
-        // 获取仪表盘数据
-        fetchDashboardStats()
-        // 获取库存预警信息
-        fetchInventoryWarnings()
-        // 获取每日报告数据
-        fetchDailyReport()
+        initCategoryChart()
       })
-      window.addEventListener('resize', resizeChart)
     })
     
-    // 刷新数据
-    const refreshData = () => {
-      fetchDashboardStats()
-      fetchInventoryWarnings()
-      fetchDailyReport()
-      nextTick(() => {
-        updateChart()
-      })
-    }
-    
-    // 获取每日报告数据
-    const fetchDailyReport = async () => {
-      if (currentUser.role === 'admin') {
-        try {
-          const response = await getDailyReport(reportDate.value)
-          if (response.code === 200) {
-            dailyReportData.value = response.data
-          }
-        } catch (error) {
-          console.error('获取每日报告数据失败:', error)
-        }
-      }
-    }
-    
-    const router = useRouter()
-    
-    // 跳转到每日报告页面
-    const goToDailyReport = () => {
-      router.push('/daily-report')
-    }
-    
     return {
-      chartRef,
       currentUser,
+      loading,
+      selectedDate,
+      chartRef,
+      categoryChartRef,
       chartTitle,
-      dataTitle,
-      dataList,
-      dashboardStats,
-      materialInventoryStats,
       dailyReportData,
-      reportDate,
-      fetchDailyReport,
-      fetchInventoryWarnings,
+      overviewCards,
+      recentActivities,
+      warnings,
+      quickActions,
+      cardHover,
+      handleDateChange,
       refreshData,
-      goToDailyReport,
-      router
+      handleQuickAction,
+      handleWarningAction,
+      goToDailyReport
     }
   }
 }
 </script>
 
 <style scoped>
-.dashboard-container {
+.modern-dashboard {
+  padding: 24px;
+  background-color: #F8FAFC;
+}
+
+/* 页面标题 */
+.page-header {
   display: flex;
-  flex-direction: column;
-  min-height: calc(100vh - 120px);
-  gap: 20px;
-  padding: 20px;
-  padding-top: 80px; /* 为固定头部留出空间 */
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
 }
 
+.page-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1E293B;
+  margin: 0;
+}
+
+.page-actions {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.date-picker {
+  width: 200px;
+}
+
+.refresh-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 每日报告 */
 .daily-report-container {
-  margin-bottom: 20px;
+  margin-bottom: 32px;
 }
 
-.daily-report-card {
-  width: 100%;
+.modern-card {
+  border-radius: 12px;
+  border: none;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
 }
 
-.daily-report-content {
-  padding-top: 10px;
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
 }
 
-.stat-card {
-  text-align: center;
-  padding: 15px;
-  background: #f9f9f9;
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #1E293B;
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.modern-stat-card {
   border-radius: 8px;
-  border: 1px solid #ebeef5;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.12), 0 0 6px rgba(0,0,0,0.04);
+  border: 1px solid #E7E5E4;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.08), 0 0 6px rgba(0,0,0,0.04);
   transition: all 0.3s;
+  text-align: center;
 }
 
-.stat-card:hover {
+.modern-stat-card:hover {
   box-shadow: 0 2px 12px 0 rgba(0,0,0,0.1);
+  background: #F0FDFA;
+}
+
+.stat-icon {
+  margin-bottom: 12px;
+  color: #0D9488;
+}
+
+.icon-lg {
+  font-size: 24px;
 }
 
 .stat-title {
   font-size: 14px;
-  color: #666;
+  color: #78716C;
   margin-bottom: 5px;
 }
 
 .stat-value {
   font-size: 24px;
   font-weight: bold;
-  color: #409eff;
+  color: #0D9488;
   margin-bottom: 5px;
 }
 
 .stat-desc {
   font-size: 12px;
-  color: #999;
+  color: #A8A29E;
 }
 
-.main-content-container {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
+/* 概览卡片 */
+.overview-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 20px;
-  height: calc(100% - 150px); /* 减去顶部每日报告区域的高度 */
+  margin-bottom: 32px;
 }
 
-.chart-container {
-  flex: 1;
-  height: 50%;
+.overview-card {
+  border-radius: 12px;
+  border: none;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  transition: all 0.3s ease;
+  overflow: hidden;
+  position: relative;
 }
 
-.data-container {
-  flex: 1;
-  height: 50%;
+.overview-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
 }
 
-.chart-card,
-.data-card {
-  height: 100%;
+.overview-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  border-radius: 12px 12px 0 0;
+}
+
+.overview-card.card-primary::before {
+  background-color: #0D9488;
+}
+
+.overview-card.card-success::before {
+  background-color: #059669;
+}
+
+.overview-card.card-warning::before {
+  background-color: #F97316;
+}
+
+.overview-card.card-danger::before {
+  background-color: #E11D48;
+}
+
+.card-icon {
+  color: #94A3B8;
+}
+
+.card-trend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.trend-up {
+  color: #059669;
+}
+
+.trend-down {
+  color: #E11D48;
+}
+
+.card-value {
+  margin-bottom: 8px;
+}
+
+.card-value .value {
+  font-size: 32px;
+  font-weight: 700;
+  color: #1E293B;
+  line-height: 1;
+}
+
+.card-desc {
+  font-size: 12px;
+  color: #94A3B8;
+}
+
+/* 图表网格 */
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: auto auto;
+  gap: 20px;
+  margin-bottom: 32px;
 }
 
 .chart-card {
-  display: flex;
-  flex-direction: column;
+  border-radius: 12px;
+  border: none;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
 }
 
-.chart-wrapper {
-  flex: 1;
-  min-height: 300px;
-  height: 100%;
+.activity-card {
+  grid-column: 1;
+  grid-row: 2;
+  border-radius: 12px;
+  border: none;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
 }
 
-.card-header {
-  font-weight: bold;
-  font-size: 16px;
+.warning-card {
+  grid-column: 2;
+  grid-row: 2;
+  border-radius: 12px;
+  border: none;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.chart-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  padding: 0;
 }
 
-.data-content {
-  height: calc(100% - 20px);
+.chart-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1E293B;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chart-action {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #0D9488;
+}
+
+.chart-wrapper {
+  height: 320px;
+  width: 100%;
+}
+
+.chart-container {
+  height: 320px;
+  width: 100%;
+}
+
+/* 活动列表 */
+.activity-list {
+  max-height: 400px;
   overflow-y: auto;
 }
 
-.data-item {
-  padding: 15px 0;
-  border-bottom: 1px solid #eee;
+.activity-item {
+  display: flex;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid #F1F5F9;
 }
 
-.data-item:last-child {
+.activity-item:last-child {
   border-bottom: none;
 }
 
-.data-label {
+.activity-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.activity-success .activity-icon {
+  background-color: #ECFDF5;
+  color: #059669;
+}
+
+.activity-info .activity-icon {
+  background-color: #EFF6FF;
+  color: #3B82F6;
+}
+
+.activity-warning .activity-icon {
+  background-color: #FFFBEB;
+  color: #F97316;
+}
+
+.activity-content {
+  flex: 1;
+}
+
+.activity-title {
   font-size: 14px;
-  color: #666;
-  margin-bottom: 5px;
+  font-weight: 600;
+  color: #1E293B;
+  margin-bottom: 4px;
 }
 
-.data-value {
+.activity-desc {
+  font-size: 13px;
+  color: #64748B;
+  margin-bottom: 8px;
+}
+
+.activity-time {
+  font-size: 12px;
+  color: #94A3B8;
+}
+
+.activity-status {
+  align-self: flex-start;
+}
+
+/* 预警列表 */
+.warning-list {
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.warning-item {
+  display: flex;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid #F1F5F9;
+}
+
+.warning-item:last-child {
+  border-bottom: none;
+}
+
+.warning-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.warning-warning .warning-icon {
+  background-color: #FFFBEB;
+  color: #F97316;
+}
+
+.warning-danger .warning-icon {
+  background-color: #FEF2F2;
+  color: #E11D48;
+}
+
+.warning-content {
+  flex: 1;
+}
+
+.warning-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1E293B;
+  margin-bottom: 4px;
+}
+
+.warning-desc {
+  font-size: 13px;
+  color: #64748B;
+}
+
+.warning-actions {
+  align-self: center;
+}
+
+.empty-warnings {
+  padding: 40px 0;
+}
+
+/* 快捷操作 */
+.quick-actions {
+  margin-bottom: 32px;
+}
+
+.section-title {
   font-size: 18px;
-  font-weight: bold;
-  color: #333;
+  font-weight: 600;
+  color: #1E293B;
+  margin-bottom: 16px;
 }
 
+.action-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.action-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 64px;
+  border-radius: 12px;
+  transition: all 0.3s ease;
+}
+
+.action-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+/* 动画 */
+.count-up-enter-active,
+.count-up-leave-active {
+  transition: all 0.5s ease;
+}
+
+.count-up-enter-from,
+.count-up-leave-to {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+/* 响应式设计 */
 @media (max-width: 768px) {
-  .dashboard-container {
+  .modern-dashboard {
+    padding: 16px;
+  }
+
+  .page-header {
     flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
   }
-  
-  .main-content-container {
-    height: auto;
+
+  .page-actions {
+    width: 100%;
+    justify-content: space-between;
   }
-  
-  .chart-container,
-  .data-container {
-    height: 400px;
+
+  .date-picker {
+    flex: 1;
+  }
+
+  .stat-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .overview-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .charts-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .activity-card,
+  .warning-card {
+    grid-column: 1;
+  }
+
+  .activity-card {
+    grid-row: 2;
+  }
+
+  .warning-card {
+    grid-row: 3;
+  }
+
+  .action-buttons {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
-/* 针对较大屏幕的响应式设计 */
-@media (min-width: 1200px) {
-  .dashboard-container {
-    flex-direction: column;
+@media (max-width: 480px) {
+  .stat-grid {
+    grid-template-columns: 1fr;
   }
-  
-  .main-content-container {
-    height: calc(100% - 150px);
-  }
-  
-  .chart-container,
-  .data-container {
-    height: 100%;
+
+  .action-buttons {
+    grid-template-columns: 1fr;
   }
 }
 </style>

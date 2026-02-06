@@ -1,115 +1,212 @@
 <template>
   <div class="supplier-list">
-    <el-card>
-      <template #header>
-        <div class="card-header">
-          <span>供应商列表</span>
-          <div>
-                    <el-button color="#00ae42" @click="handleAdd">添加供应商</el-button>
-                    <el-dropdown>
-                      <el-button color="#006cae">
-                        导出Excel<i class="el-icon-arrow-down el-icon--right"></i>
-                      </el-button>
-                      <template #dropdown>
-                        <el-dropdown-menu>
-                          <el-dropdown-item @click="handleExport()">全部导出</el-dropdown-item>
-                          <el-dropdown-item @click="showExportDialog()">按日期导出</el-dropdown-item>
-                        </el-dropdown-menu>
-                      </template>
-                    </el-dropdown>
-                  </div>
-        </div>
-      </template>
-      
+    <div class="page-header">
+      <h2 class="page-title">
+        <el-icon class="title-icon"><List /></el-icon>
+        供应商列表
+      </h2>
+      <p class="page-description">管理和维护供应商信息，确保供应链稳定</p>
+    </div>
+    
+    <el-card class="modern-card">
       <!-- 搜索条件 -->
-      <el-form :model="searchForm" inline>
-        <el-form-item label="供应商名称">
-          <el-input v-model="searchForm.name" placeholder="请输入供应商名称" />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">搜索</el-button>
-          <el-button @click="handleReset">重置</el-button>
-        </el-form-item>
+      <el-form 
+        :model="searchForm" 
+        class="search-form"
+      >
+        <div class="search-row">
+          <el-form-item label="供应商名称" class="search-item">
+            <el-input 
+              v-model="searchForm.name" 
+              placeholder="请输入供应商名称"
+              size="large"
+              class="modern-input"
+            />
+          </el-form-item>
+          <div class="search-actions">
+            <el-button 
+              @click="handleSearch"
+              size="large"
+              type="primary"
+              class="modern-button"
+            >
+              <el-icon><Search /></el-icon>
+              搜索
+            </el-button>
+            <el-button 
+              @click="handleReset"
+              size="large"
+              class="modern-button"
+            >
+              <el-icon><Refresh /></el-icon>
+              重置
+            </el-button>
+          </div>
+          <div class="export-section">
+            <el-dropdown>
+              <el-button size="large" type="success" class="modern-button">
+                <el-icon><Download /></el-icon>
+                导出Excel
+                <el-icon class="dropdown-icon"><ArrowDown /></el-icon>
+              </el-button>
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item @click="handleExport()">
+                    <el-icon><Document /></el-icon>
+                    全部导出
+                  </el-dropdown-item>
+                  <el-dropdown-item @click="showExportDialog()">
+                    <el-icon><Calendar /></el-icon>
+                    按日期导出
+                  </el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
+          </div>
+        </div>
       </el-form>
       
+      <!-- 操作按钮 -->
+      <div class="action-section mb-24">
+        <div class="total-count">
+          共 <span class="text-primary">{{ pagination.total }}</span> 条记录
+        </div>
+        <div class="action-buttons">
+          <el-button 
+            @click="handleAdd"
+            size="large"
+            type="primary"
+            class="modern-button"
+          >
+            <el-icon><Plus /></el-icon>
+            添加供应商
+          </el-button>
+        </div>
+      </div>
+      
       <!-- 表格数据 -->
-      <el-table :data="tableData" border style="width: 100%">
+      <el-table 
+        :data="tableData" 
+        border 
+        style="width: 100%"
+        class="modern-table"
+      >
         <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="name" label="供应商名称" />
-        <el-table-column prop="contactPerson" label="联系人" />
-        <el-table-column prop="phone" label="联系电话" />
-        <el-table-column prop="email" label="邮箱" />
-        <el-table-column prop="address" label="地址" />
+        <el-table-column prop="name" label="供应商名称" min-width="150">
+          <template #default="scope">
+            <div class="supplier-name">{{ scope.row.name }}</div>
+          </template>
+        </el-table-column>
+        <el-table-column prop="contactPerson" label="联系人" min-width="120" />
+        <el-table-column prop="phone" label="联系电话" min-width="130" />
+        <el-table-column prop="email" label="邮箱" min-width="150" />
+        <el-table-column prop="address" label="地址" min-width="200">
+          <template #default="scope">
+            <div class="address-content">{{ scope.row.address }}</div>
+          </template>
+        </el-table-column>
         <el-table-column prop="createTime" label="创建时间" width="180">
           <template #default="scope">
             {{ scope.row.createTime ? scope.row.createTime.replace('T', ' ') : '' }}
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="200">
+        <el-table-column label="操作" width="180" fixed="right">
           <template #default="scope">
-            <el-button size="small" @click="handleEdit(scope.row)">编辑</el-button>
-            <el-button size="small" type="danger" @click="handleDelete(scope.row)">删除</el-button>
+            <div class="action-buttons">
+              <el-button 
+                size="small" 
+                type="primary"
+                link
+                @click="handleEdit(scope.row)"
+                class="modern-button"
+              >
+                <el-icon><Edit /></el-icon>
+                编辑
+              </el-button>
+              <el-button 
+                size="small" 
+                type="danger"
+                link
+                @click="handleDelete(scope.row)"
+                class="modern-button"
+              >
+                <el-icon><Delete /></el-icon>
+                删除
+              </el-button>
+            </div>
           </template>
         </el-table-column>
       </el-table>
       
       <!-- 分页 -->
-      <el-pagination
-        v-model:current-page="pagination.currentPage"
-        v-model:page-size="pagination.pageSize"
-        :page-sizes="[10, 20, 50, 100]"
-        :total="pagination.total"
-        layout="total, sizes, prev, pager, next, jumper"
-        @size-change="handleSizeChange"
-        @current-change="handleCurrentChange"
-        style="margin-top: 20px; justify-content: flex-end;"
-      />
+      <div class="pagination-container">
+        <el-pagination
+          v-model:current-page="pagination.currentPage"
+          v-model:page-size="pagination.pageSize"
+          :page-sizes="[10, 20, 50, 100]"
+          :total="pagination.total"
+          layout="total, sizes, prev, pager, next, jumper"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+          class="modern-pagination"
+        />
+      </div>
     </el-card>
   
-  <!-- 导出日期筛选对话框 -->
-  <el-dialog v-model="exportDialogVisible" title="按日期导出" width="500px" :before-close="closeExportDialog">
-    <el-form :model="exportDateRange" label-width="100px">
-      <el-form-item label="起始日期">
-        <el-date-picker
-          v-model="exportDateRange.startDate"
-          type="date"
-          placeholder="选择起始日期"
-          style="width: 100%;"
-          @change="onStartDateChange"
-        />
-      </el-form-item>
-      <el-form-item label="时间范围">
-        <el-radio-group v-model="exportDateRange.rangeType" @change="onRangeTypeChange">
-          <el-radio label="custom">自定义结束日期</el-radio>
-          <el-radio label="7days">7天</el-radio>
-          <el-radio label="30days">30天</el-radio>
-          <el-radio label="90days">90天</el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="结束日期" v-if="exportDateRange.rangeType === 'custom'">
-        <el-date-picker
-          v-model="exportDateRange.endDate"
-          type="date"
-          placeholder="选择结束日期"
-          style="width: 100%;"
-        />
-      </el-form-item>
-      <el-form-item label="结束日期" v-else>
-        <el-input
-          v-model="computedEndDate"
-          readonly
-          placeholder="自动计算的结束日期"
-          style="width: 100%;"
-        />
-      </el-form-item>
-    </el-form>
-    <template #footer>
-      <span class="dialog-footer">
-        <el-button @click="closeExportDialog">取消</el-button>
-        <el-button color="#00ae42" @click="confirmExportByDate">确定</el-button>
-      </span>
-    </template>
-  </el-dialog>
+    <!-- 导出日期筛选对话框 -->
+    <el-dialog 
+      v-model="exportDialogVisible" 
+      title="按日期导出" 
+      width="500px" 
+      :before-close="closeExportDialog"
+      class="modern-dialog"
+    >
+      <el-form 
+        :model="exportDateRange" 
+        label-width="100px"
+        class="modern-form"
+      >
+        <el-form-item label="起始日期" class="form-item">
+          <el-date-picker
+            v-model="exportDateRange.startDate"
+            type="date"
+            placeholder="选择起始日期"
+            class="modern-input"
+            @change="onStartDateChange"
+          />
+        </el-form-item>
+        <el-form-item label="时间范围" class="form-item">
+          <el-radio-group v-model="exportDateRange.rangeType" @change="onRangeTypeChange">
+            <el-radio label="custom">自定义结束日期</el-radio>
+            <el-radio label="7days">7天</el-radio>
+            <el-radio label="30days">30天</el-radio>
+            <el-radio label="90days">90天</el-radio>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item label="结束日期" v-if="exportDateRange.rangeType === 'custom'" class="form-item">
+          <el-date-picker
+            v-model="exportDateRange.endDate"
+            type="date"
+            placeholder="选择结束日期"
+            class="modern-input"
+          />
+        </el-form-item>
+        <el-form-item label="结束日期" v-else class="form-item">
+          <el-input
+            v-model="computedEndDate"
+            readonly
+            placeholder="自动计算的结束日期"
+            class="modern-input"
+          />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button size="large" @click="closeExportDialog" class="modern-button">取消</el-button>
+          <el-button size="large" type="primary" @click="confirmExportByDate" class="modern-button">确定</el-button>
+        </span>
+      </template>
+    </el-dialog>
   
 </div>
 </template>
@@ -118,6 +215,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
+
 import { getSupplierList, deleteSupplier } from '@/api/supplier'
 import { exportExcelWithHeaders } from '@/utils/exportExcel'
 
@@ -384,5 +482,55 @@ export default {
   background-color: #fff;
   padding: 20px;
   border-radius: 4px;
+}
+
+.search-form {
+  margin-bottom: 24px;
+}
+
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.search-item {
+  flex: 1;
+  min-width: 300px;
+}
+
+.search-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.export-section {
+  display: flex;
+  align-items: center;
+}
+
+.action-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding: 0 8px;
+}
+
+.total-count {
+  font-size: 14px;
+  color: #64748B;
+}
+
+.total-count .text-primary {
+  color: #0D9488;
+  font-weight: 600;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 12px;
 }
 </style>

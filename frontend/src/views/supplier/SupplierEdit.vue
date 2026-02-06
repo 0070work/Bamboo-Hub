@@ -1,50 +1,89 @@
 <template>
   <div class="supplier-edit">
-    <el-card>
-      <template #header>
-        <div class="card-header">
-          <span>编辑供应商</span>
-        </div>
-      </template>
-      
+    <div class="page-header">
+      <h2 class="page-title">
+        <el-icon class="title-icon"><Edit /></el-icon>
+        编辑供应商
+      </h2>
+      <p class="page-description">更新供应商信息，确保数据准确完整</p>
+    </div>
+    
+    <el-card class="modern-card">
       <el-form 
         ref="formRef" 
         :model="form" 
         :rules="rules" 
         label-width="120px"
-        style="max-width: 600px;"
+        class="modern-form"
       >
-        <el-form-item label="供应商名称" prop="name">
-          <el-input v-model="form.name" />
-        </el-form-item>
+        <div class="form-grid">
+          <el-form-item label="供应商名称" prop="name" class="form-item">
+            <el-input 
+              v-model="form.name"
+              placeholder="请输入供应商名称"
+              class="modern-input"
+            />
+          </el-form-item>
+          
+          <el-form-item label="联系人" prop="contactPerson" class="form-item">
+            <el-input 
+              v-model="form.contactPerson"
+              placeholder="请输入联系人姓名"
+              class="modern-input"
+            />
+          </el-form-item>
+          
+          <el-form-item label="联系电话" prop="phone" class="form-item">
+            <el-input 
+              v-model="form.phone"
+              placeholder="请输入联系电话"
+              class="modern-input"
+            />
+          </el-form-item>
+          
+          <el-form-item label="邮箱" prop="email" class="form-item">
+            <el-input 
+              v-model="form.email"
+              placeholder="请输入邮箱地址"
+              class="modern-input"
+            />
+          </el-form-item>
+          
+          <el-form-item label="地址" prop="address" class="form-item full-width">
+            <el-input 
+              v-model="form.address"
+              placeholder="请输入详细地址"
+              class="modern-input"
+            />
+          </el-form-item>
+          
+          <el-form-item label="描述" prop="description" class="form-item full-width">
+            <el-input 
+              v-model="form.description" 
+              type="textarea"
+              :rows="4"
+              placeholder="请输入供应商描述"
+              class="modern-textarea"
+            />
+          </el-form-item>
+        </div>
         
-        <el-form-item label="联系人" prop="contactPerson">
-          <el-input v-model="form.contactPerson" />
-        </el-form-item>
-        
-        <el-form-item label="联系电话" prop="phone">
-          <el-input v-model="form.phone" />
-        </el-form-item>
-        
-        <el-form-item label="邮箱" prop="email">
-          <el-input v-model="form.email" />
-        </el-form-item>
-        
-        <el-form-item label="地址" prop="address">
-          <el-input v-model="form.address" />
-        </el-form-item>
-        
-        <el-form-item label="描述" prop="description">
-          <el-input 
-            v-model="form.description" 
-            type="textarea"
-            :rows="3"
-          />
-        </el-form-item>
-        
-        <el-form-item>
-          <el-button type="primary" @click="onSubmit" :loading="loading">更新</el-button>
-          <el-button @click="onCancel">取消</el-button>
+        <el-form-item class="form-actions">
+          <el-button 
+            @click="onSubmit" 
+            :loading="loading"
+            class="modern-button primary"
+          >
+            <el-icon><Check /></el-icon>
+            提交更新
+          </el-button>
+          <el-button 
+            @click="onCancel"
+            class="modern-button"
+          >
+            <el-icon><Close /></el-icon>
+            取消
+          </el-button>
         </el-form-item>
       </el-form>
     </el-card>
@@ -55,6 +94,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
+
 import { getSupplierById, updateSupplier } from '@/api/supplier'
 
 export default {

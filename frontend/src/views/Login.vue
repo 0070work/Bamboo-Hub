@@ -136,17 +136,10 @@
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { User, Lock, Key, Refresh } from '@element-plus/icons-vue'
 import { login, requestPasswordReset } from '@/api/user'
 
 export default {
   name: 'LoginView',
-  components: {
-    User,
-    Lock,
-    Key,
-    Refresh
-  },
   setup() {
     const router = useRouter()
     const loginFormRef = ref(null)
@@ -297,8 +290,7 @@ export default {
   justify-content: center;
   align-items: center;
   height: 100vh;
-  background-color: #ffffff; /* 保持白色背景 */
-  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  background-color: var(--background-light);
   overflow: hidden;
 }
 
@@ -307,9 +299,9 @@ export default {
   width: 100%;
   max-width: 1200px;
   height: 600px;
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
-  border: 1px solid #dcdfe6; /* 添加1px边框 */
-  border-radius: 10px;
+  box-shadow: var(--card-shadow-hover);
+  border: 1px solid var(--border-color);
+  border-radius: calc(var(--border-radius) + 4px);
   overflow: hidden;
   position: relative;
   animation: fadeIn 0.5s ease-out forwards;
@@ -328,7 +320,7 @@ export default {
 
 .login-left {
   flex: 1;
-  background-color: #00ae42; /* 使用纯色背景 */
+  background-color: var(--primary-color);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -354,16 +346,17 @@ export default {
 
 .left-content h1 {
   font-size: 32px;
-  font-weight: 600;
+  font-weight: 700;
   margin-bottom: 20px;
-  color: white; /* 白色文字以适应深色背景 */
+  color: white;
+  line-height: 1.2;
 }
 
 .left-content .subtitle {
   font-size: 18px;
   margin-bottom: 40px;
   opacity: 0.9;
-  color: white; /* 白色文字以适应深色背景 */
+  color: white;
 }
 
 .image-placeholder {
@@ -373,7 +366,8 @@ export default {
 .illustration-image {
   max-width: 100%;
   height: auto;
-  border-radius: 10px;
+  border-radius: var(--border-radius);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
 }
 
 .login-right {
@@ -381,30 +375,43 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #ffffff;
+  background-color: var(--background-white);
   padding: 40px;
 }
 
 .login-box {
   width: 100%;
   max-width: 400px;
+  animation: slideInLeft 0.8s ease-out forwards;
+}
+
+@keyframes slideInLeft {
+  0% {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 .login-header {
   text-align: center;
-  margin-bottom: 30px;
+  margin-bottom: 40px;
 }
 
 .login-header h2 {
   font-size: 28px;
-  font-weight: 600;
-  color: #333;
+  font-weight: 700;
+  color: var(--text-primary);
   margin: 0 0 8px 0;
+  line-height: 1.2;
 }
 
 .login-header .subtitle {
   font-size: 16px;
-  color: #666;
+  color: var(--text-secondary);
   margin: 0;
   font-weight: normal;
 }
@@ -414,121 +421,94 @@ export default {
 }
 
 .login-input {
-  height: 45px;
-}
-
-.login-input ::v-deep(.el-input__inner) {
-  border-radius: 8px;
-  padding-left: 20px;
-  font-size: 14px;
-  border: 1px solid #dcdfe6;
-}
-
-.login-input ::v-deep(.el-input__inner:focus) {
-  border-color: #00ae99;
+  height: 48px;
+  margin-bottom: 20px;
 }
 
 /* 验证码相关样式 */
 .captcha-item {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   align-items: center;
+  margin-bottom: 24px;
 }
 
 .captcha-input {
   flex: 1;
-}
-
-.captcha-input ::v-deep(.el-input__inner) {
-  border-radius: 8px 0 0 8px;
+  height: 48px;
 }
 
 .captcha-container {
   display: flex;
   align-items: center;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  overflow: hidden;
+  background-color: var(--background-light);
 }
 
 .captcha-image {
-  height: 45px;
-  width: 100px;
+  height: 48px;
+  width: 120px;
   cursor: pointer;
-  border: 1px solid #dcdfe6;
-  border-left: none;
-  border-radius: 0 0 0 0;
-  background-color: #f5f7fa;
+  border-right: 1px solid var(--border-color);
 }
 
 .captcha-image:hover {
-  background-color: #eef1f6;
+  background-color: var(--primary-light);
 }
 
 .refresh-icon {
-  height: 45px;
-  width: 30px;
+  height: 48px;
+  width: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  border: 1px solid #dcdfe6;
-  border-left: none;
-  border-radius: 0 8px 8px 0;
-  background-color: #f5f7fa;
-  color: #909399;
+  color: var(--text-muted);
+  transition: var(--transition);
 }
 
 .refresh-icon:hover {
-  background-color: #eef1f6;
-  color: #00ae99;
+  background-color: var(--primary-light);
+  color: var(--primary-color);
 }
 
 .login-button {
   width: 100%;
-  height: 45px;
+  height: 48px;
   font-size: 16px;
-  font-weight: 500;
-  margin-top: 10px;
-  background-color: #00ae42; /* 使用纯色背景 */
-  border: none;
-  color: white;
+  font-weight: 600;
+  margin-top: 8px;
   letter-spacing: 1px;
-}
-
-.login-button:hover {
-  background-color: #00ae99; /* 使用纯色背景 */
+  transition: var(--transition);
 }
 
 .action-links {
-  margin-top: 20px;
+  margin-top: 24px;
 }
 
 .links-container {
   display: flex;
   justify-content: space-between;
-  width: 100%; /* 确保容器宽度与登录按钮一致 */
+  width: 100%;
+  gap: 12px;
 }
 
 .register-button,
 .forgot-password-button {
-  color: #333333;
-  background-color: #ffffff;
-  border: 1px solid #dcdfe6;
+  flex: 1;
   padding: 12px 20px;
   font-size: 14px;
-  border-radius: 8px;
-  cursor: pointer;
-  margin: 0; /* 移除之前的margin设置 */
+  font-weight: 500;
+  border-radius: var(--border-radius);
+  transition: var(--transition);
 }
 
 .register-button:hover,
 .forgot-password-button:hover {
-  background-color: #f5f5f5;
-}
-
-/* 对话框样式 */
-.dialog-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
+  background-color: var(--background-light);
+  transform: translateY(-1px);
 }
 
 /* 响应式设计 */
@@ -536,6 +516,10 @@ export default {
   .login-wrapper {
     flex-direction: column;
     height: auto;
+    min-height: 100vh;
+    box-shadow: none;
+    border: none;
+    border-radius: 0;
   }
   
   .login-left {
@@ -543,17 +527,36 @@ export default {
   }
   
   .login-right {
-    padding: 60px 20px;
+    padding: 60px 24px;
+    min-height: 100vh;
+  }
+  
+  .login-box {
+    max-width: 400px;
   }
   
   .links-container {
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
   }
   
   .register-button,
   .forgot-password-button {
-    margin: 0;
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .login-right {
+    padding: 40px 16px;
+  }
+  
+  .login-header h2 {
+    font-size: 24px;
+  }
+  
+  .login-header .subtitle {
+    font-size: 14px;
   }
 }
 </style>

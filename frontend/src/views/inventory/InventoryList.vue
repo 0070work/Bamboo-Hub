@@ -1,109 +1,217 @@
 <template>
   <div class="inventory-list">
-    <el-card>
-      <template #header>
-        <div class="card-header">
-          <span>库存管理</span>
-          <div>
-                    <el-button color="#00ae42" @click="handleAdd">新增库存记录</el-button>
-                    <el-dropdown>
-                      <el-button color="#006cae">
-                        导出Excel<i class="el-icon-arrow-down el-icon--right"></i>
-                      </el-button>
-                      <template #dropdown>
-                        <el-dropdown-menu>
-                          <el-dropdown-item @click="handleExport()">全部导出</el-dropdown-item>
-                          <el-dropdown-item @click="showExportDialog()">按日期导出</el-dropdown-item>
-                        </el-dropdown-menu>
-                      </template>
-                    </el-dropdown>
-                  </div>
-        </div>
-      </template>
-      
+    <div class="page-title">
+      <el-icon><GoodsFilled /></el-icon>
+      <span>库存管理</span>
+    </div>
+    
+    <el-card class="inventory-card">
       <!-- 搜索条件 -->
-      <el-form :inline="true" :model="searchForm" class="demo-form-inline">
-        <el-form-item label="材料名称">
-          <el-input v-model="searchForm.materialName" placeholder="材料名称"></el-input>
-        </el-form-item>
-        <el-form-item label="项目名称">
-          <el-input v-model="searchForm.projectName" placeholder="项目名称"></el-input>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">查询</el-button>
-          <el-button @click="handleReset">重置</el-button>
-        </el-form-item>
-      </el-form>
+      <div class="search-section mb-24">
+        <el-form :model="searchForm" class="search-form">
+          <div class="search-row">
+            <el-form-item label="材料名称" class="search-item">
+              <el-input 
+                v-model="searchForm.materialName" 
+                placeholder="请输入材料名称" 
+                size="large"
+                class="search-input"
+              />
+            </el-form-item>
+            <el-form-item label="项目名称" class="search-item">
+              <el-input 
+                v-model="searchForm.projectName" 
+                placeholder="请输入项目名称" 
+                size="large"
+                class="search-input"
+              />
+            </el-form-item>
+            <div class="search-actions">
+              <el-button 
+                type="primary" 
+                size="large" 
+                @click="handleSearch"
+                class="search-button"
+              >
+                <el-icon><Search /></el-icon>
+                <span>搜索</span>
+              </el-button>
+              <el-button 
+                size="large" 
+                @click="handleReset"
+                class="reset-button"
+              >
+                <el-icon><Refresh /></el-icon>
+                <span>重置</span>
+              </el-button>
+            </div>
+            <div class="export-section">
+              <el-dropdown>
+                <el-button 
+                  size="large"
+                  class="export-button"
+                >
+                  <el-icon><Download /></el-icon>
+                  <span>导出Excel</span>
+                  <el-icon class="el-icon--right"><ArrowDown /></el-icon>
+                </el-button>
+                <template #dropdown>
+                  <el-dropdown-menu>
+                    <el-dropdown-item @click="handleExport()">全部导出</el-dropdown-item>
+                    <el-dropdown-item @click="showExportDialog()">按日期导出</el-dropdown-item>
+                  </el-dropdown-menu>
+                </template>
+              </el-dropdown>
+            </div>
+          </div>
+        </el-form>
+      </div>
+      
+      <!-- 操作按钮区域 -->
+      <div class="action-section mb-24">
+        <div class="total-count">
+          共 <span class="text-primary">{{ total }}</span> 条记录
+        </div>
+        <div class="action-buttons">
+          <el-button 
+            type="primary" 
+            size="large" 
+            @click="handleAdd"
+            class="add-button"
+          >
+            <el-icon><Plus /></el-icon>
+            <span>新增库存记录</span>
+          </el-button>
+        </div>
+      </div>
       
       <!-- 库存列表 -->
-      <el-table :data="tableData" style="width: 100%" v-loading="loading">
-        <el-table-column prop="id" label="ID" width="80"></el-table-column>
-        <el-table-column prop="materialName" label="材料名称"></el-table-column>
-        <el-table-column prop="projectName" label="项目名称"></el-table-column>
-        <el-table-column prop="quantity" label="数量"></el-table-column>
-        <el-table-column prop="unit" label="单位"></el-table-column>
-        <el-table-column prop="createTime" label="创建时间"></el-table-column>
-        <el-table-column label="操作" width="200">
+      <el-table 
+        :data="tableData" 
+        style="width: 100%" 
+        v-loading="loading"
+        stripe
+        :row-class-name="tableRowClassName"
+        class="inventory-table"
+      >
+        <el-table-column prop="id" label="ID" width="80" />
+        <el-table-column prop="materialName" label="材料名称" min-width="150" />
+        <el-table-column prop="projectName" label="项目名称" min-width="150" />
+        <el-table-column prop="quantity" label="数量" min-width="100" />
+        <el-table-column prop="unit" label="单位" min-width="80" />
+        <el-table-column prop="createTime" label="创建时间" min-width="200">
           <template #default="scope">
-            <el-button size="small" @click="handleEdit(scope.row)">编辑</el-button>
-            <el-button size="small" type="danger" @click="handleDelete(scope.row)">删除</el-button>
+            {{ scope.row.createTime ? scope.row.createTime.replace('T', ' ') : '' }}
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="200" fixed="right">
+          <template #default="scope">
+            <div class="table-actions">
+              <el-button 
+                size="small" 
+                type="primary" 
+                link 
+                @click="handleEdit(scope.row)"
+                class="edit-button"
+              >
+                <el-icon><Edit /></el-icon>
+                <span>编辑</span>
+              </el-button>
+              <el-button 
+                size="small" 
+                type="danger" 
+                link 
+                @click="handleDelete(scope.row)"
+                class="delete-button"
+              >
+                <el-icon><Delete /></el-icon>
+                <span>删除</span>
+              </el-button>
+            </div>
           </template>
         </el-table-column>
       </el-table>
       
       <!-- 分页 -->
-      <el-pagination
-        @size-change="handleSizeChange"
-        @current-change="handleCurrentChange"
-        :current-page="currentPage"
-        :page-sizes="[10, 20, 50, 100]"
-        :page-size="pageSize"
-        layout="total, sizes, prev, pager, next, jumper"
-        :total="total">
-      </el-pagination>
+      <div class="pagination-section mt-24">
+        <el-pagination
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+          v-model:current-page="currentPage"
+          v-model:page-size="pageSize"
+          :page-sizes="[10, 20, 50, 100]"
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="total"
+          class="inventory-pagination"
+        />
+      </div>
     </el-card>
   
   <!-- 导出日期筛选对话框 -->
-  <el-dialog v-model="exportDialogVisible" title="按日期导出" width="500px" :before-close="closeExportDialog">
-    <el-form :model="exportDateRange" label-width="100px">
-      <el-form-item label="起始日期">
+  <el-dialog 
+    v-model="exportDialogVisible" 
+    title="按日期导出" 
+    width="500px" 
+    :before-close="closeExportDialog"
+    class="export-dialog"
+  >
+    <el-form :model="exportDateRange" label-width="120px" class="export-form">
+      <el-form-item label="起始日期" class="form-item">
         <el-date-picker
           v-model="exportDateRange.startDate"
           type="date"
           placeholder="选择起始日期"
-          style="width: 100%;"
+          size="large"
+          class="form-input"
           @change="onStartDateChange"
         />
       </el-form-item>
-      <el-form-item label="时间范围">
-        <el-radio-group v-model="exportDateRange.rangeType" @change="onRangeTypeChange">
+      <el-form-item label="时间范围" class="form-item">
+        <el-radio-group 
+          v-model="exportDateRange.rangeType" 
+          @change="onRangeTypeChange"
+          class="radio-group"
+        >
           <el-radio label="custom">自定义结束日期</el-radio>
           <el-radio label="7days">7天</el-radio>
           <el-radio label="30days">30天</el-radio>
           <el-radio label="90days">90天</el-radio>
         </el-radio-group>
       </el-form-item>
-      <el-form-item label="结束日期" v-if="exportDateRange.rangeType === 'custom'">
+      <el-form-item label="结束日期" v-if="exportDateRange.rangeType === 'custom'" class="form-item">
         <el-date-picker
           v-model="exportDateRange.endDate"
           type="date"
           placeholder="选择结束日期"
-          style="width: 100%;"
+          size="large"
+          class="form-input"
         />
       </el-form-item>
-      <el-form-item label="结束日期" v-else>
+      <el-form-item label="结束日期" v-else class="form-item">
         <el-input
           v-model="computedEndDate"
           readonly
           placeholder="自动计算的结束日期"
-          style="width: 100%;"
+          size="large"
+          class="form-input"
         />
       </el-form-item>
     </el-form>
     <template #footer>
       <span class="dialog-footer">
-        <el-button @click="closeExportDialog">取消</el-button>
-        <el-button color="#00ae42" @click="confirmExportByDate">确定</el-button>
+        <el-button size="large" @click="closeExportDialog" class="cancel-button">
+          <el-icon><Close /></el-icon>
+          <span>取消</span>
+        </el-button>
+        <el-button 
+          type="primary" 
+          size="large" 
+          @click="confirmExportByDate"
+          class="confirm-button"
+        >
+          <el-icon><Check /></el-icon>
+          <span>确定</span>
+        </el-button>
       </span>
     </template>
   </el-dialog>
@@ -117,6 +225,18 @@ import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getInventoryList, deleteInventory } from '@/api/inventory'
 import { exportExcelWithHeaders } from '@/utils/exportExcel'
+import { 
+  GoodsFilled, 
+  Plus, 
+  Download, 
+  ArrowDown, 
+  Search, 
+  Refresh, 
+  Edit, 
+  Delete, 
+  Check, 
+  Close 
+} from '@element-plus/icons-vue'
 
 export default {
   name: 'InventoryList',
@@ -176,13 +296,11 @@ export default {
     
     // 新增库存记录
     const handleAdd = () => {
-      // 跳转到新增页面
       router.push('/inventory/add')
     }
     
     // 编辑库存记录
     const handleEdit = (row) => {
-      // 跳转到编辑页面
       router.push(`/inventory/edit/${row.id}`)
     }
     
@@ -219,6 +337,11 @@ export default {
     const handleCurrentChange = (val) => {
       currentPage.value = val
       fetchInventoryList()
+    }
+    
+    // 表格行样式
+    const tableRowClassName = ({ rowIndex }) => {
+      return rowIndex % 2 === 0 ? 'table-row-even' : 'table-row-odd'
     }
     
     // 初始化加载
@@ -349,7 +472,12 @@ export default {
     // 关闭导出对话框
     const closeExportDialog = () => {
       exportDialogVisible.value = false;
-      exportDateRange.value = { startDate: '', endDate: '' };
+      exportDateRange.value = { 
+        startDate: '', 
+        endDate: '', 
+        rangeType: 'custom' 
+      };
+      computedEndDate.value = '';
     };
     
     return {
@@ -374,20 +502,261 @@ export default {
       onStartDateChange,
       onRangeTypeChange,
       handleSizeChange,
-      handleCurrentChange
+      handleCurrentChange,
+      tableRowClassName,
+      GoodsFilled,
+      Plus,
+      Download,
+      ArrowDown,
+      Search,
+      Refresh,
+      Edit,
+      Delete,
+      Check,
+      Close
     }
   }
 }
 </script>
 
 <style scoped>
-.card-header {
+.inventory-list {
+  background-color: var(--bg-color);
+  padding: var(--page-padding);
+  min-height: 100vh;
+}
+
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  font-size: var(--text-xl);
+  font-weight: var(--font-bold);
+  color: var(--text-primary);
+  margin-bottom: var(--spacing-lg);
+  padding-bottom: var(--spacing-md);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.inventory-card {
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--box-shadow-sm);
+  border: none;
+  overflow: hidden;
+  transition: var(--transition-all);
+}
+
+.inventory-card:hover {
+  box-shadow: var(--box-shadow-md);
+}
+
+.action-section {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  padding: var(--spacing-lg);
+  background-color: var(--bg-card);
+  border-bottom: 1px solid var(--border-color);
 }
 
-.demo-form-inline {
-  margin-bottom: 20px;
+.total-count {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.total-count .text-primary {
+  color: var(--primary-color);
+  font-weight: var(--font-semibold);
+}
+
+.action-buttons {
+  display: flex;
+  gap: var(--spacing-md);
+}
+
+.add-button,
+.export-button {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.search-section {
+  padding: var(--spacing-lg);
+  background-color: var(--bg-card);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.search-form {
+  width: 100%;
+}
+
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-lg);
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.export-section {
+  display: flex;
+  align-items: center;
+}
+
+.search-item {
+  flex: 1;
+  min-width: 200px;
+}
+
+.search-input {
+  width: 100%;
+  border-radius: var(--border-radius-md);
+  transition: var(--transition-all);
+}
+
+.search-input:focus {
+  box-shadow: 0 0 0 2px rgba(0, 174, 66, 0.2);
+}
+
+.search-actions {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
+.search-button,
+.reset-button {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.inventory-table {
+  border-radius: var(--border-radius-md);
+  overflow: hidden;
+}
+
+.table-row-even {
+  background-color: var(--bg-card);
+}
+
+.table-row-odd {
+  background-color: var(--bg-color);
+}
+
+.table-actions {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
+.edit-button,
+.delete-button {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  transition: var(--transition-all);
+}
+
+.edit-button:hover {
+  color: var(--primary-color);
+}
+
+.delete-button:hover {
+  color: var(--danger-color);
+}
+
+.pagination-section {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: var(--spacing-lg);
+  background-color: var(--bg-card);
+  border-top: 1px solid var(--border-color);
+}
+
+.inventory-pagination {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.export-dialog {
+  border-radius: var(--border-radius-lg);
+  overflow: hidden;
+}
+
+.export-form {
+  padding: var(--spacing-lg);
+}
+
+.form-item {
+  margin-bottom: var(--spacing-lg);
+}
+
+.form-input {
+  width: 100%;
+  border-radius: var(--border-radius-md);
+  transition: var(--transition-all);
+}
+
+.form-input:focus {
+  box-shadow: 0 0 0 2px rgba(0, 174, 66, 0.2);
+}
+
+.radio-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+}
+
+.dialog-footer {
+  display: flex;
+  gap: var(--spacing-md);
+  justify-content: flex-end;
+  padding: var(--spacing-lg);
+  border-top: 1px solid var(--border-color);
+}
+
+.cancel-button,
+.confirm-button {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: 0 var(--spacing-lg);
+}
+
+@media (max-width: 768px) {
+  .action-section {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--spacing-md);
+  }
+  
+  .search-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .search-item {
+    min-width: 100%;
+  }
+  
+  .action-buttons {
+    justify-content: center;
+  }
+  
+  .pagination-section {
+    justify-content: center;
+  }
+  
+  .dialog-footer {
+    flex-direction: column;
+  }
+  
+  .cancel-button,
+  .confirm-button {
+    width: 100%;
+    justify-content: center;
+  }
 }
 </style>

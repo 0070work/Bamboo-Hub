@@ -1,73 +1,61 @@
 <template>
   <div class="expiry-warning">
-    <el-card>
-      <template #header>
-        <div class="card-header">
-          <span>材料过期预警</span>
-          <div>
-            <el-dropdown>
-                        <el-button type="primary" style="background-color: #00ae42; border-color: #00ae42;">
-                          导出 <el-icon><arrow-down /></el-icon>
-                        </el-button>
-                        <template #dropdown>
-                          <el-dropdown-menu>
-                            <el-dropdown-item @click="exportData(activeTab)">导出当前数据</el-dropdown-item>
-                            <el-dropdown-item @click="showExportDialog">按日期导出</el-dropdown-item>
-                            <el-dropdown-item @click="exportAllData">导出全部数据</el-dropdown-item>
-                          </el-dropdown-menu>
-                        </template>
-                      </el-dropdown>
-                      
-                      <!-- 导出日期筛选对话框 -->
-                      <el-dialog v-model="exportDialogVisible" title="按日期导出" width="500px" :before-close="closeExportDialog">
-                        <el-form :model="exportDateRange" label-width="100px">
-                          <el-form-item label="起始日期">
-                            <el-date-picker
-                              v-model="exportDateRange.startDate"
-                              type="date"
-                              placeholder="选择起始日期"
-                              style="width: 100%;"
-                              @change="onStartDateChange"
-                            />
-                          </el-form-item>
-                          <el-form-item label="时间范围">
-                            <el-radio-group v-model="exportDateRange.rangeType" @change="onRangeTypeChange">
-                              <el-radio label="custom">自定义结束日期</el-radio>
-                              <el-radio label="7days">7天</el-radio>
-                              <el-radio label="30days">30天</el-radio>
-                              <el-radio label="90days">90天</el-radio>
-                            </el-radio-group>
-                          </el-form-item>
-                          <el-form-item label="结束日期" v-if="exportDateRange.rangeType === 'custom'">
-                            <el-date-picker
-                              v-model="exportDateRange.endDate"
-                              type="date"
-                              placeholder="选择结束日期"
-                              style="width: 100%;"
-                            />
-                          </el-form-item>
-                          <el-form-item label="结束日期" v-else>
-                            <el-input
-                              v-model="computedEndDate"
-                              readonly
-                              placeholder="自动计算的结束日期"
-                              style="width: 100%;"
-                            />
-                          </el-form-item>
-                        </el-form>
-                        <template #footer>
-                          <span class="dialog-footer">
-                            <el-button @click="closeExportDialog">取消</el-button>
-                            <el-button color="#00ae42" @click="confirmExportByDate">确定</el-button>
-                          </span>
-                        </template>
-                      </el-dialog>
-                      <el-button type="primary" style="background-color: #00ae42; border-color: #00ae42; margin-left: 10px;" @click="refreshData">刷新</el-button>
-          </div>
+    <!-- 标题区域 -->
+    <div class="page-title">
+      <el-icon><Warning /></el-icon>
+      <span>材料过期预警</span>
+    </div>
+    
+    <!-- 操作区域 - 第二排 -->
+    <div class="search-section">
+      <div class="flex-between">
+        <div class="total-count">
+          共 <span class="text-primary">{{ activeTab === 'expiring' ? expiringTotal : expiredTotal }}</span> 条记录
         </div>
-      </template>
-      
-      <el-tabs v-model="activeTab" @tab-change="handleTabChange">
+        <div class="action-buttons gap-12">
+          <el-dropdown>
+            <el-button type="success" size="large" class="export-button">
+              <el-icon><Download /></el-icon>
+              <span>导出Excel</span>
+              <el-icon class="el-icon--right"><ArrowDown /></el-icon>
+            </el-button>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item @click="exportData(activeTab)">
+                  <el-icon><Document /></el-icon>
+                  导出当前数据
+                </el-dropdown-item>
+                <el-dropdown-item @click="showExportDialog">
+                  <el-icon><Calendar /></el-icon>
+                  按日期导出
+                </el-dropdown-item>
+                <el-dropdown-item @click="exportAllData">
+                  <el-icon><DataAnalysis /></el-icon>
+                  导出全部数据
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 刷新按钮区域 - 第三排 -->
+    <div class="action-section">
+      <el-button 
+        type="primary" 
+        size="large" 
+        @click="refreshData"
+        class="refresh-button"
+      >
+        <el-icon><Refresh /></el-icon>
+        <span>刷新</span>
+      </el-button>
+    </div>
+    
+    <!-- 标签页内容 -->
+    <div class="content-section">
+      <el-tabs v-model="activeTab" @tab-change="handleTabChange" class="modern-tabs">
         <el-tab-pane label="即将过期" name="expiring">
           <el-alert
             title="即将过期的材料"
@@ -77,12 +65,18 @@
             style="margin-bottom: 20px;"
           />
           
-          <el-table :data="expiringMaterials" v-loading="expiringLoading" style="width: 100%">
+          <!-- 表格数据 -->
+          <el-table 
+            :data="expiringMaterials" 
+            v-loading="expiringLoading" 
+            style="width: 100%"
+            stripe
+          >
             <el-table-column prop="id" label="ID" width="80" />
-            <el-table-column prop="name" label="材料名称" />
-            <el-table-column prop="type" label="类型" />
-            <el-table-column prop="batchNumber" label="批次号" />
-            <el-table-column prop="expiryDate" label="有效期" width="120">
+            <el-table-column prop="name" label="材料名称" min-width="120" />
+            <el-table-column prop="type" label="类型" min-width="100" />
+            <el-table-column prop="batchNumber" label="批次号" min-width="120" />
+            <el-table-column prop="expiryDate" label="有效期" width="160">
               <template #default="scope">
                 {{ scope.row.expiryDate || '-' }}
               </template>
@@ -91,25 +85,28 @@
               <template #default="scope">
                 <el-tag 
                   :type="getDaysToExpiryTagType(scope.row.expiryDate)"
-                  effect="dark"
+                  class="status-tag"
                 >
                   {{ getDaysToExpiry(scope.row.expiryDate) }}
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="stockQuantity" label="库存数量" />
+            <el-table-column prop="stockQuantity" label="库存数量" min-width="100" />
           </el-table>
           
-          <el-pagination
-            v-model:current-page="expiringPage"
-            v-model:page-size="expiringPageSize"
-            :page-sizes="[10, 20, 50, 100]"
-            :total="expiringTotal"
-            layout="total, sizes, prev, pager, next, jumper"
-            @size-change="handleExpiringSizeChange"
-            @current-change="handleExpiringCurrentChange"
-            style="margin-top: 20px; justify-content: flex-end; display: flex;"
-          />
+          <!-- 分页 -->
+          <div class="pagination-section">
+            <el-pagination
+              v-model:current-page="expiringPage"
+              v-model:page-size="expiringPageSize"
+              :page-sizes="[10, 20, 50, 100]"
+              :total="expiringTotal"
+              layout="total, sizes, prev, pager, next, jumper"
+              @size-change="handleExpiringSizeChange"
+              @current-change="handleExpiringCurrentChange"
+              class="material-pagination"
+            />
+          </div>
         </el-tab-pane>
         
         <el-tab-pane label="已过期" name="expired">
@@ -121,39 +118,102 @@
             style="margin-bottom: 20px;"
           />
           
-          <el-table :data="expiredMaterials" v-loading="expiredLoading" style="width: 100%">
+          <!-- 表格数据 -->
+          <el-table 
+            :data="expiredMaterials" 
+            v-loading="expiredLoading" 
+            style="width: 100%"
+            stripe
+          >
             <el-table-column prop="id" label="ID" width="80" />
-            <el-table-column prop="name" label="材料名称" />
-            <el-table-column prop="type" label="类型" />
-            <el-table-column prop="batchNumber" label="批次号" />
-            <el-table-column prop="expiryDate" label="有效期" width="120">
+            <el-table-column prop="name" label="材料名称" min-width="120" />
+            <el-table-column prop="type" label="类型" min-width="100" />
+            <el-table-column prop="batchNumber" label="批次号" min-width="120" />
+            <el-table-column prop="expiryDate" label="有效期" width="160">
               <template #default="scope">
                 {{ scope.row.expiryDate || '-' }}
               </template>
             </el-table-column>
             <el-table-column label="过期天数" width="120">
               <template #default="scope">
-                <el-tag type="danger" effect="dark">
+                <el-tag type="danger" class="status-tag">
                   已过期 {{ getDaysSinceExpiry(scope.row.expiryDate) }} 天
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="stockQuantity" label="库存数量" />
+            <el-table-column prop="stockQuantity" label="库存数量" min-width="100" />
           </el-table>
           
-          <el-pagination
-            v-model:current-page="expiredPage"
-            v-model:page-size="expiredPageSize"
-            :page-sizes="[10, 20, 50, 100]"
-            :total="expiredTotal"
-            layout="total, sizes, prev, pager, next, jumper"
-            @size-change="handleExpiredSizeChange"
-            @current-change="handleExpiredCurrentChange"
-            style="margin-top: 20px; justify-content: flex-end; display: flex;"
-          />
+          <!-- 分页 -->
+          <div class="pagination-section">
+            <el-pagination
+              v-model:current-page="expiredPage"
+              v-model:page-size="expiredPageSize"
+              :page-sizes="[10, 20, 50, 100]"
+              :total="expiredTotal"
+              layout="total, sizes, prev, pager, next, jumper"
+              @size-change="handleExpiredSizeChange"
+              @current-change="handleExpiredCurrentChange"
+              class="material-pagination"
+            />
+          </div>
         </el-tab-pane>
       </el-tabs>
-    </el-card>
+    </div>
+    
+    <!-- 导出日期筛选对话框 -->
+    <el-dialog 
+      v-model="exportDialogVisible" 
+      title="按日期导出" 
+      width="500px" 
+      :before-close="closeExportDialog"
+      class="export-dialog"
+    >
+      <el-form :model="exportDateRange" class="export-form">
+        <el-form-item label="起始日期">
+          <el-date-picker
+            v-model="exportDateRange.startDate"
+            type="date"
+            placeholder="选择起始日期"
+            size="large"
+            style="width: 100%;"
+            @change="onStartDateChange"
+          />
+        </el-form-item>
+        <el-form-item label="时间范围">
+          <el-radio-group v-model="exportDateRange.rangeType" @change="onRangeTypeChange" class="range-group">
+            <el-radio label="custom">自定义结束日期</el-radio>
+            <el-radio label="7days">7天</el-radio>
+            <el-radio label="30days">30天</el-radio>
+            <el-radio label="90days">90天</el-radio>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item label="结束日期" v-if="exportDateRange.rangeType === 'custom'">
+          <el-date-picker
+            v-model="exportDateRange.endDate"
+            type="date"
+            placeholder="选择结束日期"
+            size="large"
+            style="width: 100%;"
+          />
+        </el-form-item>
+        <el-form-item label="结束日期" v-else>
+          <el-input
+            v-model="computedEndDate"
+            readonly
+            placeholder="自动计算的结束日期"
+            size="large"
+            style="width: 100%;"
+          />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <div class="dialog-footer gap-12">
+          <el-button size="large" @click="closeExportDialog">取消</el-button>
+          <el-button type="primary" size="large" @click="confirmExportByDate">确定</el-button>
+        </div>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -162,12 +222,27 @@ import { ref, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getExpiringMaterials, getExpiredMaterials } from '@/api/expiryWarning'
 import { exportExcelWithHeaders } from '@/utils/exportExcel'
-import { ArrowDown } from '@element-plus/icons-vue'
+import {
+  Warning,
+  Download,
+  ArrowDown,
+  Refresh,
+  Document,
+  Calendar,
+  DataAnalysis
+} from '@element-plus/icons-vue'
+
 
 export default {
   name: 'ExpiryWarningView',
   components: {
+    Warning,
+    Download,
     ArrowDown,
+    Refresh,
+    Document,
+    Calendar,
+    DataAnalysis
   },
   setup() {
     const activeTab = ref('expiring')
@@ -580,13 +655,177 @@ export default {
 </script>
 
 <style scoped>
-.card-header {
+.expiry-warning {
+  padding: 24px;
+  min-height: calc(100vh - 120px);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* 标题样式 */
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+/* 搜索区域样式 - 第二排 */
+.search-section {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.flex-between {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  width: 100%;
 }
 
-.expiry-warning {
-  padding: 20px;
+.total-count {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+/* 操作区域样式 - 第三排 */
+.action-section {
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 12px;
+}
+
+.export-button,
+.refresh-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: var(--transition);
+}
+
+.export-button:hover,
+.refresh-button:hover {
+  transform: translateY(-1px);
+}
+
+/* 内容区域样式 */
+.content-section {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+/* 表格样式 */
+.el-table {
+  border-radius: var(--border-radius);
+  overflow: hidden;
+  width: 100%;
+}
+
+.el-table th {
+  font-weight: 600;
+  color: var(--text-secondary);
+  background-color: var(--background-light) !important;
+}
+
+.el-table td {
+  color: var(--text-primary);
+}
+
+/* 分页样式 */
+.pagination-section {
+  margin-top: 24px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.material-pagination {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* 导出对话框样式 */
+.export-dialog .el-dialog__header {
+  background-color: var(--background-light);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.export-dialog .el-dialog__title {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.range-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+/* 响应式设计 */
+@media (max-width: 1200px) {
+  .flex-between {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+  
+  .action-buttons {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 768px) {
+  .expiry-warning {
+    padding: 16px;
+    min-height: calc(100vh - 100px);
+  }
+  
+  .page-title {
+    font-size: 18px;
+  }
+  
+  .range-group {
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .action-buttons {
+    flex-direction: column;
+  }
+  
+  .export-button,
+  .refresh-button {
+    width: 100%;
+    justify-content: center;
+  }
+  
+  .el-table {
+    font-size: 13px;
+  }
+  
+  .el-table th,
+  .el-table td {
+    padding: 10px 8px;
+  }
+  
+  .pagination-section {
+    justify-content: center;
+  }
 }
 </style>
