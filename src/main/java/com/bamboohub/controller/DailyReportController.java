@@ -1,0 +1,53 @@
+package com.bamboohub.controller;
+
+import com.example.material.dto.DailyReportDTO;
+import com.example.material.service.DailyReportService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/daily-report")
+public class DailyReportController {
+
+    @Autowired
+    private DailyReportService dailyReportService;
+
+    @GetMapping("/daily")
+    public Map<String, Object> getDailyReport(@RequestParam(required = false) String date) {
+        LocalDate reportDate = date != null ? LocalDate.parse(date) : LocalDate.now();
+        
+        DailyReportDTO report = dailyReportService.generateDailyReport(reportDate);
+        
+        Map<String, Object> response = new HashMap<>();
+        response.put("code", 200);
+        response.put("msg", "success");
+        response.put("data", report);
+        
+        return response;
+    }
+
+    @GetMapping("/range")
+    public Map<String, Object> getDailyReportRange(
+            @RequestParam String startDate,
+            @RequestParam String endDate) {
+        
+        LocalDate start = LocalDate.parse(startDate);
+        LocalDate end = LocalDate.parse(endDate);
+        
+        List<DailyReportDTO> reports = dailyReportService.generateDailyReportRange(start, end);
+        
+        Map<String, Object> response = new HashMap<>();
+        response.put("code", 200);
+        response.put("msg", "success");
+        response.put("data", reports);
+        response.put("count", reports.size());
+        
+        return response;
+    }
+}
+

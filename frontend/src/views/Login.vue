@@ -4,7 +4,7 @@
       <!-- 左侧展示区域 -->
       <div class="login-left">
         <div class="left-content">
-          <h1>竹笋仓管 <span class="english-name">(Amboo Hub)</span></h1>
+          <h1><span class="brand-title">竹笋仓管(Bamboo Hub)</span></h1>
           <p class="subtitle">3D打印耗材管理系统</p>
           <div class="image-placeholder">
             <img src="@/assets/images/login-illustration.png" alt="3D Printing" class="illustration-image" />
@@ -42,6 +42,7 @@
                 show-password
                 size="large"
                 class="login-input"
+                @keyup.enter="handleLogin"
               >
                 <template #prefix>
                   <el-icon><Lock /></el-icon>
@@ -57,6 +58,7 @@
                 maxlength="4"
                 size="large"
                 class="captcha-input"
+                @keyup.enter="handleLogin"
               >
                 <template #prefix>
                   <el-icon><Key /></el-icon>
@@ -356,11 +358,10 @@ export default {
   line-height: 1.2;
 }
 
-.left-content h1 .english-name {
-  font-size: 20px;
-  font-weight: 400;
+.left-content h1 .brand-title {
+  font-size: 32px;
+  font-weight: 700;
   opacity: 1;
-  margin-left: 8px;
   color: white;
 }
 

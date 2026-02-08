@@ -903,7 +903,8 @@ export default {
 <style scoped>
 .modern-dashboard {
   padding: 24px;
-  background-color: #F8FAFC;
+  background-color: #fffbeb;
+  min-height: 100vh;
 }
 
 /* 页面标题 */

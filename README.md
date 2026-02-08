@@ -1,8 +1,8 @@
-# 3D打印材料管理系统
+# 竹笋仓管 (Bamboo Hub)
 
 ## 项目概述
 
-这是一个基于Spring Boot 3.1.0和Vue 3的3D打印材料管理系统，专门用于管理3D打印材料库存、跟踪材料使用情况、监控库存水平、维护供应商信息以及项目管理。系统采用前后端分离架构，后端提供RESTful API接口，前端通过Vue.js框架实现用户界面。
+这是一个基于Spring Boot 2.7.15和Vue 3的3D打印耗材管理系统，专门用于管理3D打印材料库存、跟踪材料使用情况、监控库存水平、维护供应商信息以及项目管理。系统采用前后端分离架构，后端提供RESTful API接口，前端通过Vue.js框架实现用户界面。
 
 ## 项目创新点
 
@@ -14,8 +14,8 @@
 ## 技术栈
 
 ### 后端技术栈
-- **Spring Boot 3.1.0**: 主要框架，用于快速搭建Web应用
-- **JDK 17**: Java开发环境
+- **Spring Boot 2.7.15**: 主要框架，用于快速搭建Web应用
+- **JDK 8**: Java开发环境
 - **Maven 3**: 项目构建和依赖管理工具
 - **MySQL 8.0+**: 关系型数据库，存储系统数据
 - **MyBatis-Plus 3.5.3.1**: ORM框架，简化数据库操作
@@ -34,9 +34,9 @@
 
 ## 项目结构
 
-### 后端项目结构 (src/main/java/com/example/material)
+### 后端项目结构 (src/main/java/com/bamboohub)
 ```
-com.example.material
+com.bamboohub
 ├── MaterialManagementApplication.java      # SpringBoot启动类
 ├── config/                                 # 配置类
 │   ├── CorsConfig.java                     # 跨域配置
@@ -53,7 +53,6 @@ com.example.material
 │   ├── MaterialController.java             # 材料控制器
 │   ├── ProjectController.java              # 项目控制器
 │   ├── SupplierController.java             # 供应商控制器
-│   ├── TestController.java                 # 测试控制器
 │   └── UserController.java                 # 用户控制器
 ├── dto/                                    # 数据传输对象
 │   ├── ApplicationDTO.java                 # 耗材申请DTO
@@ -171,7 +170,7 @@ src
 7. **password_reset_request**: 密码重置申请表，记录用户密码重置申请信息
 
 ### 数据库初始化
-项目提供了整合后的数据库文件: `db/material-management.sql`，包含了完整的表结构和初始数据。
+项目提供了整合后的数据库文件: `src/main/resources/db/BambooHub.sql`，包含了完整的表结构和初始数据。
 
 ## 功能模块
 
@@ -254,7 +253,7 @@ src
 ## 环境配置
 
 ### 后端环境要求
-- JDK 17
+- JDK 8
 - MySQL 8.0+
 - Maven 3.8+
 
@@ -272,11 +271,11 @@ src
 ## 部署流程
 
 ### 后端部署
-1. 确保安装了JDK 17和MySQL 8.0+
-2. 创建数据库并导入`db/material-management.sql`
+1. 确保安装了JDK 8和MySQL 8.0+
+2. 创建数据库并导入`src/main/resources/db/BambooHub.sql`
 3. 修改`application.yml`中的数据库连接配置
 4. 使用Maven构建项目: `mvn clean package`
-5. 运行生成的jar包: `java -jar target/3d-printing-material-management-system-0.0.1-SNAPSHOT.jar`
+5. 运行生成的jar包: `java -jar target/bamboo-hub-0.0.1-SNAPSHOT.jar`
 6. 数据库用户root密码123456
 
 ### 前端部署
@@ -360,7 +359,7 @@ src
 
 ### 6. Java版本兼容性问题
 **问题**: 系统中存在不兼容的Java版本
-**解决方案**: 安装正确的Java版本（JDK 17）并更新环境变量
+**解决方案**: 安装正确的Java版本（JDK 8）并更新环境变量
 
 ### 7. 功能实现问题
 **问题**: 密码重置审批页面显示模拟数据而非真实数据
@@ -381,3 +380,13 @@ src
 4. 生产环境中应加强安全措施，如使用加密存储密码等
 5. 密码重置功能需要管理员审批，审批通过后密码将重置为默认密码123456
 6. 本系统专为3D打印耗材管理设计，特别适合实验室、创客工作室、小型制造企业使用
+
+## 最近更新
+
+### 2026-02-08
+1. **包名优化**: 将包名从 `com.example.material` 改为 `com.bamboohub`，使包名更加符合项目名称
+2. **数据库脚本位置调整**: 将数据库脚本从根目录 `db/` 移动到标准资源目录 `src/main/resources/db/`，符合Maven项目的标准结构
+3. **登录页优化**: 实现了密码输入后按回车键登录的功能
+4. **左侧导航栏优化**: 实现了导航栏滚动但不显示滚动条的效果，解决了子菜单展开后内容被遮挡的问题
+5. **数据库配置更新**: 将数据库名称从 `bamboo_hub` 改为 `BambooHub`
+6. **代码清理**: 删除了不需要的文件和目录，保持项目结构整洁

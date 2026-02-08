@@ -2,22 +2,22 @@
   <el-container style="height: 100vh">
     <el-container>
       <!-- 侧边栏 - 固定在左侧，不随页面滚动 -->
-      <el-aside width="200px" style="background-color: #FFFFFF !important; border-right: 1px solid #E5E7EB; position: fixed; left: 0; top: 0; height: 100vh; overflow-y: auto; z-index: 999; display: flex; flex-direction: column;" >
+      <el-aside width="200px" class="sidebar-container">
         <!-- Logo和系统名称 -->
-        <div class="sidebar-header" style="padding: 20px; text-align: center; border-bottom: 1px solid #E5E7EB;">
-          <img src="@/assets/images/Logo.png" alt="竹笋仓管" style="width: 60px; height: 60px; margin-bottom: 12px;" />
-          <h1 style="font-size: 20px; font-weight: 700; margin: 0 0 4px 0; color: #1F2937;">竹笋仓管</h1>
-          <p style="font-size: 12px; color: #9CA3AF; margin: 0;">Amboo Hub</p>
-          <p style="font-size: 12px; color: #9CA3AF; margin: 4px 0 0 0;">3D打印耗材管理系统</p>
+        <div class="sidebar-header">
+          <img src="@/assets/images/Logo.png" alt="竹笋仓管" />
+          <h1>竹笋仓管</h1>
+          <p>Bamboo Hub</p>
+          <p>3D打印耗材管理系统</p>
         </div>
         
-        <!-- 导航菜单 -->
-        <el-menu
-          :default-active="$route.path"
-          class="el-menu-vertical"
-          router
-          style="flex: 1; overflow-y: auto;"
-        >
+        <!-- 导航菜单 - 可滚动部分 -->
+        <div class="sidebar-menu-container">
+          <el-menu
+            :default-active="$route.path"
+            class="sidebar-menu"
+            router
+          >
           <el-menu-item index="/dashboard">
             <el-icon><DataAnalysis /></el-icon>
             <span>仪表盘</span>
@@ -80,22 +80,23 @@
             <el-icon><Memo /></el-icon>
             <span>每日报告</span>
           </el-menu-item>
-        </el-menu>
+          </el-menu>
+        </div>
         
-        <!-- 用户信息和退出按钮 -->
-        <div class="sidebar-footer" style="padding: 20px; border-top: 1px solid #E5E7EB; margin-top: auto;">
-          <div class="user-info" style="display: flex; align-items: center; margin-bottom: 16px;">
-            <el-avatar :size="40" icon="UserFilled" style="margin-right: 12px;" />
+        <!-- 用户信息和退出按钮 - 底部固定部分 -->
+        <div class="sidebar-footer">
+          <div class="user-info">
+            <el-avatar :size="40" icon="UserFilled" />
             <div>
-              <p style="font-size: 14px; font-weight: 500; margin: 0 0 2px 0; color: #1F2937;">{{ currentUser.realName || currentUser.username }}</p>
-              <p style="font-size: 12px; color: #9CA3AF; margin: 0;">{{ currentUser.role === 'admin' ? '管理员' : '普通用户' }}</p>
+              <p>{{ currentUser.realName || currentUser.username }}</p>
+              <p>{{ currentUser.role === 'admin' ? '管理员' : '普通用户' }}</p>
             </div>
           </div>
           <el-button 
             type="danger" 
             size="small" 
             @click="handleCommand('logout')"
-            style="width: 100%;"
+            class="logout-button"
           >
             <el-icon><SwitchButton /></el-icon>
             <span>退出</span>
@@ -182,7 +183,7 @@ export default {
 <style scoped>
 /* 内容区背景 */
 .el-main {
-  background-color: #FAFAF9;
+  background-color: #fffbeb;
   padding: 20px;
   min-height: 100vh;
 }
@@ -323,6 +324,117 @@ export default {
 
 .el-sub-menu .el-menu .el-menu-item.is-active .el-icon {
   color: #059669 !important;
+}
+
+/* 卡片样式 */
+.el-card {
+  background-color: #FFFFFF !important;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+}
+
+/* 侧边栏容器样式 - 参考通义千问官网实现，明确分为三个flex部分 */
+.sidebar-container {
+  background-color: #FFFFFF !important;
+  border-right: 1px solid #E5E7EB;
+  position: fixed;
+  left: 0;
+  top: 0;
+  height: 100vh;
+  z-index: 999;
+  overflow: hidden;
+  width: 200px;
+  /* 关键：设置为flex容器，垂直排列 */
+  display: flex;
+  flex-direction: column;
+}
+
+/* 侧边栏头部样式 - 第一部分，固定高度 */
+.sidebar-header {
+  padding: 20px;
+  text-align: center;
+  border-bottom: 1px solid #E5E7EB;
+  /* 固定高度，不参与flex伸缩 */
+  flex-shrink: 0;
+}
+
+.sidebar-header img {
+  width: 60px;
+  height: 60px;
+  margin-bottom: 12px;
+}
+
+.sidebar-header h1 {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0 0 4px 0;
+  color: #1F2937;
+}
+
+.sidebar-header p {
+  font-size: 12px;
+  color: #1F2937;
+  margin: 0;
+}
+
+.sidebar-header p:last-child {
+  margin: 4px 0 0 0;
+}
+
+/* 侧边栏菜单容器 - 第二部分，可滚动，占据剩余空间 */
+.sidebar-menu-container {
+  /* 关键：占据剩余空间 */
+  flex: 1;
+  /* 关键：实现滚动 */
+  overflow-y: auto;
+  /* 隐藏滚动条但保留滚动功能 */
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;     /* Firefox */
+}
+
+/* 隐藏Chrome, Safari和Opera的滚动条 */
+.sidebar-menu-container::-webkit-scrollbar {
+  display: none;
+}
+
+/* 侧边栏菜单样式 */
+.sidebar-menu {
+  width: 100%;
+}
+
+/* 侧边栏底部样式 - 第三部分，固定高度 */
+.sidebar-footer {
+  padding: 20px;
+  border-top: 1px solid #E5E7EB;
+  /* 固定高度，不参与flex伸缩 */
+  flex-shrink: 0;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.user-info .el-avatar {
+  margin-right: 12px;
+}
+
+.user-info p:first-child {
+  font-size: 14px;
+  font-weight: 500;
+  margin: 0 0 2px 0;
+  color: #1F2937;
+}
+
+.user-info p:last-child {
+  font-size: 12px;
+  color: #9CA3AF;
+  margin: 0;
+}
+
+.logout-button {
+  width: 100%;
 }
 
 /* 卡片样式 */
