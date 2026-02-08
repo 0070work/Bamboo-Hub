@@ -122,46 +122,46 @@ src
 │       ├── AdminMenu.vue                    # 管理员菜单
 │       └── UserMenu.vue                     # 普通用户菜单
 ├── router/                                  # 路由配置
-│   └── index.js
+│   └── index.js                             # 路由定义和权限控制
 ├── utils/                                   # 工具函数
 │   ├── exportExcel.js                       # Excel导出功能
 │   └── exportUtils.js                       # 导出工具
 ├── views/                                   # 页面视图
 │   ├── admin/                               # 管理员专属视图
 │   │   ├── application/                     # 申请管理
-│   │   │   └── ApplicationList.vue
+│   │   │   └── ApplicationList.vue          # 申请列表页面
 │   │   ├── dashboard/                       # 仪表盘相关
-│   │   │   └── DailyReport.vue
+│   │   │   └── DailyReport.vue              # 每日报告页面
 │   │   ├── inventory/                       # 库存管理
-│   │   │   ├── InventoryAdd.vue
-│   │   │   ├── InventoryEdit.vue
-│   │   │   ├── InventoryList.vue
-│   │   │   └── InventoryWarning.vue
+│   │   │   ├── InventoryAdd.vue             # 库存添加页面
+│   │   │   ├── InventoryEdit.vue            # 库存编辑页面
+│   │   │   ├── InventoryList.vue            # 库存列表页面
+│   │   │   └── InventoryWarning.vue         # 库存预警页面
 │   │   ├── material/                        # 材料管理
-│   │   │   ├── ExpiryWarning.vue
-│   │   │   ├── MaterialAdd.vue
-│   │   │   ├── MaterialEdit.vue
-│   │   │   └── MaterialList.vue
+│   │   │   ├── ExpiryWarning.vue            # 材料过期预警页面
+│   │   │   ├── MaterialAdd.vue              # 材料添加页面
+│   │   │   ├── MaterialEdit.vue             # 材料编辑页面
+│   │   │   └── MaterialList.vue             # 材料列表页面
 │   │   ├── project/                         # 项目管理
-│   │   │   ├── ProjectAdd.vue
-│   │   │   ├── ProjectDetail.vue
-│   │   │   ├── ProjectEdit.vue
-│   │   │   └── ProjectList.vue
+│   │   │   ├── ProjectAdd.vue               # 项目添加页面
+│   │   │   ├── ProjectDetail.vue            # 项目详情页面
+│   │   │   ├── ProjectEdit.vue              # 项目编辑页面
+│   │   │   └── ProjectList.vue              # 项目列表页面
 │   │   ├── supplier/                        # 供应商管理
-│   │   │   ├── SupplierAdd.vue
-│   │   │   ├── SupplierEdit.vue
-│   │   │   └── SupplierList.vue
+│   │   │   ├── SupplierAdd.vue              # 供应商添加页面
+│   │   │   ├── SupplierEdit.vue             # 供应商编辑页面
+│   │   │   └── SupplierList.vue             # 供应商列表页面
 │   │   └── user/                            # 用户管理
-│   │       ├── PasswordResetApproval.vue
-│   │       ├── UserAdd.vue
-│   │       ├── UserEdit.vue
-│   │       └── UserList.vue
+│   │       ├── PasswordResetApproval.vue    # 密码重置审批页面
+│   │       ├── UserAdd.vue                  # 用户添加页面
+│   │       ├── UserEdit.vue                 # 用户编辑页面
+│   │       └── UserList.vue                 # 用户列表页面
 │   ├── user/                                # 普通用户专属视图
 │   │   ├── application/                     # 申请相关
-│   │   │   ├── ApplicationAdd.vue
-│   │   │   └── MyApplicationList.vue
+│   │   │   ├── ApplicationAdd.vue           # 申请添加页面
+│   │   │   └── MyApplicationList.vue        # 我的申请列表页面
 │   │   └── profile/                         # 个人资料相关
-│   │       └── ProfileEdit.vue
+│   │       └── ProfileEdit.vue              # 个人资料编辑页面
 │   ├── Dashboard.vue                        # 仪表盘页面（角色自适应）
 │   ├── Home.vue                             # 首页
 │   ├── Login.vue                            # 登录页面
