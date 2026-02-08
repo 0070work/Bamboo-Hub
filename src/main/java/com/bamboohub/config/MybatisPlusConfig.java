@@ -8,7 +8,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
-@MapperScan("com.example.material.mapper")
+@MapperScan("com.bamboohub.mapper")
 public class MybatisPlusConfig {
     
     /**
@@ -21,4 +21,6 @@ public class MybatisPlusConfig {
         return interceptor;
     }
 }
+
+
 

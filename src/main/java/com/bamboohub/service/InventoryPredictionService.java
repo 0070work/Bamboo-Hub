@@ -1,8 +1,8 @@
 package com.bamboohub.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.example.material.entity.InventoryRecord;
-import com.example.material.entity.Material;
+import com.bamboohub.entity.InventoryRecord;
+import com.bamboohub.entity.Material;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -199,4 +199,6 @@ public class InventoryPredictionService {
         return result;
     }
 }
+
+
 

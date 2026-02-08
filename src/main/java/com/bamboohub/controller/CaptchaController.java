@@ -1,6 +1,6 @@
 package com.bamboohub.controller;
 
-import com.example.material.service.CaptchaService;
+import com.bamboohub.service.CaptchaService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -47,4 +47,6 @@ public class CaptchaController {
         response.getOutputStream().flush();
     }
 }
+
+
 

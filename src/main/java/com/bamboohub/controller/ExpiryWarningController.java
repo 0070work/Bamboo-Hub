@@ -1,6 +1,6 @@
 package com.bamboohub.controller;
 
-import com.example.material.service.impl.ExpiryWarningServiceImpl;
+import com.bamboohub.service.impl.ExpiryWarningServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -30,4 +30,6 @@ public class ExpiryWarningController {
         return expiryWarningService.getExpiredMaterials();
     }
 }
+
+
 

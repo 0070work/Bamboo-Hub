@@ -1,7 +1,7 @@
 package com.bamboohub.controller;
 
-import com.example.material.dto.DailyReportDTO;
-import com.example.material.service.DailyReportService;
+import com.bamboohub.dto.DailyReportDTO;
+import com.bamboohub.service.DailyReportService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -50,4 +50,6 @@ public class DailyReportController {
         return response;
     }
 }
+
+
 

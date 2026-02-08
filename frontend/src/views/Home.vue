@@ -18,68 +18,23 @@
             class="sidebar-menu"
             router
           >
-          <el-menu-item index="/dashboard">
-            <el-icon><DataAnalysis /></el-icon>
-            <span>仪表盘</span>
-          </el-menu-item>
-          <template v-if="currentUser.role === 'admin'">
+            <!-- 公共菜单 -->
+            <el-menu-item index="/dashboard">
+              <el-icon><DataAnalysis /></el-icon>
+              <span>仪表盘</span>
+            </el-menu-item>
+            
             <!-- 管理员菜单 -->
-            <el-menu-item index="/materials">
-              <el-icon><Collection /></el-icon>
-              <span>材料管理</span>
-            </el-menu-item>
-            <el-menu-item index="/users">
-              <el-icon><User /></el-icon>
-              <span>用户管理</span>
-            </el-menu-item>
-            <el-menu-item index="/suppliers">
-              <el-icon><Shop /></el-icon>
-              <span>供应商管理</span>
-            </el-menu-item>
-            <el-menu-item index="/inventory">
-              <el-icon><Box /></el-icon>
-              <span>库存管理</span>
-            </el-menu-item>
-            <el-sub-menu index="/warning-management">
-              <template #title>
-                <el-icon><Warning /></el-icon>
-                <span>预警信息</span>
-              </template>
-              <el-menu-item index="/materials/expiry-warning">过期预警</el-menu-item>
-              <el-menu-item index="/inventory/warnings">库存预警</el-menu-item>
-            </el-sub-menu>
-            <el-sub-menu index="/projects">
-              <template #title>
-                <el-icon><Document /></el-icon>
-                <span>项目管理</span>
-              </template>
-              <el-menu-item index="/projects">项目列表</el-menu-item>
-            </el-sub-menu>
-            <el-sub-menu index="/approval-management">
-              <template #title>
-                <el-icon><CircleCheck /></el-icon>
-                <span>审批管理</span>
-              </template>
-              <el-menu-item index="/applications">耗材申请审批</el-menu-item>
-              <el-menu-item index="/user/password-reset-approval">密码重置审批</el-menu-item>
-            </el-sub-menu>
-          </template>
-          <template v-else>
+            <AdminMenu v-if="currentUser.role === 'admin'"></AdminMenu>
+            
             <!-- 普通用户菜单 -->
-            <el-menu-item index="/materials">
-              <el-icon><Collection /></el-icon>
-              <span>材料查询</span>
+            <UserMenu v-else></UserMenu>
+            
+            <!-- 公共菜单 - 每日报告 -->
+            <el-menu-item index="/daily-report">
+              <el-icon><Memo /></el-icon>
+              <span>每日报告</span>
             </el-menu-item>
-            <el-menu-item index="/my-applications">
-              <el-icon><Tickets /></el-icon>
-              <span>我的耗材申请</span>
-            </el-menu-item>
-          </template>
-          <!-- 每日报告 - 放在所有菜单的最底部 -->
-          <el-menu-item index="/daily-report">
-            <el-icon><Memo /></el-icon>
-            <span>每日报告</span>
-          </el-menu-item>
           </el-menu>
         </div>
         
@@ -116,32 +71,23 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessageBox } from 'element-plus'
+// 导入菜单组件
+import AdminMenu from '@/components/menu/AdminMenu.vue'
+import UserMenu from '@/components/menu/UserMenu.vue'
 // 导入Element Plus图标组件
 import {
   DataAnalysis,
-  Collection,
-  Shop,
-  User,
-  Box,
-  Document,
-  Tickets,
   Memo,
-  CircleCheck,
   SwitchButton
 } from '@element-plus/icons-vue'
 
 export default {
   name: 'HomeView',
   components: {
+    AdminMenu,
+    UserMenu,
     DataAnalysis,
-    Collection,
-    Shop,
-    User,
-    Box,
-    Document,
-    Tickets,
     Memo,
-    CircleCheck,
     SwitchButton
   },
   setup() {

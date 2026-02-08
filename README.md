@@ -114,44 +114,55 @@ src
 │   ├── request.js                           # Axios实例配置
 │   ├── supplier.js                          # 供应商相关API
 │   └── user.js                              # 用户相关API
+├── components/                              # 组件
+│   ├── common/                              # 公共组件
+│   │   ├── BaseCard.vue                     # 基础卡片组件
+│   │   └── BaseTable.vue                    # 基础表格组件
+│   └── menu/                                # 菜单组件
+│       ├── AdminMenu.vue                    # 管理员菜单
+│       └── UserMenu.vue                     # 普通用户菜单
 ├── router/                                  # 路由配置
 │   └── index.js
 ├── utils/                                   # 工具函数
 │   ├── exportExcel.js                       # Excel导出功能
 │   └── exportUtils.js                       # 导出工具
 ├── views/                                   # 页面视图
-│   ├── application/                         # 耗材申请模块
-│   │   ├── ApplicationAdd.vue
-│   │   ├── ApplicationList.vue
-│   │   └── MyApplicationList.vue
-│   ├── dashboard/                           # 仪表盘模块
-│   │   └── DailyReport.vue
-│   ├── inventory/                           # 库存管理模块
-│   │   ├── InventoryAdd.vue
-│   │   ├── InventoryEdit.vue
-│   │   ├── InventoryList.vue
-│   │   └── InventoryWarning.vue
-│   ├── material/                            # 材料管理模块
-│   │   ├── ExpiryWarning.vue
-│   │   ├── MaterialAdd.vue
-│   │   ├── MaterialEdit.vue
-│   │   └── MaterialList.vue
-│   ├── project/                             # 项目管理模块
-│   │   ├── ProjectAdd.vue
-│   │   ├── ProjectDetail.vue
-│   │   ├── ProjectEdit.vue
-│   │   └── ProjectList.vue
-│   ├── supplier/                            # 供应商管理模块
-│   │   ├── SupplierAdd.vue
-│   │   ├── SupplierEdit.vue
-│   │   └── SupplierList.vue
-│   ├── user/                                # 用户管理模块
-│   │   ├── PasswordResetApproval.vue        # 密码重置审批页面
-│   │   ├── ProfileEdit.vue                  # 个人资料编辑页面
-│   │   ├── UserAdd.vue
-│   │   ├── UserEdit.vue
-│   │   └── UserList.vue
-│   ├── Dashboard.vue                        # 仪表盘页面
+│   ├── admin/                               # 管理员专属视图
+│   │   ├── application/                     # 申请管理
+│   │   │   └── ApplicationList.vue
+│   │   ├── dashboard/                       # 仪表盘相关
+│   │   │   └── DailyReport.vue
+│   │   ├── inventory/                       # 库存管理
+│   │   │   ├── InventoryAdd.vue
+│   │   │   ├── InventoryEdit.vue
+│   │   │   ├── InventoryList.vue
+│   │   │   └── InventoryWarning.vue
+│   │   ├── material/                        # 材料管理
+│   │   │   ├── ExpiryWarning.vue
+│   │   │   ├── MaterialAdd.vue
+│   │   │   ├── MaterialEdit.vue
+│   │   │   └── MaterialList.vue
+│   │   ├── project/                         # 项目管理
+│   │   │   ├── ProjectAdd.vue
+│   │   │   ├── ProjectDetail.vue
+│   │   │   ├── ProjectEdit.vue
+│   │   │   └── ProjectList.vue
+│   │   ├── supplier/                        # 供应商管理
+│   │   │   ├── SupplierAdd.vue
+│   │   │   ├── SupplierEdit.vue
+│   │   │   └── SupplierList.vue
+│   │   └── user/                            # 用户管理
+│   │       ├── PasswordResetApproval.vue
+│   │       ├── UserAdd.vue
+│   │       ├── UserEdit.vue
+│   │       └── UserList.vue
+│   ├── user/                                # 普通用户专属视图
+│   │   ├── application/                     # 申请相关
+│   │   │   ├── ApplicationAdd.vue
+│   │   │   └── MyApplicationList.vue
+│   │   └── profile/                         # 个人资料相关
+│   │       └── ProfileEdit.vue
+│   ├── Dashboard.vue                        # 仪表盘页面（角色自适应）
 │   ├── Home.vue                             # 首页
 │   ├── Login.vue                            # 登录页面
 │   ├── Register.vue                         # 注册页面
@@ -390,3 +401,7 @@ src
 4. **左侧导航栏优化**: 实现了导航栏滚动但不显示滚动条的效果，解决了子菜单展开后内容被遮挡的问题
 5. **数据库配置更新**: 将数据库名称从 `bamboo_hub` 改为 `BambooHub`
 6. **代码清理**: 删除了不需要的文件和目录，保持项目结构整洁
+7. **前端目录结构优化**: 重构了前端目录结构，将视图按角色分为 `admin/` 和 `user/` 目录，实现了更清晰的权限隔离
+8. **权限控制实现**: 在路由配置中添加了 `requiresRole` 元数据，实现了基于角色的访问控制，确保普通用户和管理员只能访问各自权限范围内的路由
+9. **公共组件创建**: 为了避免代码重复，创建了可复用的公共组件 `BaseCard.vue` 和 `BaseTable.vue`
+10. **菜单权限控制**: 通过 `AdminMenu.vue` 和 `UserMenu.vue` 组件，为不同角色显示不同的菜单

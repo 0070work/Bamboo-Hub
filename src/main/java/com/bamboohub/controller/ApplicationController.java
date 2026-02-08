@@ -2,11 +2,11 @@ package com.bamboohub.controller;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.example.material.entity.Application;
-import com.example.material.entity.InventoryRecord;
-import com.example.material.service.ApplicationService;
-import com.example.material.service.InventoryRecordService;
-import com.example.material.dto.ApplicationDTO;
+import com.bamboohub.entity.Application;
+import com.bamboohub.entity.InventoryRecord;
+import com.bamboohub.service.ApplicationService;
+import com.bamboohub.service.InventoryRecordService;
+import com.bamboohub.dto.ApplicationDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -246,4 +246,6 @@ public class ApplicationController {
         }
     }
 }
+
+
 

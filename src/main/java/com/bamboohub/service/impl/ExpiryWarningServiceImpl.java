@@ -1,8 +1,8 @@
 package com.bamboohub.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.example.material.entity.Material;
-import com.example.material.service.MaterialService;
+import com.bamboohub.entity.Material;
+import com.bamboohub.service.MaterialService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -100,4 +100,6 @@ public class ExpiryWarningServiceImpl {
         return result;
     }
 }
+
+
 

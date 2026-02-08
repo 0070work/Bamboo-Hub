@@ -76,3 +76,5 @@ public class InventoryRecord {
     private Integer deleted;
 }
 
+
+

@@ -1,8 +1,10 @@
 package com.bamboohub.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.example.material.entity.PasswordResetRequest;
+import com.bamboohub.entity.PasswordResetRequest;
 
 public interface PasswordResetRequestMapper extends BaseMapper<PasswordResetRequest> {
 }
+
+
 

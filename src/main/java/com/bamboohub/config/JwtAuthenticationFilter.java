@@ -1,7 +1,7 @@
 package com.bamboohub.config;
 
-import com.example.material.entity.User;
-import com.example.material.service.UserService;
+import com.bamboohub.entity.User;
+import com.bamboohub.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -65,4 +65,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 }
+
+
 

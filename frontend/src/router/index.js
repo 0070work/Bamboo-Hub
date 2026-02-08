@@ -2,39 +2,38 @@ import { createRouter, createWebHistory } from 'vue-router'
 import Register from '@/views/Register.vue'
 import Home from '@/views/Home.vue'
 import Dashboard from '@/views/Dashboard.vue'
-import MaterialList from '@/views/material/MaterialList.vue'
-import MaterialAdd from '@/views/material/MaterialAdd.vue'
-import MaterialEdit from '@/views/material/MaterialEdit.vue'
-import SupplierList from '@/views/supplier/SupplierList.vue'
-import SupplierAdd from '@/views/supplier/SupplierAdd.vue'
-import SupplierEdit from '@/views/supplier/SupplierEdit.vue'
-import UserList from '@/views/user/UserList.vue'
-import UserAdd from '@/views/user/UserAdd.vue'
-import UserEdit from '@/views/user/UserEdit.vue'
-// 导入库存管理组件
-import InventoryList from '@/views/inventory/InventoryList.vue'
-import InventoryAdd from '@/views/inventory/InventoryAdd.vue'
-import InventoryEdit from '@/views/inventory/InventoryEdit.vue'
-// 导入项目管理组件
-import ProjectList from '@/views/project/ProjectList.vue'
-import ProjectAdd from '@/views/project/ProjectAdd.vue'
-import ProjectEdit from '@/views/project/ProjectEdit.vue'
-// 导入耗材申请组件
-import ApplicationList from '@/views/application/ApplicationList.vue'
-import ApplicationAdd from '@/views/application/ApplicationAdd.vue'
-import MyApplicationList from '@/views/application/MyApplicationList.vue'
-// 导入密码重置审批组件
-import PasswordResetApproval from '@/views/user/PasswordResetApproval.vue'
-// 导入个人资料编辑组件
-import ProfileEdit from '@/views/user/ProfileEdit.vue'
-// 导入材料过期预警组件
-import ExpiryWarning from '@/views/material/ExpiryWarning.vue'
-// 导入每日报告组件
-import DailyReport from '@/views/dashboard/DailyReport.vue'
 // 导入启动页面组件
 import Startup from '@/views/Startup.vue'
 // 导入登录页面组件
 import Login from '@/views/Login.vue'
+
+// 导入管理员路由组件
+const MaterialList = () => import('@/views/admin/material/MaterialList.vue')
+const MaterialAdd = () => import('@/views/admin/material/MaterialAdd.vue')
+const MaterialEdit = () => import('@/views/admin/material/MaterialEdit.vue')
+const ExpiryWarning = () => import('@/views/admin/material/ExpiryWarning.vue')
+const SupplierList = () => import('@/views/admin/supplier/SupplierList.vue')
+const SupplierAdd = () => import('@/views/admin/supplier/SupplierAdd.vue')
+const SupplierEdit = () => import('@/views/admin/supplier/SupplierEdit.vue')
+const UserList = () => import('@/views/admin/user/UserList.vue')
+const UserAdd = () => import('@/views/admin/user/UserAdd.vue')
+const UserEdit = () => import('@/views/admin/user/UserEdit.vue')
+const PasswordResetApproval = () => import('@/views/admin/user/PasswordResetApproval.vue')
+const InventoryList = () => import('@/views/admin/inventory/InventoryList.vue')
+const InventoryAdd = () => import('@/views/admin/inventory/InventoryAdd.vue')
+const InventoryEdit = () => import('@/views/admin/inventory/InventoryEdit.vue')
+const InventoryWarning = () => import('@/views/admin/inventory/InventoryWarning.vue')
+const ProjectList = () => import('@/views/admin/project/ProjectList.vue')
+const ProjectAdd = () => import('@/views/admin/project/ProjectAdd.vue')
+const ProjectEdit = () => import('@/views/admin/project/ProjectEdit.vue')
+const ProjectDetail = () => import('@/views/admin/project/ProjectDetail.vue')
+const ApplicationList = () => import('@/views/admin/application/ApplicationList.vue')
+const DailyReport = () => import('@/views/admin/dashboard/DailyReport.vue')
+
+// 导入用户路由组件
+const UserApplicationAdd = () => import('@/views/user/application/ApplicationAdd.vue')
+const UserMyApplicationList = () => import('@/views/user/application/MyApplicationList.vue')
+const UserProfileEdit = () => import('@/views/user/profile/ProfileEdit.vue')
 
 const routes = [
   {
@@ -67,140 +66,166 @@ const routes = [
         name: 'Dashboard',
         component: Dashboard
       },
+      
+      // 管理员专用路由
       {
         path: '/materials',
         name: 'MaterialList',
-        component: MaterialList
+        component: MaterialList,
+        meta: { requiresRole: 'admin' }
       },
       {
         path: '/material/add',
         name: 'MaterialAdd',
-        component: MaterialAdd
+        component: MaterialAdd,
+        meta: { requiresRole: 'admin' }
       },
       {
         path: '/material/edit/:id',
         name: 'MaterialEdit',
         component: MaterialEdit,
-        props: true
+        props: true,
+        meta: { requiresRole: 'admin' }
       },
       {
         path: '/suppliers',
         name: 'SupplierList',
-        component: SupplierList
+        component: SupplierList,
+        meta: { requiresRole: 'admin' }
       },
       {
         path: '/supplier/add',
         name: 'SupplierAdd',
-        component: SupplierAdd
+        component: SupplierAdd,
+        meta: { requiresRole: 'admin' }
       },
       {
         path: '/supplier/edit/:id',
         name: 'SupplierEdit',
         component: SupplierEdit,
-        props: true
+        props: true,
+        meta: { requiresRole: 'admin' }
       },
       {
         path: '/users',
         name: 'UserList',
-        component: UserList
+        component: UserList,
+        meta: { requiresRole: 'admin' }
       },
       {
         path: '/user/add',
         name: 'UserAdd',
-        component: UserAdd
+        component: UserAdd,
+        meta: { requiresRole: 'admin' }
       },
       {
         path: '/user/edit/:id',
         name: 'UserEdit',
         component: UserEdit,
-        props: true
+        props: true,
+        meta: { requiresRole: 'admin' }
       },
       // 密码重置审批路由
       {
         path: '/user/password-reset-approval',
         name: 'PasswordResetApproval',
-        component: PasswordResetApproval
-      },
-      // 个人资料编辑路由
-      {
-        path: '/user/profile',
-        name: 'ProfileEdit',
-        component: ProfileEdit
+        component: PasswordResetApproval,
+        meta: { requiresRole: 'admin' }
       },
       // 库存管理路由
       {
         path: '/inventory',
         name: 'InventoryList',
-        component: InventoryList
+        component: InventoryList,
+        meta: { requiresRole: 'admin' }
       },
       {
         path: '/inventory/add',
         name: 'InventoryAdd',
-        component: InventoryAdd
+        component: InventoryAdd,
+        meta: { requiresRole: 'admin' }
       },
       {
         path: '/inventory/edit/:id',
         name: 'InventoryEdit',
         component: InventoryEdit,
-        props: true
+        props: true,
+        meta: { requiresRole: 'admin' }
       },
       {
         path: '/inventory/warnings',
         name: 'InventoryWarning',
-        component: () => import('@/views/inventory/InventoryWarning.vue')
+        component: InventoryWarning,
+        meta: { requiresRole: 'admin' }
       },
       // 材料过期预警路由
       {
         path: '/materials/expiry-warning',
         name: 'ExpiryWarning',
-        component: ExpiryWarning
+        component: ExpiryWarning,
+        meta: { requiresRole: 'admin' }
       },
       // 项目管理路由
       {
         path: '/projects',
         name: 'ProjectList',
-        component: ProjectList
+        component: ProjectList,
+        meta: { requiresRole: 'admin' }
       },
       {
         path: '/project/add',
         name: 'ProjectAdd',
-        component: ProjectAdd
+        component: ProjectAdd,
+        meta: { requiresRole: 'admin' }
       },
       {
         path: '/project/edit/:id',
         name: 'ProjectEdit',
         component: ProjectEdit,
-        props: true
+        props: true,
+        meta: { requiresRole: 'admin' }
       },
       // 项目详情路由
       {
         path: '/projects/:id/detail',
         name: 'ProjectDetail',
-        component: () => import('@/views/project/ProjectDetail.vue'),
-        props: true
+        component: ProjectDetail,
+        props: true,
+        meta: { requiresRole: 'admin' }
       },
-      // 耗材申请路由
+      // 耗材申请管理路由
       {
         path: '/applications',
         name: 'ApplicationList',
-        component: ApplicationList
-      },
-      {
-        path: '/application/add',
-        name: 'ApplicationAdd',
-        component: ApplicationAdd
-      },
-      {
-        path: '/my-applications',
-        name: 'MyApplicationList',
-        component: MyApplicationList
+        component: ApplicationList,
+        meta: { requiresRole: 'admin' }
       },
       // 每日报告路由
       {
         path: '/daily-report',
         name: 'DailyReport',
-        component: DailyReport
+        component: DailyReport,
+        meta: { requiresRole: 'admin' }
       },
+      
+      // 普通用户路由
+      {
+        path: '/application/add',
+        name: 'UserApplicationAdd',
+        component: UserApplicationAdd
+      },
+      {
+        path: '/my-applications',
+        name: 'UserMyApplicationList',
+        component: UserMyApplicationList
+      },
+      // 个人资料编辑路由 (所有用户都可以访问)
+      {
+        path: '/user/profile',
+        name: 'UserProfileEdit',
+        component: UserProfileEdit
+      },
+      
       // 添加重定向规则，将/home重定向到仪表盘
       {
         path: '',
@@ -221,13 +246,29 @@ router.beforeEach((to, from, next) => {
   // 检查路由是否需要认证
   if (to.matched.some(record => record.meta.requiresAuth)) {
     // 检查用户是否已登录
-    const user = localStorage.getItem('user')
-    if (!user) {
+    const userStr = localStorage.getItem('user')
+    if (!userStr) {
       // 如果未登录，重定向到登录页面
       next('/login')
     } else {
-      // 如果已登录，允许访问
-      next()
+      const user = JSON.parse(userStr)
+      // 检查路由是否需要特定角色
+      const requiresRole = to.matched.some(record => record.meta.requiresRole)
+      if (requiresRole) {
+        // 检查用户角色是否匹配
+        const hasRole = to.matched.some(record => {
+          return !record.meta.requiresRole || record.meta.requiresRole === user.role
+        })
+        if (hasRole) {
+          next()
+        } else {
+          // 角色不匹配，重定向到仪表盘
+          next('/dashboard')
+        }
+      } else {
+        // 不需要特定角色，允许访问
+        next()
+      }
     }
   } else {
     // 不需要认证的路由，直接允许访问

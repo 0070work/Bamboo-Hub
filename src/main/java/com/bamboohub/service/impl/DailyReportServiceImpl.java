@@ -1,16 +1,16 @@
 package com.bamboohub.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.example.material.dto.DailyReportDTO;
-import com.example.material.entity.Application;
-import com.example.material.entity.InventoryRecord;
-import com.example.material.entity.Material;
-import com.example.material.entity.Project;
-import com.example.material.service.DailyReportService;
-import com.example.material.service.ApplicationService;
-import com.example.material.service.InventoryRecordService;
-import com.example.material.service.MaterialService;
-import com.example.material.service.ProjectService;
+import com.bamboohub.dto.DailyReportDTO;
+import com.bamboohub.entity.Application;
+import com.bamboohub.entity.InventoryRecord;
+import com.bamboohub.entity.Material;
+import com.bamboohub.entity.Project;
+import com.bamboohub.service.DailyReportService;
+import com.bamboohub.service.ApplicationService;
+import com.bamboohub.service.InventoryRecordService;
+import com.bamboohub.service.MaterialService;
+import com.bamboohub.service.ProjectService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -151,4 +151,6 @@ public class DailyReportServiceImpl implements DailyReportService {
             .collect(Collectors.toList());
     }
 }
+
+
 

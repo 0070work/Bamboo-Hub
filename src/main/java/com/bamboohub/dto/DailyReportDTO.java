@@ -34,3 +34,5 @@ public class DailyReportDTO {
     private BigDecimal totalOutboundCost; // 出库总成本
 }
 
+
+

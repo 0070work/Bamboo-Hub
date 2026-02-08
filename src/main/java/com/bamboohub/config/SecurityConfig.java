@@ -1,6 +1,6 @@
 package com.bamboohub.config;
 
-import com.example.material.config.JwtAuthenticationFilter;
+import com.bamboohub.config.JwtAuthenticationFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -63,4 +63,6 @@ public class SecurityConfig {
         return http.build();
     }
 }
+
+
 

@@ -2,10 +2,10 @@ package com.bamboohub.controller;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.example.material.entity.PasswordResetRequest;
-import com.example.material.entity.User;
-import com.example.material.service.PasswordResetRequestService;
-import com.example.material.service.UserService;
+import com.bamboohub.entity.PasswordResetRequest;
+import com.bamboohub.entity.User;
+import com.bamboohub.service.PasswordResetRequestService;
+import com.bamboohub.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -448,4 +448,6 @@ public class UserController {
         return response;
     }
 }
+
+
 

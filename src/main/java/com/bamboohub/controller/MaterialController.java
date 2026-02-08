@@ -2,8 +2,8 @@ package com.bamboohub.controller;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.example.material.entity.Material;
-import com.example.material.service.MaterialService;
+import com.bamboohub.entity.Material;
+import com.bamboohub.service.MaterialService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -155,4 +155,6 @@ public class MaterialController {
         return response;
     }
 }
+
+
 

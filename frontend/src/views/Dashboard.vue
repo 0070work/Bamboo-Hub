@@ -116,7 +116,7 @@
     <!-- 概览卡片区域 -->
     <div class="overview-cards">
       <el-card
-        v-for="(card, index) in overviewCards"
+        v-for="(card, index) in userOverviewCards"
         :key="card.key"
         class="overview-card"
         :class="`card-${card.type}`"
@@ -156,7 +156,7 @@
           <div class="chart-header">
             <span class="chart-title">
               <el-icon><TrendCharts /></el-icon>
-              AI库存预测
+              {{ currentUser.role === 'admin' ? 'AI库存预测' : '材料库存状态' }}
             </span>
           </div>
         </template>
@@ -175,7 +175,7 @@
         </template>
         <div class="quick-actions-grid">
           <div
-            v-for="action in quickActions"
+            v-for="action in userQuickActions"
             :key="action.key"
             class="quick-action-item"
             :class="`action-${action.type}`"
@@ -194,6 +194,15 @@
               <el-icon v-else-if="action.icon === 'Document'">
                 <Document />
               </el-icon>
+              <el-icon v-else-if="action.icon === 'TrendCharts'">
+                <TrendCharts />
+              </el-icon>
+              <el-icon v-else-if="action.icon === 'User'">
+                <User />
+              </el-icon>
+              <el-icon v-else-if="action.icon === 'Tickets'">
+                <Tickets />
+              </el-icon>
             </div>
             <div class="quick-action-content">
               <div class="quick-action-title">{{ action.title }}</div>
@@ -206,16 +215,16 @@
       <el-card class="activity-card">
         <template #header>
           <div class="chart-header">
-            <span class="chart-title">最近活动</span>
+            <span class="chart-title">{{ currentUser.role === 'admin' ? '最近活动' : '我的活动' }}</span>
             <el-button size="small" type="text" class="chart-action">
-              <span>查看全部</span>
+              <span>{{ currentUser.role === 'admin' ? '查看全部' : '查看详情' }}</span>
               <el-icon><ArrowRight /></el-icon>
             </el-button>
           </div>
         </template>
         <div class="activity-list">
           <div
-            v-for="activity in recentActivities"
+            v-for="activity in userActivities"
             :key="activity.id"
             class="activity-item"
             :class="`activity-${activity.type}`"
@@ -250,18 +259,18 @@
       <el-card class="warning-card">
         <template #header>
           <div class="chart-header">
-            <span class="chart-title">预警信息</span>
-            <el-badge :value="warnings.length" :max="99" class="warning-badge">
+            <span class="chart-title">{{ currentUser.role === 'admin' ? '预警信息' : '我的预警' }}</span>
+            <el-badge :value="userWarnings.length" :max="99" class="warning-badge">
               <el-button size="small" type="text" class="chart-action">
                 <el-icon><Warning /></el-icon>
-                <span>全部预警</span>
+                <span>{{ currentUser.role === 'admin' ? '全部预警' : '查看详情' }}</span>
               </el-button>
             </el-badge>
           </div>
         </template>
         <div class="warning-list">
           <div
-            v-for="warning in warnings"
+            v-for="warning in userWarnings"
             :key="warning.id"
             class="warning-item"
             :class="`warning-${warning.level}`"
@@ -275,12 +284,12 @@
             </div>
             <div class="warning-actions">
               <el-button size="small" type="text" @click="handleWarningAction(warning)">
-                <span>处理</span>
+                <span>{{ currentUser.role === 'admin' ? '处理' : '查看' }}</span>
                 <el-icon><ArrowRight /></el-icon>
               </el-button>
             </div>
           </div>
-          <div v-if="warnings.length === 0" class="empty-warnings">
+          <div v-if="userWarnings.length === 0" class="empty-warnings">
             <el-empty description="暂无预警信息" class="empty-state" />
           </div>
         </div>
@@ -446,6 +455,19 @@ export default {
       }
     ])
     
+    // 根据用户角色计算活动信息
+    const userActivities = computed(() => {
+      if (currentUser.role === 'admin') {
+        return recentActivities.value
+      } else {
+        // 普通用户只看到与自己相关的活动
+        return recentActivities.value.filter(activity => {
+          // 这里可以根据实际业务逻辑过滤，比如只显示用户申请相关的活动
+          return activity.title === '申请提交' || activity.title === '材料出库' // 例如，普通用户只看到申请和出库活动
+        })
+      }
+    })
+    
     // 预警信息
     const warnings = ref([
       {
@@ -464,6 +486,19 @@ export default {
       }
     ])
     
+    // 根据用户角色计算预警信息
+    const userWarnings = computed(() => {
+      if (currentUser.role === 'admin') {
+        return warnings.value
+      } else {
+        // 普通用户只看到与自己相关的预警
+        return warnings.value.filter(warning => {
+          // 这里可以根据实际业务逻辑过滤，比如只显示用户申请相关的预警
+          return warning.level === 'warning' // 例如，普通用户只看到库存不足的预警
+        })
+      }
+    })
+    
     // 快捷操作
     const quickActions = ref([
       {
@@ -473,24 +508,90 @@ export default {
         type: 'primary'
       },
       {
-        key: 'addInventory',
-        title: '入库记录',
-        icon: 'Check',
+        key: 'addUser',
+        title: '添加用户',
+        icon: 'User',
         type: 'success'
       },
       {
-        key: 'addApplication',
-        title: '提交申请',
-        icon: 'Edit',
+        key: 'addProject',
+        title: '添加项目',
+        icon: 'Document',
         type: 'warning'
       },
       {
         key: 'viewReports',
         title: '查看报表',
-        icon: 'Document',
+        icon: 'TrendCharts',
         type: 'info'
       }
     ])
+    
+    // 根据用户角色计算快捷操作
+    const userQuickActions = computed(() => {
+      if (currentUser.role === 'admin') {
+        return quickActions.value
+      } else {
+        // 普通用户的快捷操作
+        return [
+          {
+            key: 'addApplication',
+            title: '提交申请',
+            icon: 'Plus',
+            type: 'primary'
+          },
+          {
+            key: 'viewMaterials',
+            title: '材料查询',
+            icon: 'Check',
+            type: 'success'
+          },
+          {
+            key: 'viewMyApplications',
+            title: '我的申请',
+            icon: 'Tickets',
+            type: 'warning'
+          },
+          {
+            key: 'viewReports',
+            title: '查看报表',
+            icon: 'TrendCharts',
+            type: 'info'
+          }
+        ]
+      }
+    })
+    
+    // 根据用户角色计算概览卡片
+    const userOverviewCards = computed(() => {
+      if (currentUser.role === 'admin') {
+        return overviewCards.value
+      } else {
+        // 普通用户只看到与自己相关的概览
+        return [
+          {
+            key: 'totalMaterials',
+            title: '材料种类',
+            value: overviewCards.value[0].value,
+            trend: overviewCards.value[0].trend,
+            description: '总材料种类数',
+            icon: DataAnalysis,
+            type: 'primary',
+            hover: false
+          },
+          {
+            key: 'totalInventory',
+            title: '库存总量',
+            value: overviewCards.value[1].value,
+            trend: overviewCards.value[1].trend,
+            description: '当前库存总量',
+            icon: TrendingUp,
+            type: 'success',
+            hover: false
+          }
+        ]
+      }
+    })
     
     // 卡片悬停效果
     const cardHover = (index, hover) => {
@@ -513,15 +614,27 @@ export default {
     // 处理快捷操作
     const handleQuickAction = (action) => {
       switch (action.key) {
+        // 管理员操作
         case 'addMaterial':
           router.push('/materials/add')
           break
-        case 'addInventory':
-          router.push('/inventory/add')
+        case 'addUser':
+          router.push('/users/add')
           break
+        case 'addProject':
+          router.push('/projects/add')
+          break
+        // 普通用户操作
         case 'addApplication':
           router.push('/application/add')
           break
+        case 'viewMaterials':
+          router.push('/materials')
+          break
+        case 'viewMyApplications':
+          router.push('/my-applications')
+          break
+        // 公共操作
         case 'viewReports':
           router.push('/daily-report')
           break
@@ -886,9 +999,13 @@ export default {
       chartTitle,
       dailyReportData,
       overviewCards,
+      userOverviewCards,
       recentActivities,
+      userActivities,
       warnings,
+      userWarnings,
       quickActions,
+      userQuickActions,
       cardHover,
       handleDateChange,
       refreshData,

@@ -1,10 +1,10 @@
 package com.bamboohub.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.example.material.entity.Project;
-import com.example.material.entity.InventoryRecord;
-import com.example.material.service.ProjectService;
-import com.example.material.service.InventoryRecordService;
+import com.bamboohub.entity.Project;
+import com.bamboohub.entity.InventoryRecord;
+import com.bamboohub.service.ProjectService;
+import com.bamboohub.service.InventoryRecordService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -78,4 +78,6 @@ public class ProjectBudgetServiceImpl {
         }
     }
 }
+
+
 
