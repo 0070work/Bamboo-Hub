@@ -298,7 +298,8 @@ public class UserController {
             request.setUsername(username);
             request.setEmail(email);
             request.setPhone(phone);
-            request.setStatus("pending"); // 待审批状态
+            // 待审批状态
+            request.setStatus("pending");
             request.setCreateTime(LocalDateTime.now());
             
             boolean result = passwordResetRequestService.save(request);
@@ -326,7 +327,8 @@ public class UserController {
                                                      @RequestParam(defaultValue = "10") Integer limit) {
         Page<PasswordResetRequest> pageParam = new Page<>(page, limit);
         QueryWrapper<PasswordResetRequest> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("status", "pending"); // 只查询待审批的申请
+        // 只查询待审批的申请
+        queryWrapper.eq("status", "pending");
         queryWrapper.orderByDesc("create_time");
         
         Page<PasswordResetRequest> result = passwordResetRequestService.page(pageParam, queryWrapper);

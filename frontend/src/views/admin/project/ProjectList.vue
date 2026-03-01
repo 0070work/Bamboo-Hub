@@ -1,10 +1,10 @@
 <template>
   <div class="project-list">
     <div class="page-header">
-      <h2 class="page-title">
+      <h1 class="page-title">
         <el-icon class="title-icon"><OfficeBuilding /></el-icon>
         项目管理
-      </h2>
+      </h1>
       <p class="page-description">管理项目信息，包括创建、编辑和监控项目状态</p>
     </div>
     

@@ -133,7 +133,8 @@ public class DashboardController {
             
             for (Map.Entry<String, Integer> entry : sortedChanges.entrySet()) {
                 runningTotal += entry.getValue();
-                cumulativeData.put(entry.getKey(), Math.max(0, runningTotal)); // 确保库存不为负数
+                // 确保库存不为负数
+                cumulativeData.put(entry.getKey(), Math.max(0, runningTotal));
             }
             
 

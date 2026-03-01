@@ -1,9 +1,9 @@
 <template>
   <div class="user-list">
-    <div class="page-title">
+    <h1 class="page-title">
       <el-icon><User /></el-icon>
       <span>用户管理</span>
-    </div>
+    </h1>
     
     <el-card class="user-card">
       <!-- 搜索条件 -->

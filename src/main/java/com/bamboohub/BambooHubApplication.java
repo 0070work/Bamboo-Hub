@@ -6,13 +6,10 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 
 @SpringBootApplication
 @EnableScheduling
-public class MaterialManagementApplication {
+public class BambooHubApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(MaterialManagementApplication.class, args);
+        SpringApplication.run(BambooHubApplication.class, args);
     }
 
 }
-
-
-

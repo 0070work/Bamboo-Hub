@@ -72,7 +72,8 @@ public class ProjectController {
             // 计算实际消耗量
             QueryWrapper<InventoryRecord> inventoryQueryWrapper = new QueryWrapper<>();
             inventoryQueryWrapper.eq("project_id", id);
-            inventoryQueryWrapper.eq("type", "out"); // 只统计出库记录
+            // 只统计出库记录
+            inventoryQueryWrapper.eq("type", "out");
             inventoryQueryWrapper.eq("deleted", 0);
             
             int totalConsumption = 0;
@@ -132,7 +133,8 @@ public class ProjectController {
         // 统计项目相关的库存消耗信息
         QueryWrapper<InventoryRecord> inventoryQueryWrapper = new QueryWrapper<>();
         inventoryQueryWrapper.eq("project_id", id);
-        inventoryQueryWrapper.eq("type", "out"); // 只统计出库记录
+        // 只统计出库记录
+        inventoryQueryWrapper.eq("type", "out");
         inventoryQueryWrapper.eq("deleted", 0);
         
         // 总消耗数量

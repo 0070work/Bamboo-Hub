@@ -37,7 +37,8 @@ public class ProjectBudgetServiceImpl {
             // 计算该项目的实际消耗量
             QueryWrapper<InventoryRecord> inventoryQuery = new QueryWrapper<>();
             inventoryQuery.eq("project_id", project.getId());
-            inventoryQuery.eq("type", "out"); // 只统计出库记录
+            // 只统计出库记录
+            inventoryQuery.eq("type", "out");
             inventoryQuery.eq("deleted", 0);
             
             int totalConsumption = 0;
@@ -63,7 +64,8 @@ public class ProjectBudgetServiceImpl {
             // 计算该项目的实际消耗量
             QueryWrapper<InventoryRecord> inventoryQuery = new QueryWrapper<>();
             inventoryQuery.eq("project_id", projectId);
-            inventoryQuery.eq("type", "out"); // 只统计出库记录
+            // 只统计出库记录
+            inventoryQuery.eq("type", "out");
             inventoryQuery.eq("deleted", 0);
             
             int totalConsumption = 0;

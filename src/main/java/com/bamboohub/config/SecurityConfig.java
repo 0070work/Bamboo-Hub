@@ -52,8 +52,10 @@ public class SecurityConfig {
                 // 其他所有请求都允许访问
                 .anyRequest().permitAll()
             .and()
-            .httpBasic().disable() // 禁用HTTP基本认证
-            .formLogin().disable() // 禁用表单登录
+            // 禁用HTTP基本认证
+            .httpBasic().disable()
+            // 禁用表单登录
+            .formLogin().disable()
             .csrf().disable()
             .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             // 添加JWT认证过滤器

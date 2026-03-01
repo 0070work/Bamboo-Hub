@@ -1,9 +1,9 @@
 <template>
   <div class="inventory-list">
-    <div class="page-title">
+    <h1 class="page-title">
       <el-icon><GoodsFilled /></el-icon>
       <span>库存管理</span>
-    </div>
+    </h1>
     
     <el-card class="inventory-card">
       <!-- 搜索条件 -->

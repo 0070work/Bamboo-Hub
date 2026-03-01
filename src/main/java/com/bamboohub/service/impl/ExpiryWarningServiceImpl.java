@@ -28,8 +28,10 @@ public class ExpiryWarningServiceImpl {
         // 查询所有设置了有效期的材料
         QueryWrapper<Material> queryWrapper = new QueryWrapper<>();
         queryWrapper.isNotNull("expiry_date");
-        queryWrapper.gt("expiry_date", LocalDate.now()); // 未过期的材料
-        queryWrapper.le("expiry_date", LocalDate.now().plusDays(7)); // 7天内即将过期
+        // 未过期的材料
+        queryWrapper.gt("expiry_date", LocalDate.now());
+        // 7天内即将过期
+        queryWrapper.le("expiry_date", LocalDate.now().plusDays(7));
         
         List<Material> expiringMaterials = materialService.list(queryWrapper);
         
@@ -56,8 +58,10 @@ public class ExpiryWarningServiceImpl {
         try {
             QueryWrapper<Material> queryWrapper = new QueryWrapper<>();
             queryWrapper.isNotNull("expiry_date");
-            queryWrapper.gt("expiry_date", LocalDate.now()); // 未过期的材料
-            queryWrapper.le("expiry_date", LocalDate.now().plusDays(days)); // 指定天数内即将过期
+            // 未过期的材料
+            queryWrapper.gt("expiry_date", LocalDate.now());
+            // 指定天数内即将过期
+            queryWrapper.le("expiry_date", LocalDate.now().plusDays(days));
             queryWrapper.orderByAsc("expiry_date");
             
             List<Material> expiringMaterials = materialService.list(queryWrapper);
@@ -83,7 +87,8 @@ public class ExpiryWarningServiceImpl {
         try {
             QueryWrapper<Material> queryWrapper = new QueryWrapper<>();
             queryWrapper.isNotNull("expiry_date");
-            queryWrapper.le("expiry_date", LocalDate.now()); // 已过期的材料
+            // 已过期的材料
+            queryWrapper.le("expiry_date", LocalDate.now());
             queryWrapper.orderByAsc("expiry_date");
             
             List<Material> expiredMaterials = materialService.list(queryWrapper);

@@ -31,7 +31,8 @@ public class CaptchaController {
         
         // 将验证码存储到Session中，设置5分钟过期
         session.setAttribute("captcha", code);
-        session.setMaxInactiveInterval(5 * 60); // 5分钟
+        // 5分钟
+        session.setMaxInactiveInterval(5 * 60);
         
         // 生成验证码图片
         BufferedImage image = captchaService.generateCaptchaImage(code);

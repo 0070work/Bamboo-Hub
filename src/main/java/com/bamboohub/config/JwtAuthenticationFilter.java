@@ -33,7 +33,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (authorizationHeader != null && authorizationHeader.startsWith("Bearer ")) {
             try {
                 // 提取用户ID
-                String userIdStr = authorizationHeader.substring(7); // 去掉"Bearer "前缀
+                // 去掉"Bearer "前缀
+                String userIdStr = authorizationHeader.substring(7);
                 Long userId = Long.parseLong(userIdStr);
                 
                 // 根据用户ID查找用户

@@ -37,7 +37,7 @@
 ### 后端项目结构 (src/main/java/com/bamboohub)
 ```
 com.bamboohub
-├── MaterialManagementApplication.java      # SpringBoot启动类
+├── BambooHubApplication.java      # SpringBoot 启动类
 ├── config/                                 # 配置类
 │   ├── CorsConfig.java                     # 跨域配置
 │   ├── JwtAuthenticationFilter.java        # JWT认证过滤器

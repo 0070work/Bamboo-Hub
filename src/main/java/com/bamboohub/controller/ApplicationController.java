@@ -217,11 +217,13 @@ public class ApplicationController {
                 // 创建出库记录
                 InventoryRecord inventoryRecord = new InventoryRecord();
                 inventoryRecord.setMaterialId(existingApplication.getMaterialId());
-                inventoryRecord.setType("out"); // 出库
+                // 出库
+                inventoryRecord.setType("out");
                 inventoryRecord.setQuantity(existingApplication.getQuantity());
                 inventoryRecord.setUnit(existingApplication.getUnit());
                 inventoryRecord.setProjectId(existingApplication.getProjectId());
-                inventoryRecord.setOperator("admin"); // 简化处理，实际应从JWT获取
+                // 简化处理，实际应从JWT获取
+                inventoryRecord.setOperator("admin");
                 inventoryRecord.setRemark("申请审批通过自动生成");
                 
                 // 保存库存记录

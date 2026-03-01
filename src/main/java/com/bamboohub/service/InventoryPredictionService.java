@@ -80,7 +80,8 @@ public class InventoryPredictionService {
             }
             
             // 判断是否需要预警（当预测库存低于安全阈值时）
-            boolean warning = predictedStock < (currentStock * 0.2); // 安全阈值设为当前库存的20%
+            // 安全阈值设为当前库存的20%
+            boolean warning = predictedStock < (currentStock * 0.2);
             
             result.put("code", 200);
             result.put("msg", "success");
@@ -128,7 +129,8 @@ public class InventoryPredictionService {
         int daysWithConsumption = 0;
         
         for (int change : dailyChanges.values()) {
-            if (change < 0) { // 只计算消耗（负值）
+            // 只计算消耗（负值）
+            if (change < 0) {
                 totalConsumption += Math.abs(change);
                 daysWithConsumption++;
             }

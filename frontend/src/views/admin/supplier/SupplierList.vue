@@ -1,9 +1,9 @@
 <template>
   <div class="supplier-list">
-    <div class="page-title">
+    <h1 class="page-title">
       <el-icon><List /></el-icon>
       <span>供应商管理</span>
-    </div>
+    </h1>
     
     <el-card class="supplier-card">
       <!-- 搜索条件 -->
