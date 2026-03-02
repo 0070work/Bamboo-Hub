@@ -311,7 +311,8 @@ export default {
     const exportDateRange = ref({
       startDate: '',
       endDate: '',
-      rangeType: 'custom'  // 默认为自定义
+      // 默认为自定义
+      rangeType: 'custom'
     });
     
     // 计算得出的结束日期

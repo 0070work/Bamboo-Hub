@@ -213,7 +213,8 @@ export default {
                 if (resetRequest) {
                   // 批准该申请
                   approvePasswordReset(resetRequest.id, {
-                    approverId: 1 // 假设当前管理员ID为1
+                    // 假设当前管理员ID为1
+                    approverId: 1
                   }).then(approveResponse => {
                     if (approveResponse.code === 200) {
                       ElMessage.success('密码重置成功');

@@ -149,6 +149,7 @@ export default {
       materialId: '',
       quantity: 1,
       unit: 'kg',
+      supplierId: '',
       projectId: '',
       reason: ''
     })
@@ -181,7 +182,7 @@ export default {
         if (response.code === 200) {
           materialOptions.value = response.data.map(item => ({
             id: item.id,
-            name: item.name
+            name: `${item.name} - ${item.type} - ${item.color} - ${item.brand}`
           }))
         }
       } catch (error) {

@@ -356,7 +356,8 @@ export default {
     // 获取材料品牌列表
     const fetchMaterialBrands = async () => {
       try {
-        const response = await getMaterialList({ page: 1, limit: 10000 }) // 获取所有材料
+        // 获取所有材料
+        const response = await getMaterialList({ page: 1, limit: 10000 })
         if (response.code === 200) {
           const brands = [...new Set(response.data
             .map(item => item.brand)
@@ -486,7 +487,8 @@ export default {
     const exportDateRange = ref({
       startDate: '',
       endDate: '',
-      rangeType: 'custom'  // 默认为自定义
+      // 默认为自定义
+      rangeType: 'custom'
     });
     
     // 计算得出的结束日期

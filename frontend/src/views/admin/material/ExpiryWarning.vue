@@ -263,7 +263,8 @@ export default {
     const exportDateRange = ref({
       startDate: '',
       endDate: '',
-      rangeType: 'custom'  // 默认为自定义
+      // 默认为自定义
+      rangeType: 'custom'
     });
     
     // 计算得出的结束日期
@@ -276,7 +277,8 @@ export default {
       expiringLoading.value = true
       try {
         const params = {
-          days: 7 // 默认查询7天内即将过期的材料
+          // 默认查询7天内即将过期的材料
+          days: 7
         }
         const response = await getExpiringMaterials(params)
         if (response.code === 200) {
@@ -352,10 +354,14 @@ export default {
       const diffTime = expiry.getTime() - today.getTime()
       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
       
-      if (diffDays <= 0) return 'danger' // 已过期
-      if (diffDays <= 3) return 'danger' // 3天内过期
-      if (diffDays <= 7) return 'warning' // 7天内过期
-      return 'success' // 安全
+      // 已过期
+      if (diffDays <= 0) return 'danger'
+      // 3天内过期
+      if (diffDays <= 3) return 'danger'
+      // 7天内过期
+      if (diffDays <= 7) return 'warning'
+      // 安全
+      return 'success'
     }
     
     // 切换标签页
@@ -561,7 +567,8 @@ export default {
         // 根据日期范围筛选数据
         const startDate = new Date(dateRange.startDate);
         const endDate = new Date(dateRange.endDate);
-        endDate.setHours(23, 59, 59, 999); // 设置为当天结束时间
+        // 设置为当天结束时间
+        endDate.setHours(23, 59, 59, 999);
         
         const filteredData = data.filter(item => {
           const itemDate = new Date(item.expiryDate);

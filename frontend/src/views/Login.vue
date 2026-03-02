@@ -155,7 +155,8 @@ export default {
     const loginForm = reactive({
       username: '',
       password: '',
-      captcha: ''  // 添加验证码字段
+      // 添加验证码字段
+      captcha: ''
     })
     
     const forgotPasswordForm = reactive({
@@ -275,12 +276,14 @@ export default {
       forgotPasswordRules,
       loading,
       forgotPasswordDialogVisible,
-      captchaUrl,  // 返回验证码URL
+      // 返回验证码URL
+      captchaUrl,
       handleLogin,
       goToRegister,
       showForgotPasswordDialog,
       submitForgotPasswordRequest,
-      refreshCaptcha  // 返回刷新验证码方法
+      // 返回刷新验证码方法
+      refreshCaptcha
     }
   }
 }

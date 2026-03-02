@@ -230,7 +230,8 @@ export default {
     const loading = ref(false)
     
     const searchForm = reactive({
-      date: new Date().toISOString().split('T')[0]  // 默认今天
+      // 默认今天
+      date: new Date().toISOString().split('T')[0]
     })
     
     const fetchDailyReport = async () => {

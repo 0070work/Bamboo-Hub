@@ -501,7 +501,8 @@ export default {
         // 普通用户只看到与自己相关的活动
         return recentActivities.value.filter(activity => {
           // 这里可以根据实际业务逻辑过滤，比如只显示用户申请相关的活动
-          return activity.title === '申请提交' || activity.title === '材料出库' // 例如，普通用户只看到申请和出库活动
+          // 例如，普通用户只看到申请和出库活动
+          return activity.title === '申请提交' || activity.title === '材料出库'
         })
       }
     })
@@ -532,7 +533,8 @@ export default {
         // 普通用户只看到与自己相关的预警
         return warnings.value.filter(warning => {
           // 这里可以根据实际业务逻辑过滤，比如只显示用户申请相关的预警
-          return warning.level === 'warning' // 例如，普通用户只看到库存不足的预警
+          // 例如，普通用户只看到库存不足的预警
+          return warning.level === 'warning'
         })
       }
     })
@@ -783,9 +785,11 @@ export default {
         // 预测未来3个时间点
         const futurePoints = [];
         for (let i = 1; i <= 3; i++) {
-          const nextX = xValues[n - 1] + i; // 假设x是递增的时间序列
+          // 假设x是递增的时间序列
+          const nextX = xValues[n - 1] + i;
           const predictedY = slope * nextX + intercept;
-          futurePoints.push(Math.max(0, Math.round(predictedY))); // 确保非负值
+          // 确保非负值
+          futurePoints.push(Math.max(0, Math.round(predictedY)));
         }
         
         return futurePoints;
@@ -798,7 +802,8 @@ export default {
       for (let i = 1; i <= 3; i++) {
         const nextDate = new Date(lastDate);
         nextDate.setDate(nextDate.getDate() + i);
-        predictedDates.push(nextDate.toISOString().split('T')[0]); // YYYY-MM-DD格式
+        // YYYY-MM-DD格式
+        predictedDates.push(nextDate.toISOString().split('T')[0]);
       }
       const extendedDates = [...dates, ...predictedDates];
       
@@ -830,7 +835,8 @@ export default {
         yAxis: [
           {
             type: 'value',
-            min: 'dataMin', // 设置Y轴最小值为数据最小值
+            // 设置Y轴最小值为数据最小值
+            min: 'dataMin',
             max: function(value) {
               // 避免浮点数精度问题，对计算结果进行四舍五入
               return Math.ceil(value.max * 1.1);
@@ -838,7 +844,8 @@ export default {
             axisLabel: {
               // 格式化Y轴标签，避免显示过多小数位
               formatter: function(value) {
-                return Math.round(value * 100) / 100; // 保留两位小数
+                // 保留两位小数
+                return Math.round(value * 100) / 100;
               }
             }
           }
@@ -848,7 +855,8 @@ export default {
             name: currentUser.role === 'admin' ? '库存总量' : '出库数量',
             type: 'line',
             smooth: true,
-            data: [...inventoryData, ...Array(3).fill(null)], // 填充null使预测数据不会连接到历史数据
+            // 填充null使预测数据不会连接到历史数据
+            data: [...inventoryData, ...Array(3).fill(null)],
             itemStyle: {
               color: '#0D9488'
             },
@@ -861,7 +869,8 @@ export default {
             name: 'AI预测',
             type: 'line',
             smooth: true,
-            data: [...Array(dates.length).fill(null), ...prediction], // 在历史数据位置填充null
+            // 在历史数据位置填充null
+            data: [...Array(dates.length).fill(null), ...prediction],
             itemStyle: {
               color: '#F97316'
             },

@@ -251,7 +251,8 @@ export default {
     const exportDateRange = ref({
       startDate: '',
       endDate: '',
-      rangeType: 'custom'  // 默认为自定义
+      // 默认为自定义
+      rangeType: 'custom'
     });
     
     // 计算得出的结束日期
@@ -290,10 +291,14 @@ export default {
     
     // 获取柱状图颜色
     const getBarColor = (stock) => {
-      if (stock < 0) return '#f56c6c' // 红色表示负库存（异常）
-      if (stock < 10) return '#e6a23c' // 黄色表示低库存
-      if (stock < 50) return '#409eff' // 蓝色表示中等库存
-      return '#67c23a' // 绿色表示充足库存
+      // 红色表示负库存（异常）
+      if (stock < 0) return '#f56c6c'
+      // 黄色表示低库存
+      if (stock < 10) return '#e6a23c'
+      // 蓝色表示中等库存
+      if (stock < 50) return '#409eff'
+      // 绿色表示充足库存
+      return '#67c23a'
     }
     
     // 处理采购建议
@@ -306,7 +311,8 @@ export default {
     const calculateRecommendedPurchase = (warning) => {
       // 建议至少采购7天的用量，并确保总库存不低于安全阈值
       const sevenDaysConsumption = warning.avgDailyConsumption * 7
-      const safetyStock = warning.currentStock * 0.5 // 安全库存为当前库存的50%
+      // 安全库存为当前库存的50%
+      const safetyStock = warning.currentStock * 0.5
       const recommended = Math.max(sevenDaysConsumption, safetyStock)
       return Math.ceil(recommended)
     }

@@ -138,7 +138,8 @@ export default {
     const form = reactive({
       materialId: null,
       projectId: null,
-      type: 'in', // 默认为入库
+      // 默认为入库
+      type: 'in',
       quantity: 0,
       unit: 'kg',
       remark: ''

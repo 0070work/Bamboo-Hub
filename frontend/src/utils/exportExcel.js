@@ -15,7 +15,8 @@ export const exportExcelWithHeaders = (data, fileName, headers, sheetName = 'She
   if (dateRange && dateRange.startDate && dateRange.endDate) {
     const startDate = new Date(dateRange.startDate);
     const endDate = new Date(dateRange.endDate);
-    endDate.setHours(23, 59, 59, 999); // 设置为当天结束时间
+    // 设置为当天结束时间
+    endDate.setHours(23, 59, 59, 999);
     
     filteredData = data.filter(item => {
       const itemDate = new Date(item.createTime || item.applyDate || item.approvalDate || item.updateTime || item.create_time);
