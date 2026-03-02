@@ -10,13 +10,13 @@
           placeholder="选择日期"
           format="YYYY-MM-DD"
           value-format="YYYY-MM-DD"
-          size="medium"
+          size="default"
           @change="handleDateChange"
           class="date-picker"
         />
         <el-button
           type="primary"
-          size="medium"
+          size="default"
           @click="refreshData"
           :loading="loading"
           class="refresh-button"
@@ -44,7 +44,7 @@
                   class="modern-button primary"
                 >
                   <el-icon><Document /></el-icon>
-                  查看完整报告
+                查看完整报告
                 </el-button>
               </div>
             </div>
@@ -132,7 +132,7 @@
           </div>
           <div class="card-trend" v-if="card.trend !== undefined">
             <el-icon :size="16" :class="card.trend > 0 ? 'trend-up' : 'trend-down'">
-              <component :is="card.trend > 0 ? TrendingUp : TrendingDown" />
+              <component :is="card.trend > 0 ? TrendingUpIcon : TrendingDownIcon" />
             </el-icon>
             <span :class="card.trend > 0 ? 'trend-up' : 'trend-down'">
               {{ Math.abs(card.trend) }}%
@@ -155,9 +155,9 @@
         <template #header>
           <div class="chart-header">
             <span class="chart-title">
-              <el-icon><TrendCharts /></el-icon>
-              {{ currentUser.role === 'admin' ? 'AI库存预测' : '材料库存状态' }}
-            </span>
+                <el-icon><TrendCharts /></el-icon>
+                {{ currentUser.role === 'admin' ? 'AI库存预测' : '材料库存状态' }}
+              </span>
           </div>
         </template>
         <div ref="chartRef" class="chart-wrapper"></div>
@@ -299,15 +299,22 @@
 </template>
 
 <script>
-import { ref, onMounted, computed, nextTick } from 'vue'
+import { ref, onMounted, computed, nextTick, markRaw } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { getAdminStats, getMaterialInventoryStats, getInventoryWarnings } from '@/api/dashboard'
 import { getDailyReport } from '@/api/dailyReport'
 // 导入Element Plus图标组件
-import {
+import * as ElIcons from '@element-plus/icons-vue'
+
+// 打印所有可用的图标名称
+console.log('Element Plus Icons:', Object.keys(ElIcons))
+
+// 从ElIcons中解构需要的图标
+const {
   DataAnalysis,
   TrendingUp,
+  TrendingDown,
   Calendar,
   Refresh,
   Document,
@@ -322,28 +329,59 @@ import {
   Check,
   Plus,
   Delete,
-  Edit
-} from '@element-plus/icons-vue'
+  Edit,
+  TrendCharts,
+  User,
+  Tickets
+} = ElIcons
 import * as echarts from 'echarts'
+
+// 直接使用导入的图标组件
+const DataAnalysisIcon = DataAnalysis ? markRaw(DataAnalysis) : null
+const TrendingUpIcon = TrendingUp ? markRaw(TrendingUp) : null
+const TrendingDownIcon = TrendingDown ? markRaw(TrendingDown) : null
+const CalendarIcon = Calendar ? markRaw(Calendar) : null
+const RefreshIcon = Refresh ? markRaw(Refresh) : null
+const DocumentIcon = Document ? markRaw(Document) : null
+const ArrowUpIcon = ArrowUp ? markRaw(ArrowUp) : null
+const ArrowDownIcon = ArrowDown ? markRaw(ArrowDown) : null
+const OperationIcon = Operation ? markRaw(Operation) : null
+const TimerIcon = Timer ? markRaw(Timer) : null
+const CheckCircleIcon = CheckCircle ? markRaw(CheckCircle) : null
+const DownloadIcon = Download ? markRaw(Download) : null
+const ArrowRightIcon = ArrowRight ? markRaw(ArrowRight) : null
+const WarningIcon = Warning ? markRaw(Warning) : null
+const CheckIcon = Check ? markRaw(Check) : null
+const PlusIcon = Plus ? markRaw(Plus) : null
+const DeleteIcon = Delete ? markRaw(Delete) : null
+const EditIcon = Edit ? markRaw(Edit) : null
+const TrendChartsIcon = TrendCharts ? markRaw(TrendCharts) : null
+const UserIcon = User ? markRaw(User) : null
+const TicketsIcon = Tickets ? markRaw(Tickets) : null
 
 export default {
   name: 'DashboardView',
   components: {
-    Calendar,
-    Refresh,
-    Document,
-    ArrowUp,
-    ArrowDown,
-    Operation,
-    Timer,
-    CheckCircle,
-    Download,
-    ArrowRight,
-    Warning,
-    Check,
-    Plus,
-    Delete,
-    Edit
+    ...(CalendarIcon && { Calendar: CalendarIcon }),
+    ...(RefreshIcon && { Refresh: RefreshIcon }),
+    ...(DocumentIcon && { Document: DocumentIcon }),
+    ...(ArrowUpIcon && { ArrowUp: ArrowUpIcon }),
+    ...(ArrowDownIcon && { ArrowDown: ArrowDownIcon }),
+    ...(OperationIcon && { Operation: OperationIcon }),
+    ...(TimerIcon && { Timer: TimerIcon }),
+    ...(CheckCircleIcon && { CheckCircle: CheckCircleIcon }),
+    ...(DownloadIcon && { Download: DownloadIcon }),
+    ...(ArrowRightIcon && { ArrowRight: ArrowRightIcon }),
+    ...(WarningIcon && { Warning: WarningIcon }),
+    ...(CheckIcon && { Check: CheckIcon }),
+    ...(PlusIcon && { Plus: PlusIcon }),
+    ...(DeleteIcon && { Delete: DeleteIcon }),
+    ...(EditIcon && { Edit: EditIcon }),
+    ...(TrendingUpIcon && { TrendingUp: TrendingUpIcon }),
+    ...(TrendingDownIcon && { TrendingDown: TrendingDownIcon }),
+    ...(TrendChartsIcon && { TrendCharts: TrendChartsIcon }),
+    ...(UserIcon && { User: UserIcon }),
+    ...(TicketsIcon && { Tickets: TicketsIcon })
   },
   setup() {
     const router = useRouter()
@@ -375,7 +413,7 @@ export default {
         value: 0,
         trend: 12,
         description: '总材料种类数',
-        icon: DataAnalysis,
+        icon: DataAnalysisIcon,
         type: 'primary',
         hover: false
       },
@@ -385,7 +423,7 @@ export default {
         value: 0,
         trend: -5,
         description: '当前库存总量',
-        icon: TrendingUp,
+        icon: TrendingUpIcon,
         type: 'success',
         hover: false
       },
@@ -395,7 +433,7 @@ export default {
         value: 0,
         trend: 8,
         description: '待处理申请数',
-        icon: Timer,
+        icon: TimerIcon,
         type: 'warning',
         hover: false
       },
@@ -405,7 +443,7 @@ export default {
         value: 0,
         trend: 3,
         description: '已过期材料数',
-        icon: Warning,
+        icon: WarningIcon,
         type: 'danger',
         hover: false
       }
@@ -1011,7 +1049,9 @@ export default {
       refreshData,
       handleQuickAction,
       handleWarningAction,
-      goToDailyReport
+      goToDailyReport,
+      TrendingUpIcon,
+      TrendingDownIcon
     }
   }
 }

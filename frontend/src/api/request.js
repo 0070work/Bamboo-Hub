@@ -2,8 +2,9 @@ import axios from 'axios'
 
 // 创建axios实例
 const service = axios.create({
-  baseURL: '/api', // 使用相对路径，通过Vue CLI代理转发到后端
-  timeout: 5000 // 请求超时时间
+  baseURL: '/api', // 使用相对路径，通过 Vue CLI 代理转发到后端
+  timeout: 5000, // 请求超时时间
+  withCredentials: true // 允许跨域携带 Cookie（用于 Session）
 })
 
 // 请求拦截器
