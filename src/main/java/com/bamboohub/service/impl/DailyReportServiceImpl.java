@@ -50,15 +50,15 @@ public class DailyReportServiceImpl implements DailyReportService {
         // 统计入库和出库
         QueryWrapper<InventoryRecord> inboundQuery = new QueryWrapper<>();
         inboundQuery.eq("type", "in")
-                  .ge("created_at", startOfDay)
-                  .le("created_at", endOfDay)
-                  .eq("deleted", 0);
+                  .ge("create_time", startOfDay)
+                  .le("create_time", endOfDay)
+                  .eq("is_deleted", 0);
         
         QueryWrapper<InventoryRecord> outboundQuery = new QueryWrapper<>();
         outboundQuery.eq("type", "out")
-                    .ge("created_at", startOfDay)
-                    .le("created_at", endOfDay)
-                    .eq("deleted", 0);
+                    .ge("create_time", startOfDay)
+                    .le("create_time", endOfDay)
+                    .eq("is_deleted", 0);
         
         List<InventoryRecord> inboundRecords = inventoryRecordService.list(inboundQuery);
         List<InventoryRecord> outboundRecords = inventoryRecordService.list(outboundQuery);
@@ -88,22 +88,22 @@ public class DailyReportServiceImpl implements DailyReportService {
         
         // 统计申请状态
         QueryWrapper<Application> applicationQuery = new QueryWrapper<>();
-        applicationQuery.ge("created_at", startOfDay)
-                      .le("created_at", endOfDay)
-                      .eq("deleted", 0);
+        applicationQuery.ge("create_time", startOfDay)
+                      .le("create_time", endOfDay)
+                      .eq("is_deleted", 0);
         
         List<Application> applications = applicationService.list(applicationQuery);
         
         report.setPendingApplications(Math.toIntExact(applications.stream()
-            .filter(app -> "待审批".equals(app.getStatus())).count()));
+            .filter(app -> "pending".equals(app.getStatus())).count()));
         report.setApprovedApplications(Math.toIntExact(applications.stream()
-            .filter(app -> "已批准".equals(app.getStatus())).count()));
+            .filter(app -> "approved".equals(app.getStatus())).count()));
         report.setRejectedApplications(Math.toIntExact(applications.stream()
-            .filter(app -> "已拒绝".equals(app.getStatus())).count()));
+            .filter(app -> "rejected".equals(app.getStatus())).count()));
         
         // 统计活跃项目
         QueryWrapper<Project> projectQuery = new QueryWrapper<>();
-        projectQuery.eq("deleted", 0)
+        projectQuery.eq("is_deleted", 0)
                    .and(wrapper -> wrapper
                        .ge("start_date", date)
                        .or()
@@ -112,9 +112,9 @@ public class DailyReportServiceImpl implements DailyReportService {
         
         // 统计今日新增项目
         QueryWrapper<Project> newProjectQuery = new QueryWrapper<>();
-        newProjectQuery.ge("created_at", startOfDay)
-                      .le("created_at", endOfDay)
-                      .eq("deleted", 0);
+        newProjectQuery.ge("create_time", startOfDay)
+                      .le("create_time", endOfDay)
+                      .eq("is_deleted", 0);
         report.setNewProjectsToday(Math.toIntExact(projectService.count(newProjectQuery)));
         
         // 统计材料使用量

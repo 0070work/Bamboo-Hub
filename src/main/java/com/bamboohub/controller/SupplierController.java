@@ -31,8 +31,8 @@ public class SupplierController {
             queryWrapper.like("name", name);
         }
         
-        queryWrapper.eq("deleted", 0);
-        queryWrapper.orderByDesc("createTime");
+        queryWrapper.eq("is_deleted", 0);
+        queryWrapper.orderByDesc("create_time");
         
         Page<Supplier> result = supplierService.page(pageParam, queryWrapper);
         

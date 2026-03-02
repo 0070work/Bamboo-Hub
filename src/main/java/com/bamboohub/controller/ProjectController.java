@@ -47,8 +47,8 @@ public class ProjectController {
             queryWrapper.eq("status", status);
         }
         
-        queryWrapper.eq("deleted", 0);
-        queryWrapper.orderByDesc("createTime");
+        queryWrapper.eq("is_deleted", 0);
+        queryWrapper.orderByDesc("create_time");
         
         Page<Project> result = projectService.page(pageParam, queryWrapper);
         
@@ -74,7 +74,7 @@ public class ProjectController {
             inventoryQueryWrapper.eq("project_id", id);
             // 只统计出库记录
             inventoryQueryWrapper.eq("type", "out");
-            inventoryQueryWrapper.eq("deleted", 0);
+            inventoryQueryWrapper.eq("is_deleted", 0);
             
             int totalConsumption = 0;
             List<InventoryRecord> consumptionRecords = inventoryRecordService.list(inventoryQueryWrapper);
@@ -111,7 +111,7 @@ public class ProjectController {
         // 统计项目相关的申请信息
         QueryWrapper<Application> applicationQueryWrapper = new QueryWrapper<>();
         applicationQueryWrapper.eq("project_id", id);
-        applicationQueryWrapper.eq("deleted", 0);
+        applicationQueryWrapper.eq("is_deleted", 0);
         
         // 总申请数
         long totalApplications = applicationService.count(applicationQueryWrapper);
@@ -119,15 +119,15 @@ public class ProjectController {
         // 未审批申请数
         QueryWrapper<Application> pendingQueryWrapper = new QueryWrapper<>();
         pendingQueryWrapper.eq("project_id", id);
-        pendingQueryWrapper.eq("status", "待审批");
-        pendingQueryWrapper.eq("deleted", 0);
+        pendingQueryWrapper.eq("status", "pending");
+        pendingQueryWrapper.eq("is_deleted", 0);
         long pendingApplications = applicationService.count(pendingQueryWrapper);
         
         // 已批准申请数
         QueryWrapper<Application> approvedQueryWrapper = new QueryWrapper<>();
         approvedQueryWrapper.eq("project_id", id);
-        approvedQueryWrapper.eq("status", "已批准");
-        approvedQueryWrapper.eq("deleted", 0);
+        approvedQueryWrapper.eq("status", "approved");
+        approvedQueryWrapper.eq("is_deleted", 0);
         long approvedApplications = applicationService.count(approvedQueryWrapper);
         
         // 统计项目相关的库存消耗信息
@@ -135,7 +135,7 @@ public class ProjectController {
         inventoryQueryWrapper.eq("project_id", id);
         // 只统计出库记录
         inventoryQueryWrapper.eq("type", "out");
-        inventoryQueryWrapper.eq("deleted", 0);
+        inventoryQueryWrapper.eq("is_deleted", 0);
         
         // 总消耗数量
         int totalConsumption = 0;

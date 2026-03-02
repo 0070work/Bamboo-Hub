@@ -45,8 +45,8 @@ public class InventoryRecordController {
             queryWrapper.like("type", type);
         }
         
-        queryWrapper.eq("deleted", 0);
-        queryWrapper.orderByDesc("createTime");
+        queryWrapper.eq("is_deleted", 0);
+        queryWrapper.orderByDesc("create_time");
         
         Page<InventoryRecord> result = inventoryRecordService.page(pageParam, queryWrapper);
         

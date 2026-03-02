@@ -45,18 +45,19 @@ public class User {
     /**
      * 创建时间
      */
-    @TableField(fill = FieldFill.INSERT, value = "created_at")
+    @TableField(fill = FieldFill.INSERT, value = "create_time")
     private LocalDateTime createTime;
     
     /**
      * 更新时间
      */
-    @TableField(fill = FieldFill.INSERT_UPDATE, value = "updated_at")
+    @TableField(fill = FieldFill.INSERT_UPDATE, value = "update_time")
     private LocalDateTime updateTime;
     
     /**
      * 是否删除(0:未删除, 1:已删除)
      */
+    @TableField(value = "is_deleted")
     @TableLogic
     private Integer deleted;
 }

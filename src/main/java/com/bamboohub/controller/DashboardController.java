@@ -58,23 +58,23 @@ public class DashboardController {
             // 进行中项目数量
             QueryWrapper<Project> activeProjectQuery = new QueryWrapper<>();
             activeProjectQuery.eq("status", "active");
-            activeProjectQuery.eq("deleted", 0);
+            activeProjectQuery.eq("is_deleted", 0);
             long activeProjects = projectService.count(activeProjectQuery);
             
             // 申请总数
             QueryWrapper<Application> applicationQuery = new QueryWrapper<>();
-            applicationQuery.eq("deleted", 0);
+            applicationQuery.eq("is_deleted", 0);
             long totalApplications = applicationService.count(applicationQuery);
             
             // 待处理申请数量
             QueryWrapper<Application> pendingApplicationQuery = new QueryWrapper<>();
-            pendingApplicationQuery.eq("status", "待审批");
-            pendingApplicationQuery.eq("deleted", 0);
+            pendingApplicationQuery.eq("status", "pending");
+            pendingApplicationQuery.eq("is_deleted", 0);
             long pendingApplications = applicationService.count(pendingApplicationQuery);
             
             // 库存总价值
             QueryWrapper<InventoryRecord> inventoryQuery = new QueryWrapper<>();
-            inventoryQuery.eq("deleted", 0);
+            inventoryQuery.eq("is_deleted", 0);
             // 这里简化处理，实际应该计算库存总价值
             
             // 构造返回数据
@@ -109,7 +109,7 @@ public class DashboardController {
             // 获取所有库存记录，按日期分组统计
             List<InventoryRecord> inventoryRecords = inventoryRecordService.list(
                 new QueryWrapper<InventoryRecord>()
-                    .eq("deleted", 0)
+                    .eq("is_deleted", 0)
                     .orderByAsc("create_time")
             );
             

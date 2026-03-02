@@ -43,8 +43,8 @@ public class MaterialController {
             queryWrapper.eq("batch_number", batchNumber);
         }
         
-        queryWrapper.eq("deleted", 0);
-        queryWrapper.orderByDesc("createTime");
+        queryWrapper.eq("is_deleted", 0);
+        queryWrapper.orderByDesc("create_time");
         
         Page<Material> result = materialService.page(pageParam, queryWrapper);
         
@@ -78,7 +78,7 @@ public class MaterialController {
     @GetMapping("/types")
     public Map<String, Object> getTypes() {
         QueryWrapper<Material> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("deleted", 0);
+        queryWrapper.eq("is_deleted", 0);
         queryWrapper.select("DISTINCT type").orderByAsc("type");
         
         // 获取所有不重复的材料类型
