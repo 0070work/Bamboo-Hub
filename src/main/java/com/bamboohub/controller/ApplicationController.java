@@ -30,7 +30,17 @@ public class ApplicationController {
         dto.setProjectName(getProjectNameById(application.getProjectId()));
         dto.setQuantity(application.getQuantity());
         dto.setUnit(application.getUnit());
-        dto.setStatus(application.getStatus());
+        // 转换状态值为中文
+        String status = application.getStatus();
+        if ("pending".equals(status)) {
+            dto.setStatus("待审批");
+        } else if ("approved".equals(status)) {
+            dto.setStatus("已批准");
+        } else if ("rejected".equals(status)) {
+            dto.setStatus("已拒绝");
+        } else {
+            dto.setStatus(status);
+        }
         dto.setReason(application.getApplicationReason());
         dto.setComment(application.getRemark());
         dto.setCreateTime(application.getCreateTime());
@@ -80,8 +90,8 @@ public class ApplicationController {
             queryWrapper.eq("status", status);
         }
         
-        queryWrapper.eq("deleted", 0);
-        queryWrapper.orderByDesc("createTime");
+        queryWrapper.eq("is_deleted", 0);
+        queryWrapper.orderByDesc("create_time");
         
         Page<Application> result = applicationService.page(pageParam, queryWrapper);
         
@@ -104,10 +114,9 @@ public class ApplicationController {
     public Map<String, Object> myList(@RequestParam(defaultValue = "1") Integer page,
                                      @RequestParam(defaultValue = "10") Integer limit,
                                      @RequestParam(required = false) String materialName,
-                                     @RequestParam(required = false) String status,
-                                     @RequestHeader("Authorization") String authorization) {
-        // 从Authorization头中提取用户ID（简化处理，实际应该解析JWT Token）
-        String userId = authorization.replace("Bearer ", "");
+                                     @RequestParam(required = false) String status) {
+        // 简化处理，使用固定值"user"作为申请人
+        String userId = "user";
         
         Page<Application> pageParam = new Page<>(page, limit);
         QueryWrapper<Application> queryWrapper = new QueryWrapper<>();
@@ -115,16 +124,17 @@ public class ApplicationController {
         // 只查询当前用户的申请
         queryWrapper.eq("applicant", userId);
         
-        if (materialName != null && !materialName.isEmpty()) {
-            queryWrapper.like("material_name", materialName);
-        }
+        // 材料名称搜索暂时不支持，因为数据库中没有material_name字段
+        // if (materialName != null && !materialName.isEmpty()) {
+        //     queryWrapper.like("material_name", materialName);
+        // }
         
         if (status != null && !status.isEmpty()) {
             queryWrapper.eq("status", status);
         }
         
-        queryWrapper.eq("deleted", 0);
-        queryWrapper.orderByDesc("createTime");
+        queryWrapper.eq("is_deleted", 0);
+        queryWrapper.orderByDesc("create_time");
         
         Page<Application> result = applicationService.page(pageParam, queryWrapper);
         
@@ -144,50 +154,53 @@ public class ApplicationController {
      * 提交申请
      */
     @PostMapping("/add")
-    public Map<String, Object> add(@RequestBody Map<String, Object> requestData,
-                                  @RequestHeader("Authorization") String authorization) {
-        // 从Authorization头中提取用户ID（简化处理，实际应该解析JWT Token）
-        String userId = authorization.replace("Bearer ", "");
-        
-        // 创建申请实体
-        Application application = new Application();
-        
-        // 设置申请人（简化处理，实际应该从用户信息中获取真实姓名）
-        application.setApplicant(userId);
-        
-        // 设置默认状态为待审批
-        application.setStatus("待审批");
-        
-        // 映射前端字段到后端实体
-        if (requestData.containsKey("materialId")) {
-            application.setMaterialId(((Number) requestData.get("materialId")).longValue());
-        }
-        
-        if (requestData.containsKey("projectId")) {
-            application.setProjectId(((Number) requestData.get("projectId")).longValue());
-        }
-        
-        if (requestData.containsKey("quantity")) {
-            application.setQuantity(((Number) requestData.get("quantity")).intValue());
-        }
-        
-        if (requestData.containsKey("unit")) {
-            application.setUnit((String) requestData.get("unit"));
-        }
-        
-        if (requestData.containsKey("reason")) {
-            application.setApplicationReason((String) requestData.get("reason"));
-        }
-        
-        boolean result = applicationService.save(application);
-        
+    public Map<String, Object> add(@RequestBody Map<String, Object> requestData) {
         Map<String, Object> response = new HashMap<>();
-        if (result) {
-            response.put("code", 200);
-            response.put("msg", "申请提交成功");
-        } else {
+        
+        try {
+            // 创建申请实体
+            Application application = new Application();
+            
+            // 设置申请人（简化处理，使用固定值）
+            application.setApplicant("user");
+            
+            // 设置默认状态为待审批
+            application.setStatus("pending");
+            
+            // 映射前端字段到后端实体
+            if (requestData.containsKey("materialId")) {
+                application.setMaterialId(((Number) requestData.get("materialId")).longValue());
+            }
+            
+            if (requestData.containsKey("projectId")) {
+                application.setProjectId(((Number) requestData.get("projectId")).longValue());
+            }
+            
+            if (requestData.containsKey("quantity")) {
+                application.setQuantity(((Number) requestData.get("quantity")).intValue());
+            }
+            
+            if (requestData.containsKey("unit")) {
+                application.setUnit((String) requestData.get("unit"));
+            }
+            
+            if (requestData.containsKey("reason")) {
+                application.setApplicationReason((String) requestData.get("reason"));
+            }
+            
+            boolean result = applicationService.save(application);
+            
+            if (result) {
+                response.put("code", 200);
+                response.put("msg", "申请提交成功");
+            } else {
+                response.put("code", 500);
+                response.put("msg", "申请提交失败");
+            }
+        } catch (Exception e) {
             response.put("code", 500);
-            response.put("msg", "申请提交失败");
+            response.put("msg", "申请提交失败: " + e.getMessage());
+            e.printStackTrace();
         }
         
         return response;
@@ -206,7 +219,7 @@ public class ApplicationController {
             
             // 如果审批通过，创建出库记录
             boolean createInventoryRecord = false;
-            if ("已批准".equals(application.getStatus())) {
+            if ("approved".equals(application.getStatus())) {
                 createInventoryRecord = true;
             }
             
