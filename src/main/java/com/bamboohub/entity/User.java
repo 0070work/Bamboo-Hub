@@ -24,6 +24,7 @@ public class User {
     /**
      * 真实姓名
      */
+    @TableField(value = "real_name")
     private String realName;
     
     /**
@@ -44,13 +45,13 @@ public class User {
     /**
      * 创建时间
      */
-    @TableField(fill = FieldFill.INSERT)
+    @TableField(fill = FieldFill.INSERT, value = "created_at")
     private LocalDateTime createTime;
     
     /**
      * 更新时间
      */
-    @TableField(fill = FieldFill.INSERT_UPDATE)
+    @TableField(fill = FieldFill.INSERT_UPDATE, value = "updated_at")
     private LocalDateTime updateTime;
     
     /**

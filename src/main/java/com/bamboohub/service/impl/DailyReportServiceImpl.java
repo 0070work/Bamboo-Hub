@@ -50,14 +50,14 @@ public class DailyReportServiceImpl implements DailyReportService {
         // 统计入库和出库
         QueryWrapper<InventoryRecord> inboundQuery = new QueryWrapper<>();
         inboundQuery.eq("type", "in")
-                  .ge("create_time", startOfDay)
-                  .le("create_time", endOfDay)
+                  .ge("created_at", startOfDay)
+                  .le("created_at", endOfDay)
                   .eq("deleted", 0);
         
         QueryWrapper<InventoryRecord> outboundQuery = new QueryWrapper<>();
         outboundQuery.eq("type", "out")
-                    .ge("create_time", startOfDay)
-                    .le("create_time", endOfDay)
+                    .ge("created_at", startOfDay)
+                    .le("created_at", endOfDay)
                     .eq("deleted", 0);
         
         List<InventoryRecord> inboundRecords = inventoryRecordService.list(inboundQuery);
@@ -71,10 +71,16 @@ public class DailyReportServiceImpl implements DailyReportService {
         
         // 计算成本
         BigDecimal inboundCost = inboundRecords.stream()
-            .map(record -> record.getUnitPrice().multiply(new BigDecimal(record.getQuantity())))
+            .map(record -> {
+                BigDecimal unitPrice = record.getUnitPrice() != null ? record.getUnitPrice() : BigDecimal.ZERO;
+                return unitPrice.multiply(new BigDecimal(record.getQuantity()));
+            })
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         BigDecimal outboundCost = outboundRecords.stream()
-            .map(record -> record.getUnitPrice().multiply(new BigDecimal(record.getQuantity())))
+            .map(record -> {
+                BigDecimal unitPrice = record.getUnitPrice() != null ? record.getUnitPrice() : BigDecimal.ZERO;
+                return unitPrice.multiply(new BigDecimal(record.getQuantity()));
+            })
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         
         report.setTotalInboundCost(inboundCost);
@@ -82,8 +88,8 @@ public class DailyReportServiceImpl implements DailyReportService {
         
         // 统计申请状态
         QueryWrapper<Application> applicationQuery = new QueryWrapper<>();
-        applicationQuery.ge("create_time", startOfDay)
-                      .le("create_time", endOfDay)
+        applicationQuery.ge("created_at", startOfDay)
+                      .le("created_at", endOfDay)
                       .eq("deleted", 0);
         
         List<Application> applications = applicationService.list(applicationQuery);
@@ -106,8 +112,8 @@ public class DailyReportServiceImpl implements DailyReportService {
         
         // 统计今日新增项目
         QueryWrapper<Project> newProjectQuery = new QueryWrapper<>();
-        newProjectQuery.ge("create_time", startOfDay)
-                      .le("create_time", endOfDay)
+        newProjectQuery.ge("created_at", startOfDay)
+                      .le("created_at", endOfDay)
                       .eq("deleted", 0);
         report.setNewProjectsToday(Math.toIntExact(projectService.count(newProjectQuery)));
         

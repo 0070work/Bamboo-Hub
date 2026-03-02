@@ -44,7 +44,7 @@ public class MaterialController {
         }
         
         queryWrapper.eq("deleted", 0);
-        queryWrapper.orderByDesc("create_time");
+        queryWrapper.orderByDesc("createTime");
         
         Page<Material> result = materialService.page(pageParam, queryWrapper);
         

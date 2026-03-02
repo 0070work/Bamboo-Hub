@@ -48,7 +48,7 @@ public class ProjectController {
         }
         
         queryWrapper.eq("deleted", 0);
-        queryWrapper.orderByDesc("create_time");
+        queryWrapper.orderByDesc("createTime");
         
         Page<Project> result = projectService.page(pageParam, queryWrapper);
         

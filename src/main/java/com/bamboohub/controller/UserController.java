@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.bamboohub.entity.PasswordResetRequest;
 import com.bamboohub.entity.User;
 import com.bamboohub.service.PasswordResetRequestService;
+import com.bamboohub.service.PasswordService;
 import com.bamboohub.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -24,6 +25,9 @@ public class UserController {
     @Autowired
     private PasswordResetRequestService passwordResetRequestService;
     
+    @Autowired
+    private PasswordService passwordService;
+    
     /**
      * 分页查询用户列表
      */
@@ -39,7 +43,7 @@ public class UserController {
         }
         
         queryWrapper.eq("deleted", 0);
-        queryWrapper.orderByDesc("create_time");
+        queryWrapper.orderByDesc("createTime");
         
         Page<User> result = userService.page(pageParam, queryWrapper);
         
@@ -79,10 +83,8 @@ public class UserController {
      */
     @PostMapping("/add")
     public Map<String, Object> add(@RequestBody User user) {
-        // 设置默认角色为user
         user.setRole("user");
         
-        // 检查用户名是否已存在
         QueryWrapper<User> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("username", user.getUsername());
         queryWrapper.eq("deleted", 0);
@@ -93,6 +95,9 @@ public class UserController {
             response.put("msg", "用户名已存在");
             return response;
         }
+        
+        String encodedPassword = passwordService.encode(user.getPassword());
+        user.setPassword(encodedPassword);
         
         boolean result = userService.save(user);
         
@@ -113,10 +118,8 @@ public class UserController {
      */
     @PostMapping("/register")
     public Map<String, Object> register(@RequestBody User user) {
-        // 设置默认角色为user
         user.setRole("user");
         
-        // 检查用户名是否已存在
         QueryWrapper<User> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("username", user.getUsername());
         queryWrapper.eq("deleted", 0);
@@ -127,6 +130,9 @@ public class UserController {
             response.put("msg", "用户名已存在");
             return response;
         }
+        
+        String encodedPassword = passwordService.encode(user.getPassword());
+        user.setPassword(encodedPassword);
         
         boolean result = userService.save(user);
         
@@ -164,16 +170,14 @@ public class UserController {
             String currentPassword = updateRequest.get("currentPassword").toString();
             String newPassword = updateRequest.get("newPassword").toString();
             
-            // 验证当前密码是否正确
-            if (!user.getPassword().equals(currentPassword)) {
+            if (!passwordService.matches(currentPassword, user.getPassword())) {
                 Map<String, Object> response = new HashMap<>();
                 response.put("code", 500);
                 response.put("msg", "当前密码不正确");
                 return response;
             }
             
-            // 更新密码
-            user.setPassword(newPassword);
+            user.setPassword(passwordService.encode(newPassword));
         }
         
         // 更新其他信息
@@ -229,10 +233,8 @@ public class UserController {
         String password = loginRequest.get("password");
         String captcha = loginRequest.get("captcha");
         
-        // 验证码验证
         String sessionCaptcha = (String) session.getAttribute("captcha");
         
-        // 检查验证码是否存在
         if (sessionCaptcha == null) {
             Map<String, Object> response = new HashMap<>();
             response.put("code", 500);
@@ -240,7 +242,6 @@ public class UserController {
             return response;
         }
         
-        // 验证码比较
         if (!sessionCaptcha.equals(captcha)) {
             Map<String, Object> response = new HashMap<>();
             response.put("code", 500);
@@ -248,22 +249,24 @@ public class UserController {
             return response;
         }
         
-        // 查询用户
         QueryWrapper<User> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("username", username);
-        queryWrapper.eq("password", password);
         queryWrapper.eq("deleted", 0);
         
         User user = userService.getOne(queryWrapper);
         
         Map<String, Object> response = new HashMap<>();
         if (user != null) {
-            // 清除敏感信息
-            user.setPassword(null);
-            
-            response.put("code", 200);
-            response.put("msg", "登录成功");
-            response.put("data", user);
+            if (passwordService.matches(password, user.getPassword())) {
+                user.setPassword(null);
+                
+                response.put("code", 200);
+                response.put("msg", "登录成功");
+                response.put("data", user);
+            } else {
+                response.put("code", 500);
+                response.put("msg", "用户名或密码错误");
+            }
         } else {
             response.put("code", 500);
             response.put("msg", "用户名或密码错误");
@@ -372,15 +375,14 @@ public class UserController {
                 request.setProcessedBy(approverId);
                 passwordResetRequestService.updateById(request);
                 
-                // 重置用户密码为默认密码
                 User user = userService.getById(request.getUserId());
                 if (user != null) {
-                    user.setPassword("123456");
+                    user.setPassword(passwordService.encode("123456"));
                     boolean result = userService.updateById(user);
                     
                     if (result) {
                         response.put("code", 200);
-                        response.put("msg", "密码重置成功，新密码为123456");
+                        response.put("msg", "密码重置成功，新密码为 123456");
                     } else {
                         response.put("code", 500);
                         response.put("msg", "密码重置失败");

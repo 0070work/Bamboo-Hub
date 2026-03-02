@@ -81,7 +81,7 @@ public class ApplicationController {
         }
         
         queryWrapper.eq("deleted", 0);
-        queryWrapper.orderByDesc("create_time");
+        queryWrapper.orderByDesc("createTime");
         
         Page<Application> result = applicationService.page(pageParam, queryWrapper);
         
@@ -124,7 +124,7 @@ public class ApplicationController {
         }
         
         queryWrapper.eq("deleted", 0);
-        queryWrapper.orderByDesc("create_time");
+        queryWrapper.orderByDesc("createTime");
         
         Page<Application> result = applicationService.page(pageParam, queryWrapper);
         
