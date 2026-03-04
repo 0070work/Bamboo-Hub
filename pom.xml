@@ -13,7 +13,7 @@
     <artifactId>bamboo-hub</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>Bamboo Hub</name>
-    <description>竹笋仓管系统 - 3D 打印耗材管理平台</description>
+    <description>竹笋系统 - 3D 打印耗材管理平台</description>
     
     <properties>
         <java.version>8</java.version>
