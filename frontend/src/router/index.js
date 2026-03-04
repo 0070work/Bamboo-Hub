@@ -34,6 +34,7 @@ const DailyReport = () => import('@/views/admin/dashboard/DailyReport.vue')
 const UserApplicationAdd = () => import('@/views/user/application/ApplicationAdd.vue')
 const UserMyApplicationList = () => import('@/views/user/application/MyApplicationList.vue')
 const UserProfileEdit = () => import('@/views/user/profile/ProfileEdit.vue')
+const UserMaterialQuery = () => import('@/views/user/material/MaterialQuery.vue')
 
 const routes = [
   {
@@ -219,6 +220,12 @@ const routes = [
         name: 'UserMyApplicationList',
         component: UserMyApplicationList
       },
+      // 材料查询路由 (普通用户)
+      {
+        path: '/user/materials',
+        name: 'UserMaterialQuery',
+        component: UserMaterialQuery
+      },
       // 个人资料编辑路由 (所有用户都可以访问)
       {
         path: '/user/profile',
@@ -266,9 +273,20 @@ router.beforeEach((to, from, next) => {
           next('/dashboard')
         }
       } else {
-        // 不需要特定角色，允许访问
-        next()
-      }
+          // 检查是否是管理员专用路由
+          const adminRoutes = ['/materials', '/suppliers', '/users', '/inventory', '/projects', '/applications', '/daily-report']
+          if (adminRoutes.includes(to.path) && user.role !== 'admin') {
+            // 普通用户访问管理员路由，重定向到普通用户的材料查询页面
+            if (to.path === '/materials') {
+              next('/user/materials')
+            } else {
+              next('/dashboard')
+            }
+          } else {
+            // 允许访问
+            next()
+          }
+        }
     }
   } else {
     // 不需要认证的路由，直接允许访问

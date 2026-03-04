@@ -24,47 +24,62 @@
             :type="getStatusType(projectDetail.status)"
             class="status-tag"
           >
-            {{ projectDetail.status }}
+            {{ getStatusText(projectDetail.status) }}
           </el-tag>
         </div>
       </template>
       
-      <div class="info-grid">
-        <div class="info-item">
-          <div class="info-label">项目ID</div>
-          <div class="info-value">{{ projectDetail.id }}</div>
+      <div class="form-grid">
+        <div class="form-item">
+          <div class="form-label">项目ID</div>
+          <div class="form-value">{{ projectDetail.id }}</div>
         </div>
-        <div class="info-item">
-          <div class="info-label">项目名称</div>
-          <div class="info-value">{{ projectDetail.name }}</div>
+        
+        <div class="form-item">
+          <div class="form-label">项目名称</div>
+          <div class="form-value">{{ projectDetail.name }}</div>
         </div>
-        <div class="info-item full-width">
-          <div class="info-label">项目描述</div>
-          <div class="info-value description">{{ projectDetail.description || '无描述' }}</div>
+        
+        <div class="form-item">
+          <div class="form-label">状态</div>
+          <div class="form-value">
+            <el-tag 
+              :type="getStatusType(projectDetail.status)"
+              class="status-tag"
+            >
+              {{ getStatusText(projectDetail.status) }}
+            </el-tag>
+          </div>
         </div>
-        <div class="info-item">
-          <div class="info-label">负责人</div>
-          <div class="info-value">{{ projectDetail.manager }}</div>
+        
+        <div class="form-item">
+          <div class="form-label">负责人</div>
+          <div class="form-value">{{ projectDetail.manager }}</div>
         </div>
-        <div class="info-item">
-          <div class="info-label">开始日期</div>
-          <div class="info-value">{{ projectDetail.startDate }}</div>
+        
+        <div class="form-item">
+          <div class="form-label">开始日期</div>
+          <div class="form-value">{{ projectDetail.startDate }}</div>
         </div>
-        <div class="info-item">
-          <div class="info-label">预计完成日期</div>
-          <div class="info-value">{{ projectDetail.endDate }}</div>
+        
+        <div class="form-item">
+          <div class="form-label">预计完成日期</div>
+          <div class="form-value">{{ projectDetail.endDate }}</div>
         </div>
-        <div class="info-item">
-          <div class="info-label">项目预算</div>
-          <div class="info-value">{{ projectDetail.budget || 0 }} kg</div>
+        
+        <div class="form-item">
+          <div class="form-label">项目预算</div>
+          <div class="form-value">{{ projectDetail.budget || 0 }} kg</div>
         </div>
-        <div class="info-item">
-          <div class="info-label">实际消耗</div>
-          <div class="info-value">{{ projectDetail.actualCost || 0 }} kg</div>
+        
+        <div class="form-item">
+          <div class="form-label">实际消耗</div>
+          <div class="form-value">{{ projectDetail.actualCost || 0 }} kg</div>
         </div>
-        <div class="info-item">
-          <div class="info-label">预算状态</div>
-          <div class="info-value">
+        
+        <div class="form-item">
+          <div class="form-label">预算状态</div>
+          <div class="form-value">
             <el-tag
               :type="projectDetail.actualCost && projectDetail.budget ? (projectDetail.actualCost > projectDetail.budget ? 'danger' : 'success') : 'info'"
               class="budget-status-tag"
@@ -73,9 +88,15 @@
             </el-tag>
           </div>
         </div>
-        <div class="info-item">
-          <div class="info-label">创建时间</div>
-          <div class="info-value">{{ projectDetail.createTime }}</div>
+        
+        <div class="form-item">
+          <div class="form-label">创建时间</div>
+          <div class="form-value">{{ projectDetail.createTime }}</div>
+        </div>
+        
+        <div class="form-item full-width">
+          <div class="form-label">项目描述</div>
+          <div class="form-value description">{{ projectDetail.description || '无描述' }}</div>
         </div>
       </div>
     </el-card>
@@ -206,14 +227,26 @@ export default {
       fetchProjectDetail()
     })
 
+    // 状态中英文映射
+    const statusMap = {
+      'in_progress': '进行中',
+      'completed': '已完成',
+      'paused': '已暂停'
+    }
+    
+    // 获取状态中文文本
+    const getStatusText = (status) => {
+      return statusMap[status] || status
+    }
+    
     // 获取状态类型
     const getStatusType = (status) => {
       switch (status) {
-        case '进行中':
+        case 'in_progress':
           return 'primary'
-        case '已完成':
+        case 'completed':
           return 'success'
-        case '已暂停':
+        case 'paused':
           return 'warning'
         default:
           return 'info'
@@ -225,7 +258,8 @@ export default {
       statistics,
       loading,
       handleBack,
-      getStatusType
+      getStatusType,
+      getStatusText
     }
   }
 }
@@ -235,10 +269,14 @@ export default {
 .project-detail {
   background-color: var(--bg-color);
   padding: var(--page-padding);
+  min-height: 100vh;
 }
 
 .page-header {
   margin-bottom: var(--spacing-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
 }
 
 .page-title {
@@ -265,16 +303,197 @@ export default {
 }
 
 .back-button {
-  margin-top: var(--spacing-sm);
+  align-self: flex-start;
+  border-radius: var(--border-radius-md);
+  box-shadow: none;
+  transition: all 0.3s ease;
 }
 
-.statistic-card {
-  margin-top: 20px;
+.back-button:hover {
+  transform: translateY(-1px);
+}
+
+/* 卡片样式 */
+.modern-card {
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--box-shadow-sm);
+  border: none;
+  overflow: hidden;
+  transition: var(--transition-all);
+  margin-bottom: var(--spacing-lg);
+}
+
+.modern-card:hover {
+  box-shadow: var(--box-shadow-md);
 }
 
 .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  padding: var(--spacing-lg);
+  border-bottom: 1px solid var(--border-color);
+  background-color: var(--bg-card);
+}
+
+.card-title {
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.status-tag {
+  font-size: var(--text-sm);
+  padding: 4px 12px;
+  border-radius: var(--border-radius-full);
+}
+
+/* 表单网格布局 */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--spacing-lg);
+  padding: var(--spacing-lg);
+}
+
+.form-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.form-item.full-width {
+  grid-column: 1 / -1;
+}
+
+.form-label {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  font-weight: var(--font-medium);
+  margin-bottom: var(--spacing-xs);
+  min-width: 120px;
+}
+
+.form-value {
+  font-size: var(--text-base);
+  color: var(--text-primary);
+  font-weight: var(--font-semibold);
+  padding: var(--spacing-sm);
+  background-color: var(--bg-card);
+  border-radius: var(--border-radius-md);
+  border: 1px solid var(--border-color);
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+}
+
+.form-value.description {
+  line-height: 1.5;
+  white-space: pre-wrap;
+  padding: var(--spacing-md);
+  min-height: 100px;
+  align-items: flex-start;
+}
+
+.budget-status-tag {
+  font-size: var(--text-sm);
+  padding: 4px 12px;
+  border-radius: var(--border-radius-full);
+}
+
+.status-tag {
+  font-size: var(--text-sm);
+  padding: 4px 12px;
+  border-radius: var(--border-radius-full);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .form-label {
+    min-width: auto;
+  }
+}
+
+/* 统计网格布局 */
+.statistic-card {
+  margin-top: var(--spacing-lg);
+}
+
+.statistic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--spacing-lg);
+  padding: var(--spacing-lg);
+}
+
+.statistic-item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-lg);
+  background-color: var(--bg-card);
+  border-radius: var(--border-radius-md);
+  transition: all 0.3s ease;
+}
+
+.statistic-item:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--box-shadow-sm);
+}
+
+.statistic-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background-color: rgba(13, 148, 136, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.statistic-icon .icon-lg {
+  font-size: 24px;
+  color: var(--primary-color);
+}
+
+.statistic-content {
+  flex: 1;
+}
+
+.statistic-value {
+  font-size: var(--text-xl);
+  font-weight: var(--font-bold);
+  color: var(--text-primary);
+  margin-bottom: var(--spacing-xs);
+}
+
+.statistic-label {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .info-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .statistic-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .page-header {
+    align-items: flex-start;
+  }
+  
+  .back-button {
+    align-self: stretch;
+  }
 }
 </style>

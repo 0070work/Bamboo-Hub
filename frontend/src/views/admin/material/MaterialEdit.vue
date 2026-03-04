@@ -144,6 +144,7 @@
             <span>更新</span>
           </el-button>
           <el-button 
+            type="danger" 
             size="large" 
             @click="onCancel"
             class="cancel-button"
@@ -240,7 +241,15 @@ export default {
       formRef.value.validate((valid) => {
         if (valid) {
           loading.value = true
-          updateMaterial(form)
+          // 转换数值类型为字符串，以匹配后端BigDecimal类型
+          const submitData = {
+            ...form,
+            weight: form.weight.toString(),
+            meltingPoint: form.meltingPoint ? form.meltingPoint.toString() : null,
+            diameter: form.diameter ? form.diameter.toString() : null,
+            unitPrice: form.unitPrice.toString()
+          }
+          updateMaterial(submitData)
             .then(response => {
               if (response.code === 200) {
                 ElMessage.success('更新成功')
@@ -249,7 +258,8 @@ export default {
                 ElMessage.error(response.msg || '更新失败')
               }
             })
-            .catch(() => {
+            .catch((error) => {
+              console.error('更新失败:', error)
               ElMessage.error('更新失败')
             })
             .finally(() => {

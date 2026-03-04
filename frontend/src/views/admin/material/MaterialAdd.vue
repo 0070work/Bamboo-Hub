@@ -144,6 +144,7 @@
             <span>提交</span>
           </el-button>
           <el-button 
+            type="danger" 
             size="large" 
             @click="onCancel"
             class="cancel-button"
@@ -213,7 +214,15 @@ export default {
       formRef.value.validate((valid) => {
         if (valid) {
           loading.value = true
-          addMaterial(form)
+          // 转换数值类型为字符串，以匹配后端BigDecimal类型
+          const submitData = {
+            ...form,
+            weight: form.weight.toString(),
+            meltingPoint: form.meltingPoint ? form.meltingPoint.toString() : null,
+            diameter: form.diameter ? form.diameter.toString() : null,
+            unitPrice: form.unitPrice.toString()
+          }
+          addMaterial(submitData)
             .then(response => {
               if (response.code === 200) {
                 ElMessage.success('添加成功')
@@ -222,7 +231,8 @@ export default {
                 ElMessage.error(response.msg || '添加失败')
               }
             })
-            .catch(() => {
+            .catch((error) => {
+              console.error('添加失败:', error)
               ElMessage.error('添加失败')
             })
             .finally(() => {

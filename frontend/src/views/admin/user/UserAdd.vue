@@ -1,7 +1,7 @@
 <template>
   <div class="user-add">
     <div class="page-title">
-      <el-icon><UserFilled /></el-icon>
+      <el-icon><Plus /></el-icon>
       <span>添加用户</span>
     </div>
     
@@ -10,74 +10,42 @@
         ref="formRef" 
         :model="form" 
         :rules="rules" 
-        label-width="120px"
         class="user-form"
       >
-        <div class="form-row">
+        <div class="form-grid">
           <el-form-item label="用户名" prop="username" class="form-item">
-            <el-input 
-              v-model="form.username" 
-              placeholder="请输入用户名" 
-              size="large"
-              class="form-input"
-            />
+            <el-input v-model="form.username" placeholder="请输入用户名" size="large" />
+          </el-form-item>
+          
+          <el-form-item label="真实姓名" prop="realName" class="form-item">
+            <el-input v-model="form.realName" placeholder="请输入真实姓名" size="large" />
           </el-form-item>
           
           <el-form-item label="密码" prop="password" class="form-item">
-            <el-input 
-              v-model="form.password" 
-              type="password" 
-              placeholder="请输入密码" 
-              size="large"
-              class="form-input"
-            />
+            <el-input v-model="form.password" type="password" placeholder="请输入密码" size="large" />
           </el-form-item>
-        </div>
-        
-        <div class="form-row">
-          <el-form-item label="真实姓名" prop="realName" class="form-item">
-            <el-input 
-              v-model="form.realName" 
-              placeholder="请输入真实姓名" 
-              size="large"
-              class="form-input"
-            />
+          
+          <el-form-item label="确认密码" prop="confirmPassword" class="form-item">
+            <el-input v-model="form.confirmPassword" type="password" placeholder="请确认密码" size="large" />
+          </el-form-item>
+          
+          <el-form-item label="邮箱" prop="email" class="form-item">
+            <el-input v-model="form.email" placeholder="请输入邮箱" size="large" />
+          </el-form-item>
+          
+          <el-form-item label="手机号" prop="phone" class="form-item">
+            <el-input v-model="form.phone" placeholder="请输入手机号" size="large" />
           </el-form-item>
           
           <el-form-item label="角色" prop="role" class="form-item">
-            <el-select 
-              v-model="form.role" 
-              placeholder="请选择角色" 
-              size="large"
-              class="form-select"
-            >
+            <el-select v-model="form.role" placeholder="请选择角色" size="large" style="width: 100%">
               <el-option label="管理员" value="admin" />
               <el-option label="普通用户" value="user" />
             </el-select>
           </el-form-item>
         </div>
         
-        <div class="form-row">
-          <el-form-item label="邮箱" prop="email" class="form-item">
-            <el-input 
-              v-model="form.email" 
-              placeholder="请输入邮箱" 
-              size="large"
-              class="form-input"
-            />
-          </el-form-item>
-          
-          <el-form-item label="手机号" prop="phone" class="form-item">
-            <el-input 
-              v-model="form.phone" 
-              placeholder="请输入手机号" 
-              size="large"
-              class="form-input"
-            />
-          </el-form-item>
-        </div>
-        
-        <div class="form-actions">
+        <div class="form-actions gap-16">
           <el-button 
             type="primary" 
             size="large" 
@@ -89,11 +57,12 @@
             <span>提交</span>
           </el-button>
           <el-button 
+            type="danger" 
             size="large" 
             @click="onCancel"
             class="cancel-button"
           >
-            <el-icon><Close /></el-icon>
+            <el-icon><ArrowLeft /></el-icon>
             <span>取消</span>
           </el-button>
         </div>
@@ -107,7 +76,6 @@ import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { addUser } from '@/api/user'
-import { UserFilled, Check, Close } from '@element-plus/icons-vue'
 
 export default {
   name: 'UserAddView',
@@ -118,33 +86,47 @@ export default {
     
     const form = reactive({
       username: '',
-      password: '',
       realName: '',
-      role: '',
+      password: '',
+      confirmPassword: '',
       email: '',
-      phone: ''
+      phone: '',
+      role: 'user'
     })
     
     const rules = {
       username: [
-        { required: true, message: '请输入用户名', trigger: 'blur' },
-        { min: 2, max: 20, message: '用户名长度为2-20个字符', trigger: 'blur' }
-      ],
-      password: [
-        { required: true, message: '请输入密码', trigger: 'blur' },
-        { min: 6, max: 20, message: '密码长度为6-20个字符', trigger: 'blur' }
+        { required: true, message: '请输入用户名', trigger: 'blur' }
       ],
       realName: [
         { required: true, message: '请输入真实姓名', trigger: 'blur' }
       ],
-      role: [
-        { required: true, message: '请选择角色', trigger: 'change' }
+      password: [
+        { required: true, message: '请输入密码', trigger: 'blur' }
+      ],
+      confirmPassword: [
+        { required: true, message: '请确认密码', trigger: 'blur' },
+        {
+          validator: (rule, value, callback) => {
+            if (value !== form.password) {
+              callback(new Error('两次输入密码不一致'))
+            } else {
+              callback()
+            }
+          },
+          trigger: 'blur'
+        }
       ],
       email: [
-        { type: 'email', message: '请输入正确的邮箱地址', trigger: 'blur' }
+        { required: true, message: '请输入邮箱', trigger: 'blur' },
+        { type: 'email', message: '请输入正确的邮箱格式', trigger: 'blur' }
       ],
       phone: [
-        { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号', trigger: 'blur' }
+        { required: true, message: '请输入手机号', trigger: 'blur' },
+        { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号格式', trigger: 'blur' }
+      ],
+      role: [
+        { required: true, message: '请选择角色', trigger: 'change' }
       ]
     }
     
@@ -181,10 +163,7 @@ export default {
       rules,
       loading,
       onSubmit,
-      onCancel,
-      UserFilled,
-      Check,
-      Close
+      onCancel
     }
   }
 }
@@ -192,90 +171,99 @@ export default {
 
 <style scoped>
 .user-add {
-  background-color: var(--bg-color);
-  padding: var(--page-padding);
-  min-height: 100vh;
-}
-
-.page-title {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  font-size: var(--text-xl);
-  font-weight: var(--font-bold);
-  color: var(--text-primary);
-  margin-bottom: var(--spacing-lg);
-  padding-bottom: var(--spacing-md);
-  border-bottom: 1px solid var(--border-color);
+  padding: 24px;
+  min-height: calc(100vh - 120px);
 }
 
 .user-card {
-  border-radius: var(--border-radius-lg);
-  box-shadow: var(--box-shadow-sm);
-  border: none;
+  border-radius: calc(var(--border-radius) + 4px);
   overflow: hidden;
-  transition: var(--transition-all);
 }
 
-.user-card:hover {
-  box-shadow: var(--box-shadow-md);
-}
-
+/* 表单样式 */
 .user-form {
-  padding: var(--spacing-xl);
+  padding: 0 24px;
 }
 
-.form-row {
-  display: flex;
-  gap: var(--spacing-lg);
-  margin-bottom: var(--spacing-lg);
-  flex-wrap: wrap;
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+  margin-bottom: 32px;
 }
 
 .form-item {
-  flex: 1;
-  min-width: 250px;
+  display: flex;
+  flex-direction: column;
 }
 
-.form-input,
-.form-select {
-  width: 100%;
-  transition: var(--transition-all);
-  border-radius: var(--border-radius-md);
+.user-form .el-form-item {
+  margin-bottom: 0;
 }
 
-.form-input:focus,
-.form-select:focus {
-  box-shadow: 0 0 0 2px rgba(0, 174, 66, 0.2);
+.user-form .el-form-item__label {
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
 }
 
+.user-form .el-input__inner {
+  border-radius: var(--border-radius);
+  transition: var(--transition);
+}
+
+.user-form .el-input__inner:focus {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.1);
+}
+
+/* 表单操作按钮样式 */
 .form-actions {
   display: flex;
-  gap: var(--spacing-md);
-  margin-top: var(--spacing-xl);
-  padding-top: var(--spacing-lg);
+  justify-content: flex-start;
+  align-items: center;
+  padding: 24px;
+  background-color: var(--background-light);
   border-top: 1px solid var(--border-color);
+  margin-top: 24px;
 }
 
 .submit-button,
 .cancel-button {
   display: flex;
   align-items: center;
-  gap: var(--spacing-xs);
-  padding: 0 var(--spacing-lg);
+  gap: 8px;
+  transition: var(--transition);
+  padding: 12px 24px;
 }
 
+.submit-button:hover,
+.cancel-button:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--card-shadow);
+}
+
+/* 响应式设计 */
 @media (max-width: 768px) {
-  .form-row {
-    flex-direction: column;
+  .user-add {
+    padding: 16px;
+    min-height: calc(100vh - 100px);
   }
   
-  .form-item {
-    min-width: 100%;
+  .user-form {
+    padding: 0 16px;
+  }
+  
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
   }
   
   .form-actions {
     flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 16px;
   }
   
   .submit-button,

@@ -669,7 +669,7 @@ export default {
           router.push('/application/add')
           break
         case 'viewMaterials':
-          router.push('/materials')
+          router.push('/user/materials')
           break
         case 'viewMyApplications':
           router.push('/my-applications')
@@ -987,27 +987,27 @@ export default {
     // 获取数据
     const fetchData = async () => {
       try {
-        // 获取管理员统计数据
-        if (currentUser.role === 'admin') {
-          const statsResponse = await getAdminStats()
-          if (statsResponse.code === 200) {
-            const data = statsResponse.data
-            dashboardStats.value = data
-            overviewCards.value[0].value = data.totalMaterials || 0
-            overviewCards.value[1].value = data.totalInventory || 0
-            overviewCards.value[2].value = data.pendingApplications || 0
-            overviewCards.value[3].value = data.expiredMaterials || 0
-          }
-          
-          const inventoryResponse = await getMaterialInventoryStats()
-          if (inventoryResponse.code === 200) {
-            materialInventoryStats.value = inventoryResponse.data
-          }
-          
-          const warningsResponse = await getInventoryWarnings()
-          if (warningsResponse.code === 200) {
-            // 处理预警数据
-          }
+        // 获取统计数据（管理员和普通用户都需要）
+        const statsResponse = await getAdminStats()
+        if (statsResponse.code === 200) {
+          const data = statsResponse.data
+          dashboardStats.value = data
+          overviewCards.value[0].value = data.totalMaterials || 0
+          overviewCards.value[1].value = data.totalInventory || 0
+          overviewCards.value[2].value = data.pendingApplications || 0
+          overviewCards.value[3].value = data.expiredMaterials || 0
+        }
+        
+        // 获取库存统计数据
+        const inventoryResponse = await getMaterialInventoryStats()
+        if (inventoryResponse.code === 200) {
+          materialInventoryStats.value = inventoryResponse.data
+        }
+        
+        // 获取预警数据
+        const warningsResponse = await getInventoryWarnings()
+        if (warningsResponse.code === 200) {
+          // 处理预警数据
         }
         
         // 获取每日报告数据

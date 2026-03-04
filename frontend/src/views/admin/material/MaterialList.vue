@@ -119,7 +119,7 @@
             </el-form>
           </div>
           <div class="filter-sidebar-footer">
-            <el-button size="small" @click="resetFilter">重置筛选</el-button>
+            <el-button size="small" @click="resetFilter" class="reset-filter-btn">重置筛选</el-button>
             <el-button type="primary" size="small" @click="applyFilter">应用筛选</el-button>
           </div>
         </div>
@@ -286,7 +286,7 @@
 </template>
 
 <script>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 
@@ -311,6 +311,28 @@ export default {
     })
     
     const showAdvancedFilter = ref(false)
+    
+    // 监听筛选面板状态变化，控制左侧导航栏显示/隐藏
+    watch(showAdvancedFilter, (newValue) => {
+      const homeElement = document.querySelector('.sidebar-container')
+      if (homeElement) {
+        if (newValue) {
+          homeElement.style.display = 'none'
+          // 同时调整主内容区域的margin-left
+          const mainElement = document.querySelector('.el-main')
+          if (mainElement) {
+            mainElement.style.marginLeft = '0'
+          }
+        } else {
+          homeElement.style.display = 'block'
+          // 恢复主内容区域的margin-left
+          const mainElement = document.querySelector('.el-main')
+          if (mainElement) {
+            mainElement.style.marginLeft = '200px'
+          }
+        }
+      }
+    })
     
     const pagination = reactive({
       currentPage: 1,
@@ -423,6 +445,8 @@ export default {
       searchForm.type = ''
       searchForm.brand = ''
       searchForm.batchNumber = ''
+      pagination.currentPage = 1
+      fetchMaterialList()
     }
     
     // 应用筛选
@@ -447,7 +471,8 @@ export default {
       ElMessageBox.confirm(`确定要删除材料 "${row.name}" 吗？`, '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
-        type: 'warning'
+        type: 'warning',
+        confirmButtonClass: 'el-button--danger'
       }).then(() => {
         deleteMaterial(row.id)
           .then(response => {
@@ -742,12 +767,25 @@ export default {
   border-radius: var(--border-radius-md) 0 0 var(--border-radius-md);
 }
 
+.search-input .el-input__inner:focus {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.1);
+}
+
 .search-button {
   border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0;
   box-shadow: none;
 }
 
-.filter-button,
+.filter-button {
+  border-radius: var(--border-radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  box-shadow: none;
+}
+
 .reset-filter-button {
   border-radius: var(--border-radius-md);
   display: flex;
@@ -755,6 +793,17 @@ export default {
   justify-content: center;
   min-width: 40px;
   box-shadow: none;
+  background-color: var(--danger-color) !important;
+  border-color: var(--danger-color) !important;
+  color: white !important;
+}
+
+.reset-filter-button:hover {
+  background-color: var(--danger-hover) !important;
+  border-color: var(--danger-hover) !important;
+  color: white !important;
+  border-color: var(--danger-color) !important;
+  color: white !important;
 }
 
 .export-dropdown {
@@ -806,7 +855,7 @@ export default {
   border-left: 1px solid #ebeef5;
   box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
   transition: right 0.3s ease;
-  z-index: 9999;
+  z-index: 10000;
   display: flex;
   flex-direction: column;
 }
@@ -855,8 +904,26 @@ export default {
   border-top: 1px solid #ebeef5;
   display: flex;
   gap: 10px;
-  justify-content: flex-end;
+  justify-content: space-between;
   background-color: #f5f7fa;
+}
+
+.filter-sidebar-footer .el-button {
+  width: 120px;
+  height: 36px;
+  font-size: 14px;
+}
+
+.filter-sidebar-footer .reset-filter-btn {
+  background-color: var(--danger-color) !important;
+  border-color: var(--danger-color) !important;
+  color: white !important;
+}
+
+.filter-sidebar-footer .reset-filter-btn:hover {
+  background-color: var(--danger-hover) !important;
+  border-color: var(--danger-hover) !important;
+  color: white !important;
 }
 
 /* 遮罩层 */
@@ -867,7 +934,7 @@ export default {
   right: 0;
   bottom: 0;
   background-color: rgba(0, 0, 0, 0.3);
-  z-index: 9998;
+  z-index: 9999;
   transition: opacity 0.3s ease;
 }
 
@@ -932,6 +999,9 @@ export default {
   align-items: center;
   gap: var(--spacing-xs);
   transition: var(--transition-all);
+  border-radius: var(--border-radius-md);
+  padding: 6px 12px;
+  font-size: 14px;
 }
 
 .edit-button:hover {

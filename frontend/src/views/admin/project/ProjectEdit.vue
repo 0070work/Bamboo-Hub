@@ -31,9 +31,9 @@
               placeholder="请选择状态"
               class="modern-select"
             >
-              <el-option label="进行中" value="进行中"></el-option>
-              <el-option label="已完成" value="已完成"></el-option>
-              <el-option label="已暂停" value="已暂停"></el-option>
+              <el-option label="进行中" value="in_progress"></el-option>
+              <el-option label="已完成" value="completed"></el-option>
+              <el-option label="已暂停" value="paused"></el-option>
             </el-select>
           </el-form-item>
           
@@ -203,11 +203,11 @@ export default {
           try {
             const response = await updateProject(form)
             if (response.code === 200) {
-              ElMessage.success('更新成功')
-              router.push('/project/list')
-            } else {
-              ElMessage.error(response.msg || '更新失败')
-            }
+          ElMessage.success('更新成功')
+          router.push('/projects')
+        } else {
+          ElMessage.error(response.msg || '更新失败')
+        }
           } catch (error) {
             ElMessage.error('更新失败')
           } finally {
@@ -219,7 +219,7 @@ export default {
     
     // 取消
     const handleCancel = () => {
-      router.push('/project/list')
+      router.push('/projects')
     }
     
     // 初始化加载

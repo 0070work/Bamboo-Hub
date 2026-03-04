@@ -1,21 +1,18 @@
 <template>
   <div class="inventory-warning-container">
-    <div class="page-header">
-      <h2 class="page-title">
-        <el-icon class="title-icon"><WarningFilled /></el-icon>
-        库存预警管理
-      </h2>
-      <p class="page-description">查看和管理库存预警信息，及时处理低库存情况</p>
-    </div>
+    <h1 class="page-title">
+      <el-icon><WarningFilled /></el-icon>
+      <span>库存预警管理</span>
+    </h1>
     
     <el-card class="modern-card">
       <!-- 操作区域 -->
-      <div class="search-form">
-        <div class="search-row">
+      <div class="function-section mb-24">
+        <div class="function-container">
           <div class="total-count">
             共 <span class="text-primary">{{ totalWarnings }}</span> 条预警记录
           </div>
-          <div class="search-actions">
+          <div class="action-buttons">
             <el-button 
               type="primary" 
               size="large" 
@@ -26,11 +23,8 @@
               <el-icon><Refresh /></el-icon>
               刷新
             </el-button>
-            <el-dropdown>
-              <el-button 
-                size="large"
-                class="modern-button"
-              >
+            <el-dropdown class="export-dropdown">
+              <el-button size="large" class="modern-button">
                 <el-icon><Download /></el-icon>
                 导出
                 <el-icon class="el-icon--right"><ArrowDown /></el-icon>
@@ -105,7 +99,7 @@
           </el-pagination>
         </div>
       </div>
-    </el-card>
+      </el-card>
     
     <!-- 导出日期筛选对话框 -->
     <el-dialog 
@@ -562,29 +556,19 @@ export default {
   padding: var(--page-padding);
 }
 
-.page-header {
-  margin-bottom: 32px;
-}
-
 .page-title {
   font-size: 24px;
   font-weight: 600;
   color: var(--text-primary);
-  margin-bottom: 8px;
+  margin-bottom: 24px;
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.title-icon {
+.page-title .el-icon {
   font-size: 28px;
   color: var(--primary-color);
-}
-
-.page-description {
-  font-size: 14px;
-  color: var(--text-secondary);
-  margin: 0;
 }
 
 .modern-card {
@@ -599,16 +583,16 @@ export default {
   box-shadow: var(--box-shadow-md);
 }
 
-.search-form {
-  margin-bottom: 24px;
+.function-section {
+  position: relative;
 }
 
-.search-row {
+.function-container {
   display: flex;
+  justify-content: space-between;
   align-items: center;
   gap: 16px;
   flex-wrap: wrap;
-  justify-content: space-between;
 }
 
 .total-count {
@@ -621,7 +605,7 @@ export default {
   font-weight: 600;
 }
 
-.search-actions {
+.action-buttons {
   display: flex;
   gap: 12px;
 }
@@ -634,6 +618,14 @@ export default {
   transform: translateY(-1px);
 }
 
+.export-dropdown {
+  margin-left: 8px;
+}
+
+.mb-24 {
+  margin-bottom: 24px;
+}
+
 .content-section {
   width: 100%;
 }
@@ -641,7 +633,6 @@ export default {
 .modern-table {
   border-radius: var(--border-radius-md);
   overflow: hidden;
-  margin-bottom: 24px;
 }
 
 .prediction-chart {
@@ -683,6 +674,7 @@ export default {
   align-items: center;
   padding-top: 20px;
   border-top: 1px solid var(--border-color);
+  margin-top: 24px;
 }
 
 .modern-pagination {
@@ -774,13 +766,13 @@ export default {
 
 /* 响应式设计 */
 @media (max-width: 1200px) {
-  .search-row {
+  .function-container {
     flex-direction: column;
     align-items: stretch;
     gap: 16px;
   }
   
-  .search-actions {
+  .action-buttons {
     justify-content: flex-start;
   }
 }
@@ -794,7 +786,7 @@ export default {
     font-size: 18px;
   }
   
-  .search-actions {
+  .action-buttons {
     flex-direction: column;
   }
   

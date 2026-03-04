@@ -30,9 +30,9 @@
               size="large"
               class="form-select"
             >
-              <el-option label="进行中" value="进行中"></el-option>
-              <el-option label="已完成" value="已完成"></el-option>
-              <el-option label="已暂停" value="已暂停"></el-option>
+              <el-option label="进行中" value="in_progress"></el-option>
+              <el-option label="已完成" value="completed"></el-option>
+              <el-option label="已暂停" value="paused"></el-option>
             </el-select>
           </el-form-item>
         </div>
@@ -158,7 +158,7 @@ export default {
     const form = reactive({
       name: '',
       description: '',
-      status: '进行中',
+      status: 'in_progress',
       manager: '',
       startDate: '',
       endDate: '',

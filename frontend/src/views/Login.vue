@@ -4,7 +4,7 @@
       <!-- 左侧展示区域 -->
       <div class="login-left">
         <div class="left-content">
-          <h1><span class="brand-title">竹笋仓管(Bamboo Hub)</span></h1>
+          <h1><span class="brand-title">竹笋(Bamboo Hub)</span></h1>
           <p class="subtitle">3D打印耗材管理系统</p>
           <div class="image-placeholder">
             <img src="@/assets/images/login-illustration.png" alt="3D Printing" class="illustration-image" />

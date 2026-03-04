@@ -1,6 +1,6 @@
 <template>
   <!-- 普通用户菜单 -->
-  <el-menu-item index="/materials">
+  <el-menu-item index="/user/materials">
     <el-icon><Collection /></el-icon>
     <span>材料查询</span>
   </el-menu-item>

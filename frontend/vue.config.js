@@ -10,6 +10,14 @@ module.exports = defineConfig({
         changeOrigin: true
       }
     },
-    historyApiFallback: true
+    historyApiFallback: true,
+    // 禁用 webpack-dev-server 的 overlay，避免显示 ResizeObserver 错误
+    client: {
+      overlay: {
+        errors: false,
+        warnings: false,
+        runtimeErrors: false
+      }
+    }
   }
 })

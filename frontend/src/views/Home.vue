@@ -5,8 +5,8 @@
       <el-aside width="200px" class="sidebar-container">
         <!-- Logo和系统名称 -->
         <div class="sidebar-header">
-          <img src="@/assets/images/Logo.png" alt="竹笋仓管" />
-          <h1>竹笋仓管</h1>
+          <img src="@/assets/images/Logo.png" alt="竹笋" />
+          <h1>竹笋</h1>
           <p>Bamboo Hub</p>
           <p>3D打印耗材管理系统</p>
         </div>

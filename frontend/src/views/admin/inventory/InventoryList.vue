@@ -6,83 +6,116 @@
     </h1>
     
     <el-card class="inventory-card">
-      <!-- 搜索条件 -->
-      <div class="search-section mb-24">
-        <el-form :model="searchForm" class="search-form">
-          <div class="search-row gap-16">
-            <el-form-item label="材料名称" class="search-item">
-              <el-input 
-                v-model="searchForm.materialName" 
-                placeholder="请输入材料名称" 
-                size="large"
-                class="search-input"
-              />
-            </el-form-item>
-            <el-form-item label="项目名称" class="search-item">
-              <el-input 
-                v-model="searchForm.projectName" 
-                placeholder="请输入项目名称" 
-                size="large"
-                class="search-input"
-              />
-            </el-form-item>
-            <div class="search-actions gap-12">
-              <el-button 
-                type="primary" 
-                size="large" 
-                @click="handleSearch"
-                class="search-button"
-              >
-                <el-icon><Search /></el-icon>
-                <span>搜索</span>
-              </el-button>
-              <el-button 
-                size="large" 
-                @click="handleReset"
-                class="reset-button"
-              >
-                <el-icon><Refresh /></el-icon>
-                <span>重置</span>
-              </el-button>
-            </div>
-            <div class="export-section">
-              <el-dropdown>
-                <el-button 
-                  type="success" 
-                  size="large"
-                  class="export-button"
-                >
-                  <el-icon><Download /></el-icon>
-                  <span>导出Excel</span>
-                  <el-icon class="el-icon--right"><ArrowDown /></el-icon>
-                </el-button>
-                <template #dropdown>
-                  <el-dropdown-menu>
-                    <el-dropdown-item @click="handleExport()">全部导出</el-dropdown-item>
-                    <el-dropdown-item @click="showExportDialog()">按日期导出</el-dropdown-item>
-                  </el-dropdown-menu>
-                </template>
-              </el-dropdown>
-            </div>
+      <!-- 功能区 -->
+      <div class="function-section mb-24">
+        <div class="function-container">
+          <div class="search-input-group">
+            <el-input 
+              v-model="searchForm.materialName" 
+              placeholder="搜索材料名称" 
+              size="large"
+              class="search-input"
+              prefix-icon="Search"
+            />
+            <el-input 
+              v-model="searchForm.projectName" 
+              placeholder="搜索项目名称" 
+              size="large"
+              class="search-input"
+              prefix-icon="Search"
+            />
           </div>
-        </el-form>
+          <el-button 
+            type="primary" 
+            size="large" 
+            @click="handleSearch"
+            class="search-button"
+          >
+            搜索
+          </el-button>
+          <el-button 
+            type="primary" 
+            size="large"
+            plain
+            class="filter-button"
+            @click="showAdvancedFilter = !showAdvancedFilter"
+            title="筛选"
+          >
+            <el-icon><Filter /></el-icon>
+          </el-button>
+          <el-button 
+            type="primary" 
+            size="large"
+            plain
+            class="reset-filter-button"
+            @click="handleReset"
+            title="重置筛选"
+          >
+            <el-icon><Refresh /></el-icon>
+          </el-button>
+          <el-dropdown class="export-dropdown">
+            <el-button type="primary" size="large" class="export-button">
+              <el-icon><Download /></el-icon>
+              <span>导出Excel</span>
+              <el-icon class="el-icon--right"><ArrowDown /></el-icon>
+            </el-button>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item @click="handleExport()">全部导出</el-dropdown-item>
+                <el-dropdown-item @click="showExportDialog()">按日期导出</el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+          <el-button 
+            type="primary" 
+            size="large" 
+            @click="handleAdd"
+            class="add-inventory-button"
+          >
+            <el-icon><Plus /></el-icon>
+            <span>新增库存记录</span>
+          </el-button>
+        </div>
+        
+        <!-- 右侧筛选面板 -->
+        <div class="filter-sidebar" :class="{ 'active': showAdvancedFilter }">
+          <div class="filter-sidebar-header">
+            <h3 class="filter-sidebar-title">筛选条件</h3>
+            <el-button 
+              type="text" 
+              size="small" 
+              @click="showAdvancedFilter = false"
+              class="close-button"
+            >
+              <el-icon><Close /></el-icon>
+            </el-button>
+          </div>
+          <div class="filter-sidebar-content">
+            <el-form :model="searchForm" class="sidebar-filter-form">
+              <!-- 材料名称 -->
+              <el-form-item label="材料名称" class="sidebar-filter-item">
+                <el-input v-model="searchForm.materialName" placeholder="请输入材料名称" size="small" />
+              </el-form-item>
+              <!-- 项目名称 -->
+              <el-form-item label="项目名称" class="sidebar-filter-item">
+                <el-input v-model="searchForm.projectName" placeholder="请输入项目名称" size="small" />
+              </el-form-item>
+            </el-form>
+          </div>
+          <div class="filter-sidebar-footer">
+            <el-button size="small" @click="handleReset" class="reset-filter-btn">重置筛选</el-button>
+            <el-button type="primary" size="small" @click="applyFilter">应用筛选</el-button>
+          </div>
+        </div>
+        
+        <!-- 遮罩层 -->
+        <div v-if="showAdvancedFilter" class="filter-overlay" @click="showAdvancedFilter = false"></div>
       </div>
       
       <!-- 操作按钮 -->
       <div class="action-section mb-24 flex-between">
         <div class="total-count">
           共 <span class="text-primary">{{ total }}</span> 条记录
-        </div>
-        <div class="action-buttons">
-          <el-button 
-            type="primary" 
-            size="large" 
-            @click="handleAdd"
-            class="add-button"
-          >
-            <el-icon><Plus /></el-icon>
-            <span>新增库存记录</span>
-          </el-button>
         </div>
       </div>
       
@@ -221,7 +254,7 @@
 </template>
 
 <script>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getInventoryList, deleteInventory } from '@/api/inventory'
@@ -256,6 +289,30 @@ export default {
       projectName: ''
     })
     
+    const showAdvancedFilter = ref(false)
+    
+    // 监听筛选面板状态变化，控制左侧导航栏显示/隐藏
+    watch(showAdvancedFilter, (newValue) => {
+      const homeElement = document.querySelector('.sidebar-container')
+      if (homeElement) {
+        if (newValue) {
+          homeElement.style.display = 'none'
+          // 同时调整主内容区域的margin-left
+          const mainElement = document.querySelector('.el-main')
+          if (mainElement) {
+            mainElement.style.marginLeft = '0'
+          }
+        } else {
+          homeElement.style.display = 'block'
+          // 恢复主内容区域的margin-left
+          const mainElement = document.querySelector('.el-main')
+          if (mainElement) {
+            mainElement.style.marginLeft = '200px'
+          }
+        }
+      }
+    })
+    
     // 获取库存列表
     const fetchInventoryList = async () => {
       loading.value = true
@@ -263,8 +320,8 @@ export default {
         const params = {
           page: currentPage.value,
           limit: pageSize.value,
-          materialName: searchForm.materialName,
-          projectName: searchForm.projectName
+          materialName: searchForm.materialName || undefined,
+          projectName: searchForm.projectName || undefined
         }
         
         const response = await getInventoryList(params)
@@ -291,6 +348,13 @@ export default {
     const handleReset = () => {
       searchForm.materialName = ''
       searchForm.projectName = ''
+      currentPage.value = 1
+      fetchInventoryList()
+    }
+    
+    // 应用筛选
+    const applyFilter = () => {
+      showAdvancedFilter.value = false
       currentPage.value = 1
       fetchInventoryList()
     }
@@ -489,11 +553,13 @@ export default {
       pageSize,
       total,
       searchForm,
+      showAdvancedFilter,
       exportDateRange,
       exportDialogVisible,
       computedEndDate,
       handleSearch,
       handleReset,
+      applyFilter,
       handleAdd,
       handleEdit,
       handleDelete,
@@ -552,38 +618,255 @@ export default {
   box-shadow: var(--box-shadow-md);
 }
 
-.search-section {
+.function-section {
   background-color: var(--bg-card);
   padding: var(--spacing-lg);
   border-radius: var(--border-radius-md);
   margin-bottom: var(--spacing-lg);
 }
 
-.search-form {
+.function-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.search-input-group {
+  display: flex;
+  gap: 10px;
+  width: 50%;
+  min-width: 300px;
+}
+
+.search-input-group .search-input {
+  flex: 1;
+  border-radius: var(--border-radius-md);
+}
+
+/* 移除所有按钮的左右边距，统一使用gap控制间距 */
+.search-button,
+.filter-button,
+.reset-filter-button,
+.export-dropdown,
+.add-inventory-button {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+/* 响应式设计 */
+@media (max-width: 1200px) {
+  .function-container {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  
+  .search-input-group {
+    width: 100%;
+  }
+  
+  .search-button,
+  .filter-button,
+  .reset-filter-button,
+  .export-dropdown,
+  .add-inventory-button {
+    margin-top: 0;
+  }
+}
+
+.search-input {
+  width: 100%;
+  border-radius: var(--border-radius-md);
+}
+
+.search-input .el-input__inner:focus {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.1);
+}
+
+.search-button {
+  border-radius: var(--border-radius-md);
+  box-shadow: none;
+}
+
+.filter-button {
+  border-radius: var(--border-radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  box-shadow: none;
+}
+
+.reset-filter-button {
+  border-radius: var(--border-radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  box-shadow: none;
+  background-color: var(--danger-color) !important;
+  border-color: var(--danger-color) !important;
+  color: white !important;
+}
+
+.reset-filter-button:hover {
+  background-color: var(--danger-hover) !important;
+  border-color: var(--danger-hover) !important;
+  color: white !important;
+  border-color: var(--danger-color) !important;
+  color: white !important;
+}
+
+.export-dropdown {
+  /* 使用function-container的gap控制间距 */
+}
+
+.export-button {
+  border-radius: var(--border-radius-md);
+  box-shadow: none;
+}
+
+.add-inventory-button {
+  border-radius: var(--border-radius-md);
+  box-shadow: none;
+  /* 使用function-container的gap控制间距 */
+}
+
+/* 统一所有按钮的基础样式 */
+.search-button,
+.filter-button,
+.reset-filter-button,
+.export-button,
+.add-inventory-button {
+  transition: all 0.3s ease;
+}
+
+.search-button:hover,
+.filter-button:hover,
+.reset-filter-button:hover,
+.export-button:hover,
+.add-inventory-button:hover {
+  transform: translateY(-1px);
+}
+
+.filter-button:hover {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
+
+/* 右侧筛选面板 */
+.filter-sidebar {
+  position: fixed;
+  top: 0;
+  right: -300px;
+  width: 300px;
+  height: 100vh;
+  background-color: #ffffff;
+  border-left: 1px solid #ebeef5;
+  box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
+  transition: right 0.3s ease;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+}
+
+.filter-sidebar.active {
+  right: 0;
+}
+
+.filter-sidebar-header {
+  padding: 20px;
+  border-bottom: 1px solid #ebeef5;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #f5f7fa;
+}
+
+.filter-sidebar-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  color: #303133;
+}
+
+.close-button {
+  padding: 4px;
+  margin-right: -8px;
+}
+
+.filter-sidebar-content {
+  padding: 20px;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.sidebar-filter-form {
   width: 100%;
 }
 
-.search-row {
+.sidebar-filter-item {
+  margin-bottom: 16px;
+}
+
+.filter-sidebar-footer {
+  padding: 20px;
+  border-top: 1px solid #ebeef5;
   display: flex;
-  align-items: center;
-  gap: var(--spacing-md);
-  flex-wrap: wrap;
+  gap: 10px;
   justify-content: space-between;
+  background-color: #f5f7fa;
 }
 
-.export-section {
-  display: flex;
-  align-items: center;
+.filter-sidebar-footer .el-button {
+  width: 120px;
+  height: 36px;
+  font-size: 14px;
 }
 
-.search-item {
-  flex: 1;
-  min-width: 200px;
+.filter-sidebar-footer .reset-filter-btn {
+  background-color: var(--danger-color) !important;
+  border-color: var(--danger-color) !important;
+  color: white !important;
 }
 
-.search-actions {
-  display: flex;
-  gap: var(--spacing-sm);
+.filter-sidebar-footer .reset-filter-btn:hover {
+  background-color: var(--danger-hover) !important;
+  border-color: var(--danger-hover) !important;
+  color: white !important;
+}
+
+/* 遮罩层 */
+.filter-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.3);
+  z-index: 9999;
+  transition: opacity 0.3s ease;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .filter-sidebar {
+    width: 280px;
+    right: -280px;
+  }
+  
+  .search-input-group {
+    flex-direction: column;
+  }
+}
+
+/* 确保主内容区域不会被侧边栏遮挡 */
+.inventory-card {
+  position: relative;
+  z-index: 1;
 }
 
 .action-section {
@@ -631,6 +914,9 @@ export default {
   align-items: center;
   gap: var(--spacing-xs);
   transition: var(--transition-all);
+  border-radius: var(--border-radius-md);
+  padding: 6px 12px;
+  font-size: 14px;
 }
 
 .edit-button:hover {
