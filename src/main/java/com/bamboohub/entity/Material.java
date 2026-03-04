@@ -3,6 +3,7 @@ package com.bamboohub.entity;
 import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Data
@@ -40,6 +41,7 @@ public class Material {
     /**
      * 熔点(°C)
      */
+    @TableField(value = "melting_point")
     private BigDecimal meltingPoint;
     
     /**
@@ -50,16 +52,19 @@ public class Material {
     /**
      * 库存数量
      */
+    @TableField(value = "stock_quantity")
     private Integer stockQuantity;
     
     /**
      * 单价
      */
+    @TableField(value = "unit_price")
     private BigDecimal unitPrice;
     
     /**
      * 供应商ID
      */
+    @TableField(value = "supplier_id")
     private Long supplierId;
     
     /**
@@ -70,17 +75,20 @@ public class Material {
     /**
      * 批次号
      */
+    @TableField(value = "batch_number")
     private String batchNumber;
     
     /**
      * 生产日期
      */
-    private java.sql.Date productionDate;
+    @TableField(value = "production_date")
+    private LocalDate productionDate;
     
     /**
      * 有效期
      */
-    private java.sql.Date expiryDate;
+    @TableField(value = "expiry_date")
+    private LocalDate expiryDate;
     
     /**
      * 创建时间
@@ -99,7 +107,7 @@ public class Material {
      */
     @TableField(value = "is_deleted")
     @TableLogic
-    private Integer deleted;
+    private Byte deleted;
 }
 
 

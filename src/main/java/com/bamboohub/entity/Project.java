@@ -2,9 +2,8 @@ package com.bamboohub.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.Date;
-import com.fasterxml.jackson.annotation.JsonFormat;
 
 @Data
 @TableName("project")
@@ -32,15 +31,13 @@ public class Project {
      * 开始日期
      */
     @TableField("start_date")
-    @JsonFormat(pattern = "yyyy-MM-dd", timezone = "GMT+8")
-    private Date startDate;
+    private LocalDate startDate;
     
     /**
      * 预计完成日期
      */
     @TableField("end_date")
-    @JsonFormat(pattern = "yyyy-MM-dd", timezone = "GMT+8")
-    private Date endDate;
+    private LocalDate endDate;
     
     /**
      * 负责人

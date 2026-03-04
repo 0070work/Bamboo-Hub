@@ -17,7 +17,7 @@ public class User {
     private String username;
     
     /**
-     * 密码（明文存储）
+     * 密码（加密存储）
      */
     private String password;
     

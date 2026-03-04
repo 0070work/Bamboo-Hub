@@ -23,24 +23,39 @@ public class MaterialController {
     @GetMapping("/list")
     public Map<String, Object> list(@RequestParam(defaultValue = "1") Integer page,
                                    @RequestParam(defaultValue = "10") Integer limit,
+                                   @RequestParam(required = false) String keyword,
                                    @RequestParam(required = false) String name,
                                    @RequestParam(required = false) String type,
                                    @RequestParam(required = false) String brand,
+                                   @RequestParam(required = false) String color,
                                    @RequestParam(required = false) String batchNumber) {
         Page<Material> pageParam = new Page<>(page, limit);
         QueryWrapper<Material> queryWrapper = new QueryWrapper<>();
         
-        if (name != null && !name.isEmpty()) {
-            queryWrapper.like("name", name);
-        }
-        if (type != null && !type.isEmpty()) {
-            queryWrapper.eq("type", type);
-        }
-        if (brand != null && !brand.isEmpty()) {
-            queryWrapper.eq("brand", brand);
-        }
-        if (batchNumber != null && !batchNumber.isEmpty()) {
-            queryWrapper.eq("batch_number", batchNumber);
+        if (keyword != null && !keyword.isEmpty()) {
+            queryWrapper.and(qw -> qw
+                .like("name", keyword)
+                .or().like("type", keyword)
+                .or().like("brand", keyword)
+                .or().like("color", keyword)
+                .or().like("batch_number", keyword)
+            );
+        } else {
+            if (name != null && !name.isEmpty()) {
+                queryWrapper.like("name", name);
+            }
+            if (type != null && !type.isEmpty()) {
+                queryWrapper.eq("type", type);
+            }
+            if (brand != null && !brand.isEmpty()) {
+                queryWrapper.eq("brand", brand);
+            }
+            if (color != null && !color.isEmpty()) {
+                queryWrapper.like("color", color);
+            }
+            if (batchNumber != null && !batchNumber.isEmpty()) {
+                queryWrapper.eq("batch_number", batchNumber);
+            }
         }
         
         queryWrapper.eq("is_deleted", 0);

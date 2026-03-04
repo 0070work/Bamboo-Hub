@@ -3,7 +3,6 @@ package com.bamboohub.entity;
 import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
 import java.time.LocalDateTime;
-import java.util.Date;
 
 @Data
 @TableName("material_application")
@@ -55,12 +54,14 @@ public class Application {
     /**
      * 审批时间
      */
-    private Date approveTime;
+    @TableField(value = "approve_time")
+    private LocalDateTime approveTime;
     
     /**
      * 完成时间
      */
-    private Date completeTime;
+    @TableField(value = "complete_time")
+    private LocalDateTime completeTime;
     
     /**
      * 备注

@@ -41,7 +41,7 @@ public class InventoryPredictionService {
             LocalDateTime startDate = LocalDateTime.now().minusDays(90);
             QueryWrapper<InventoryRecord> queryWrapper = new QueryWrapper<>();
             queryWrapper.eq("material_id", materialId);
-            queryWrapper.eq("deleted", 0);
+            queryWrapper.eq("is_deleted", 0);
             queryWrapper.ge("create_time", startDate);
             queryWrapper.orderByAsc("create_time");
             
@@ -109,7 +109,7 @@ public class InventoryPredictionService {
             LocalDate date = record.getCreateTime().toLocalDate();
             int quantity = record.getQuantity();
             // 入库为正，出库为负
-            int change = "in".equals(record.getType()) ? quantity : -quantity;
+            int change = "入库".equals(record.getType()) ? quantity : -quantity;
             
             dailyChanges.put(date, dailyChanges.getOrDefault(date, 0) + change);
         }
@@ -145,13 +145,13 @@ public class InventoryPredictionService {
     private int getCurrentStock(Long materialId) {
         QueryWrapper<InventoryRecord> inQuery = new QueryWrapper<>();
         inQuery.eq("material_id", materialId);
-        inQuery.eq("type", "in");
-        inQuery.eq("deleted", 0);
+        inQuery.eq("type", "入库");
+        inQuery.eq("is_deleted", 0);
         
         QueryWrapper<InventoryRecord> outQuery = new QueryWrapper<>();
         outQuery.eq("material_id", materialId);
-        outQuery.eq("type", "out");
-        outQuery.eq("deleted", 0);
+        outQuery.eq("type", "出库");
+        outQuery.eq("is_deleted", 0);
         
         int totalIn = inventoryRecordService.list(inQuery).stream()
                 .mapToInt(InventoryRecord::getQuantity).sum();
@@ -170,7 +170,7 @@ public class InventoryPredictionService {
         try {
             // 获取所有材料
             QueryWrapper<Material> materialQuery = new QueryWrapper<>();
-            materialQuery.eq("deleted", 0);
+            materialQuery.eq("is_deleted", 0);
             List<Material> materials = materialService.list(materialQuery);
             
             List<Map<String, Object>> warnings = new ArrayList<>();

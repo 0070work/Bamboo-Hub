@@ -57,7 +57,7 @@ public class DashboardController {
             
             // 进行中项目数量
             QueryWrapper<Project> activeProjectQuery = new QueryWrapper<>();
-            activeProjectQuery.eq("status", "active");
+            activeProjectQuery.eq("status", "进行中");
             activeProjectQuery.eq("is_deleted", 0);
             long activeProjects = projectService.count(activeProjectQuery);
             
@@ -68,14 +68,23 @@ public class DashboardController {
             
             // 待处理申请数量
             QueryWrapper<Application> pendingApplicationQuery = new QueryWrapper<>();
-            pendingApplicationQuery.eq("status", "pending");
+            pendingApplicationQuery.eq("status", "待审批");
             pendingApplicationQuery.eq("is_deleted", 0);
             long pendingApplications = applicationService.count(pendingApplicationQuery);
             
-            // 库存总价值
-            QueryWrapper<InventoryRecord> inventoryQuery = new QueryWrapper<>();
-            inventoryQuery.eq("is_deleted", 0);
-            // 这里简化处理，实际应该计算库存总价值
+            // 已过期的材料数量
+            QueryWrapper<Material> expiredMaterialQuery = new QueryWrapper<>();
+            expiredMaterialQuery.lt("expiry_date", java.time.LocalDate.now());
+            expiredMaterialQuery.eq("is_deleted", 0);
+            long expiredMaterials = materialService.count(expiredMaterialQuery);
+            
+            // 库存总量 - 统计所有材料的 stock_quantity 总和
+            QueryWrapper<Material> materialQuery = new QueryWrapper<>();
+            materialQuery.eq("is_deleted", 0);
+            long totalInventory = materialService.list(materialQuery)
+                .stream()
+                .mapToLong(Material::getStockQuantity)
+                .sum();
             
             // 构造返回数据
             Map<String, Object> data = new HashMap<>();
@@ -86,6 +95,8 @@ public class DashboardController {
             data.put("activeProjects", activeProjects);
             data.put("totalApplications", totalApplications);
             data.put("pendingApplications", pendingApplications);
+            data.put("expiredMaterials", expiredMaterials);
+            data.put("totalInventory", totalInventory);
             
             response.put("code", 200);
             response.put("msg", "success");
@@ -120,7 +131,7 @@ public class DashboardController {
                 String dateStr = record.getCreateTime().format(java.time.format.DateTimeFormatter.ofPattern("MM-dd"));
                 int quantity = record.getQuantity();
                 // 入库增加库存，出库减少库存
-                int change = "in".equals(record.getType()) ? quantity : -quantity;
+                int change = "入库".equals(record.getType()) ? quantity : -quantity;
                 dailyChanges.put(dateStr, dailyChanges.getOrDefault(dateStr, 0) + change);
             }
             

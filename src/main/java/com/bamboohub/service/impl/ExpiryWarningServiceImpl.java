@@ -38,7 +38,7 @@ public class ExpiryWarningServiceImpl {
         if (!expiringMaterials.isEmpty()) {
             System.out.println("发现 " + expiringMaterials.size() + " 种材料即将过期:");
             for (Material material : expiringMaterials) {
-                long daysToExpiry = java.time.temporal.ChronoUnit.DAYS.between(LocalDate.now(), material.getExpiryDate().toLocalDate());
+                long daysToExpiry = java.time.temporal.ChronoUnit.DAYS.between(LocalDate.now(), material.getExpiryDate());
                 System.out.println("- " + material.getName() + " (ID: " + material.getId() + ") 还有 " + daysToExpiry + " 天过期");
                 
                 // 这里可以添加发送通知的逻辑，比如邮件、短信或系统内消息
