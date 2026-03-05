@@ -1,11 +1,11 @@
 <template>
-  <div class="daily-report">
+  <div class="weekly-report">
     <div class="page-header">
       <h2 class="page-title">
         <el-icon class="title-icon"><DataAnalysis /></el-icon>
-        每日报告
+        周报
       </h2>
-      <p class="page-description">查看指定日期的库存和申请统计数据</p>
+      <p class="page-description">查看指定周期的库存和申请统计数据</p>
     </div>
     
     <el-card class="modern-card">
@@ -15,11 +15,22 @@
         class="search-form"
       >
         <div class="search-row">
-          <el-form-item label="选择日期" class="search-item">
+          <el-form-item label="选择周期开始" class="search-item">
             <el-date-picker
-              v-model="searchForm.date"
+              v-model="searchForm.startDate"
               type="date"
-              placeholder="选择日期"
+              placeholder="选择开始日期"
+              format="YYYY-MM-DD"
+              value-format="YYYY-MM-DD"
+              size="large"
+              class="modern-datepicker"
+            />
+          </el-form-item>
+          <el-form-item label="选择周期结束" class="search-item">
+            <el-date-picker
+              v-model="searchForm.endDate"
+              type="date"
+              placeholder="选择结束日期"
               format="YYYY-MM-DD"
               value-format="YYYY-MM-DD"
               size="large"
@@ -28,7 +39,7 @@
           </el-form-item>
           <div class="search-actions">
             <el-button 
-              @click="fetchDailyReport"
+              @click="fetchWeeklyReport"
               size="large"
               type="primary"
               class="modern-button"
@@ -37,12 +48,12 @@
               查询
             </el-button>
             <el-button 
-              @click="resetDate"
+              @click="resetToThisWeek"
               size="large"
               class="modern-button"
             >
               <el-icon><Calendar /></el-icon>
-              今天
+              本周
             </el-button>
           </div>
         </div>
@@ -60,7 +71,7 @@
               <div class="stat-content">
                 <div class="stat-title">入库数量</div>
                 <div class="stat-value">{{ report.totalInbound || 0 }}</div>
-                <div class="stat-desc">今日入库总量</div>
+                <div class="stat-desc">周期内入库总量</div>
               </div>
             </div>
             
@@ -71,7 +82,7 @@
               <div class="stat-content">
                 <div class="stat-title">出库数量</div>
                 <div class="stat-value">{{ report.totalOutbound || 0 }}</div>
-                <div class="stat-desc">今日出库总量</div>
+                <div class="stat-desc">周期内出库总量</div>
               </div>
             </div>
             
@@ -93,7 +104,7 @@
               <div class="stat-content">
                 <div class="stat-title">总消耗成本</div>
                 <div class="stat-value">¥{{ report.totalOutboundCost || 0 }}</div>
-                <div class="stat-desc">今日出库成本</div>
+                <div class="stat-desc">周期内出库成本</div>
               </div>
             </div>
           </div>
@@ -107,7 +118,7 @@
               <div class="stat-content">
                 <div class="stat-title">待审批</div>
                 <div class="stat-value">{{ report.pendingApplications || 0 }}</div>
-                <div class="stat-desc">待处理申请</div>
+                <div class="stat-desc">周期末待处理</div>
               </div>
             </div>
             
@@ -118,7 +129,7 @@
               <div class="stat-content">
                 <div class="stat-title">已批准</div>
                 <div class="stat-value">{{ report.approvedApplications || 0 }}</div>
-                <div class="stat-desc">今日批准数</div>
+                <div class="stat-desc">周期内批准数</div>
               </div>
             </div>
             
@@ -140,7 +151,7 @@
               <div class="stat-content">
                 <div class="stat-title">新增项目</div>
                 <div class="stat-value">{{ report.newProjectsToday || 0 }}</div>
-                <div class="stat-desc">今日新增</div>
+                <div class="stat-desc">周期内新增</div>
               </div>
             </div>
           </div>
@@ -191,7 +202,7 @@
 import { ref, reactive, computed } from 'vue'
 import { ElMessage } from 'element-plus'
 
-import { getDailyReport } from '@/api/dailyReport'
+import { getWeeklyReport } from '@/api/dailyReport'
 import {
   DataAnalysis,
   Search,
@@ -209,7 +220,7 @@ import {
 } from '@element-plus/icons-vue'
 
 export default {
-  name: 'DailyReport',
+  name: 'WeeklyReport',
   components: {
     DataAnalysis,
     Search,
@@ -230,31 +241,41 @@ export default {
     const loading = ref(false)
     
     const searchForm = reactive({
-      // 默认今天
-      date: new Date().toISOString().split('T')[0]
+      // 默认本周
+      startDate: getWeekStart(new Date()).toISOString().split('T')[0],
+      endDate: new Date().toISOString().split('T')[0]
     })
     
-    const fetchDailyReport = async () => {
+    // 获取一周的开始日期（周一）
+    function getWeekStart(date) {
+      const d = new Date(date)
+      const day = d.getDay()
+      const diff = d.getDate() - day + (day === 0 ? -6 : 1)
+      return new Date(d.setDate(diff))
+    }
+    
+    const fetchWeeklyReport = async () => {
       loading.value = true
       try {
-        const response = await getDailyReport(searchForm.date)
+        const response = await getWeeklyReport(searchForm.startDate, searchForm.endDate)
         if (response.code === 200) {
           report.value = response.data
-          ElMessage.success('获取报告成功')
+          ElMessage.success('获取周报成功')
         } else {
-          ElMessage.error(response.msg || '获取报告失败')
+          ElMessage.error(response.msg || '获取周报失败')
         }
       } catch (error) {
-        ElMessage.error('获取报告失败')
+        ElMessage.error('获取周报失败')
         console.error(error)
       } finally {
         loading.value = false
       }
     }
     
-    const resetDate = () => {
-      searchForm.date = new Date().toISOString().split('T')[0]
-      fetchDailyReport()
+    const resetToThisWeek = () => {
+      searchForm.startDate = getWeekStart(new Date()).toISOString().split('T')[0]
+      searchForm.endDate = new Date().toISOString().split('T')[0]
+      fetchWeeklyReport()
     }
     
     // 将材料使用情况转换为表格格式
@@ -275,8 +296,8 @@ export default {
       }))
     })
     
-    // 初始化加载今天的数据
-    fetchDailyReport()
+    // 初始化加载本周的数据
+    fetchWeeklyReport()
     
     return {
       report,
@@ -284,15 +305,15 @@ export default {
       searchForm,
       materialUsageList,
       projectUsageList,
-      fetchDailyReport,
-      resetDate
+      fetchWeeklyReport,
+      resetToThisWeek
     }
   }
 }
 </script>
 
 <style scoped>
-.daily-report {
+.weekly-report {
   background-color: var(--bg-color);
   padding: var(--page-padding);
 }

@@ -152,7 +152,7 @@
 <script>
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { getMaterialList } from '@/api/material'
+import { getMaterialStockList } from '@/api/material'
 
 export default {
   name: 'MaterialQuery',
@@ -182,13 +182,10 @@ export default {
         const params = {
           page: currentPage.value,
           limit: pageSize.value,
-          keyword: searchForm.keyword || undefined,
-          name: searchForm.name || undefined,
-          type: searchForm.type || undefined,
-          color: searchForm.color || undefined
+          keyword: searchForm.keyword || undefined
         }
-        
-        const response = await getMaterialList(params)
+
+        const response = await getMaterialStockList(params)
         if (response.code === 200) {
           tableData.value = response.data
           total.value = response.count

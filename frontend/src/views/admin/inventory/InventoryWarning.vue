@@ -2,7 +2,7 @@
   <div class="inventory-warning-container">
     <h1 class="page-title">
       <el-icon><WarningFilled /></el-icon>
-      <span>库存预警管理</span>
+      <span>库存预警</span>
     </h1>
     
     <el-card class="modern-card">
@@ -13,20 +13,10 @@
             共 <span class="text-primary">{{ totalWarnings }}</span> 条预警记录
           </div>
           <div class="action-buttons">
-            <el-button 
-              type="primary" 
-              size="large" 
-              @click="refreshWarnings" 
-              :loading="loading"
-              class="modern-button"
-            >
-              <el-icon><Refresh /></el-icon>
-              刷新
-            </el-button>
             <el-dropdown class="export-dropdown">
               <el-button size="large" class="modern-button">
                 <el-icon><Download /></el-icon>
-                导出
+                导出 Excel
                 <el-icon class="el-icon--right"><ArrowDown /></el-icon>
               </el-button>
               <template #dropdown>
@@ -70,17 +60,20 @@
               </div>
             </template>
           </el-table-column>
-          <el-table-column label="操作" width="150" fixed="right">
+          <el-table-column label="操作" width="120" fixed="right">
             <template #default="scope">
-              <el-button 
-                size="small" 
-                type="primary"
-                @click="handlePurchase(scope.row)"
-                class="modern-button"
-              >
-                <el-icon><ShoppingCart /></el-icon>
-                采购建议
-              </el-button>
+              <div class="action-buttons">
+                <el-button 
+                  size="small" 
+                  type="primary"
+                  link
+                  @click="handleDetail(scope.row)"
+                  class="modern-button"
+                >
+                  <el-icon><View /></el-icon>
+                  详情
+                </el-button>
+              </div>
             </template>
           </el-table-column>
         </el-table>
@@ -170,40 +163,55 @@
       </template>
     </el-dialog>
     
-    <!-- 采购建议对话框 -->
+    <!-- 详情对话框 -->
     <el-dialog 
-      v-model="purchaseDialogVisible" 
-      title="采购建议" 
+      v-model="detailDialogVisible" 
+      title="库存预警详情" 
       width="500px"
-      class="purchase-dialog"
+      class="detail-dialog"
     >
-      <div v-if="selectedWarning" class="purchase-content">
-        <div class="purchase-item">
-          <span class="purchase-label">材料名称：</span>
-          <span class="purchase-value">{{ selectedWarning.materialName }}</span>
+      <div v-if="selectedWarning" class="detail-content">
+        <div class="detail-item">
+          <span class="detail-label">材料名称：</span>
+          <span class="detail-value">{{ selectedWarning.materialName }}</span>
         </div>
-        <div class="purchase-item">
-          <span class="purchase-label">当前库存：</span>
-          <span class="purchase-value">{{ selectedWarning.currentStock }} kg</span>
+        <div class="detail-item">
+          <span class="detail-label">当前库存：</span>
+          <span class="detail-value" :class="getStockClass(selectedWarning.currentStock)">{{ selectedWarning.currentStock }} kg</span>
         </div>
-        <div class="purchase-item">
-          <span class="purchase-label">日均消耗：</span>
-          <span class="purchase-value">{{ selectedWarning.avgDailyConsumption }} kg/天</span>
+        <div class="detail-item">
+          <span class="detail-label">日均消耗：</span>
+          <span class="detail-value">{{ selectedWarning.avgDailyConsumption }} kg/天</span>
         </div>
-        <div class="purchase-item">
-          <span class="purchase-label">建议采购量：</span>
-          <span class="purchase-value purchase-recommended">{{ calculateRecommendedPurchase(selectedWarning) }} kg</span>
+        <div class="detail-item">
+          <span class="detail-label">预计可用天数：</span>
+          <span class="detail-value">{{ calculateAvailableDays(selectedWarning) }} 天</span>
         </div>
-        <div class="purchase-item">
-          <span class="purchase-label">预计可用天数：</span>
-          <span class="purchase-value">{{ calculateAvailableDays(selectedWarning) }} 天</span>
+        <div class="detail-item">
+          <span class="detail-label">库存趋势：</span>
+          <div class="detail-chart">
+            <div class="prediction-chart">
+              <div 
+                v-for="(pred, index) in selectedWarning.predictions.slice(0, 7)" 
+                :key="index"
+                class="prediction-bar"
+                :style="{ height: getBarHeight(pred.predictedStock) + 'px', backgroundColor: getBarColor(pred.predictedStock) }"
+                :title="`${pred.date}: ${pred.predictedStock}kg`"
+              ></div>
+            </div>
+            <div class="chart-dates">
+              <span v-for="(pred, index) in selectedWarning.predictions.slice(0, 7)" :key="index" class="date-label">
+                {{ pred.date.slice(5) }}
+              </span>
+            </div>
+          </div>
         </div>
       </div>
       <template #footer>
         <span class="dialog-footer">
           <el-button 
             size="large" 
-            @click="purchaseDialogVisible = false"
+            @click="detailDialogVisible = false"
             class="modern-button"
           >
             <el-icon><Close /></el-icon>
@@ -238,7 +246,7 @@ export default {
     const currentPage = ref(1)
     const pageSize = ref(10)
     const totalWarnings = ref(0)
-    const purchaseDialogVisible = ref(false)
+    const detailDialogVisible = ref(false)
     const selectedWarning = ref(null)
     
     // 导出相关变量
@@ -295,20 +303,10 @@ export default {
       return '#67c23a'
     }
     
-    // 处理采购建议
-    const handlePurchase = (warning) => {
+    // 处理详情
+    const handleDetail = (warning) => {
       selectedWarning.value = warning
-      purchaseDialogVisible.value = true
-    }
-    
-    // 计算建议采购量
-    const calculateRecommendedPurchase = (warning) => {
-      // 建议至少采购7天的用量，并确保总库存不低于安全阈值
-      const sevenDaysConsumption = warning.avgDailyConsumption * 7
-      // 安全库存为当前库存的50%
-      const safetyStock = warning.currentStock * 0.5
-      const recommended = Math.max(sevenDaysConsumption, safetyStock)
-      return Math.ceil(recommended)
+      detailDialogVisible.value = true
     }
     
     // 计算预计可用天数
@@ -517,7 +515,7 @@ export default {
       currentPage,
       pageSize,
       totalWarnings,
-      purchaseDialogVisible,
+      detailDialogVisible,
       selectedWarning,
       exportDateRange,
       exportDialogVisible,
@@ -526,8 +524,7 @@ export default {
       getStockClass,
       getBarHeight,
       getBarColor,
-      handlePurchase,
-      calculateRecommendedPurchase,
+      handleDetail,
       calculateAvailableDays,
       handleSizeChange,
       handleCurrentChange,
@@ -610,14 +607,6 @@ export default {
   gap: 12px;
 }
 
-.modern-button {
-  transition: var(--transition-all);
-}
-
-.modern-button:hover {
-  transform: translateY(-1px);
-}
-
 .export-dropdown {
   margin-left: 8px;
 }
@@ -681,6 +670,99 @@ export default {
   display: flex;
   align-items: center;
   gap: var(--spacing-sm);
+}
+
+/* 详情对话框样式 */
+.detail-dialog {
+  border-radius: var(--border-radius-lg);
+  overflow: hidden;
+}
+
+.detail-content {
+  padding: 24px;
+}
+
+.detail-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 12px;
+  background-color: var(--background-light);
+  border-radius: var(--border-radius-md);
+}
+
+.detail-label {
+  font-weight: 600;
+  color: var(--text-secondary);
+  min-width: 100px;
+}
+
+.detail-value {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.detail-chart {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.chart-dates {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  gap: 2px;
+}
+
+.date-label {
+  flex: 1;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* 操作按钮样式 - 与项目管理一致 */
+.action-buttons {
+  display: flex;
+  gap: var(--spacing-xs);
+}
+
+.action-buttons .el-button {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  transition: var(--transition-all);
+  border-radius: var(--border-radius-md);
+  padding: 6px 12px;
+  font-size: 14px;
+}
+
+.action-buttons .el-button:hover {
+  transform: translateY(-1px);
+}
+
+.action-buttons .el-button--primary:hover {
+  color: var(--primary-color);
+}
+
+.action-buttons .el-button--danger:hover {
+  color: var(--danger-color);
+}
+
+.action-buttons .el-button--warning:hover {
+  color: var(--warning-color);
+}
+
+.modern-button {
+  transition: var(--transition-all);
+}
+
+.modern-button:hover {
+  transform: translateY(-1px);
 }
 
 /* 导出对话框样式 */
@@ -757,11 +839,6 @@ export default {
 .purchase-value {
   color: var(--text-primary);
   font-weight: 500;
-}
-
-.purchase-recommended {
-  color: var(--primary-color);
-  font-weight: 600;
 }
 
 /* 响应式设计 */

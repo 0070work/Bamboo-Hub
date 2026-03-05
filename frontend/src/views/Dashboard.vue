@@ -27,20 +27,20 @@
       </div>
     </div>
 
-    <!-- 每日报告摘要和材料分类区域（仅管理员可见） -->
+    <!-- 周报摘要和材料种类智能分析区域（仅管理员可见） -->
     <div class="report-category-grid" v-if="currentUser.role === 'admin'">
-      <!-- 每日报告摘要 - 左侧，占二分之一 -->
-      <div class="daily-report-container">
+      <!-- 周报摘要 - 左侧，占二分之一 -->
+      <div class="weekly-report-container">
         <el-card class="modern-card fixed-height-card">
           <template #header>
             <div class="card-header">
               <span class="card-title">
-                <el-icon><Calendar /></el-icon>
-                每日报告摘要
+                <el-icon><DataAnalysis /></el-icon>
+                周报摘要
               </span>
               <div class="header-actions">
                 <el-button 
-                  @click="goToDailyReport"
+                  @click="goToWeeklyReport"
                   class="modern-button primary"
                 >
                   <el-icon><Document /></el-icon>
@@ -49,7 +49,7 @@
               </div>
             </div>
           </template>
-          <div class="daily-report-content">
+          <div class="weekly-report-content">
             <div class="stat-grid">
               <el-card class="modern-stat-card">
                 <div class="stat-icon">
@@ -57,8 +57,8 @@
                 </div>
                 <div class="stat-content">
                   <div class="stat-title">入库数量</div>
-                  <div class="stat-value">{{ dailyReportData.totalInbound || 0 }}</div>
-                  <div class="stat-desc">今日入库</div>
+                  <div class="stat-value">{{ weeklyReportData.totalInbound || 0 }}</div>
+                  <div class="stat-desc">本周入库</div>
                 </div>
               </el-card>
               <el-card class="modern-stat-card">
@@ -67,8 +67,8 @@
                 </div>
                 <div class="stat-content">
                   <div class="stat-title">出库数量</div>
-                  <div class="stat-value">{{ dailyReportData.totalOutbound || 0 }}</div>
-                  <div class="stat-desc">今日出库</div>
+                  <div class="stat-value">{{ weeklyReportData.totalOutbound || 0 }}</div>
+                  <div class="stat-desc">本周出库</div>
                 </div>
               </el-card>
               <el-card class="modern-stat-card">
@@ -77,8 +77,8 @@
                 </div>
                 <div class="stat-content">
                   <div class="stat-title">库存净变</div>
-                  <div class="stat-value">{{ dailyReportData.totalStockChange || 0 }}</div>
-                  <div class="stat-desc">入库-出库</div>
+                  <div class="stat-value">{{ weeklyReportData.totalStockChange || 0 }}</div>
+                  <div class="stat-desc">入库 - 出库</div>
                 </div>
               </el-card>
               <el-card class="modern-stat-card">
@@ -87,7 +87,7 @@
                 </div>
                 <div class="stat-content">
                   <div class="stat-title">待审批</div>
-                  <div class="stat-value">{{ dailyReportData.pendingApplications || 0 }}</div>
+                  <div class="stat-value">{{ weeklyReportData.pendingApplications || 0 }}</div>
                   <div class="stat-desc">待处理申请</div>
                 </div>
               </el-card>
@@ -101,11 +101,7 @@
         <el-card class="chart-card fixed-height-card">
           <template #header>
             <div class="chart-header">
-              <span class="chart-title">材料分类</span>
-              <el-button size="small" type="text" class="chart-action">
-                <el-icon><Download /></el-icon>
-                <span>导出</span>
-              </el-button>
+              <span class="chart-title">材料智能分析</span>
             </div>
           </template>
           <div ref="categoryChartRef" class="chart-container"></div>
@@ -150,120 +146,30 @@
 
     <!-- 图表和数据区域 -->
     <div class="charts-grid">
-      <!-- AI库存预测图表 -->
-      <el-card class="chart-card">
+      <!-- AI 库存预测图表（仅管理员可见） -->
+      <el-card class="chart-card" v-if="currentUser.role === 'admin'">
         <template #header>
           <div class="chart-header">
             <span class="chart-title">
-                <el-icon><TrendCharts /></el-icon>
-                {{ currentUser.role === 'admin' ? 'AI库存预测' : '材料库存状态' }}
-              </span>
+                  <el-icon><TrendCharts /></el-icon>
+                  AI 库存预测
+                </span>
           </div>
         </template>
         <div ref="chartRef" class="chart-wrapper"></div>
       </el-card>
 
-      <!-- 快捷操作 - 改为每日报告摘要的形式 -->
-      <el-card class="chart-card quick-actions-card">
+      <!-- 预警信息（仅管理员可见）- 放在AI库存预测右边 -->
+      <el-card class="warning-card" v-if="currentUser.role === 'admin'">
         <template #header>
           <div class="chart-header">
             <span class="chart-title">
-              <el-icon><Operation /></el-icon>
-              快捷操作
+              <el-icon><Warning /></el-icon>
+              预警信息
             </span>
-          </div>
-        </template>
-        <div class="quick-actions-grid">
-          <div
-            v-for="action in userQuickActions"
-            :key="action.key"
-            class="quick-action-item"
-            :class="`action-${action.type}`"
-            @click="handleQuickAction(action)"
-          >
-            <div class="quick-action-icon">
-              <el-icon v-if="action.icon === 'Plus'">
-                <Plus />
-              </el-icon>
-              <el-icon v-else-if="action.icon === 'Check'">
-                <Check />
-              </el-icon>
-              <el-icon v-else-if="action.icon === 'Edit'">
-                <Edit />
-              </el-icon>
-              <el-icon v-else-if="action.icon === 'Document'">
-                <Document />
-              </el-icon>
-              <el-icon v-else-if="action.icon === 'TrendCharts'">
-                <TrendCharts />
-              </el-icon>
-              <el-icon v-else-if="action.icon === 'User'">
-                <User />
-              </el-icon>
-              <el-icon v-else-if="action.icon === 'Tickets'">
-                <Tickets />
-              </el-icon>
-            </div>
-            <div class="quick-action-content">
-              <div class="quick-action-title">{{ action.title }}</div>
-            </div>
-          </div>
-        </div>
-      </el-card>
-
-      <!-- 最近活动 -->
-      <el-card class="activity-card">
-        <template #header>
-          <div class="chart-header">
-            <span class="chart-title">{{ currentUser.role === 'admin' ? '最近活动' : '我的活动' }}</span>
-            <el-button size="small" type="text" class="chart-action">
-              <span>{{ currentUser.role === 'admin' ? '查看全部' : '查看详情' }}</span>
-              <el-icon><ArrowRight /></el-icon>
-            </el-button>
-          </div>
-        </template>
-        <div class="activity-list">
-          <div
-            v-for="activity in userActivities"
-            :key="activity.id"
-            class="activity-item"
-            :class="`activity-${activity.type}`"
-          >
-            <div class="activity-icon">
-              <el-icon v-if="activity.icon === 'Check'">
-                <Check />
-              </el-icon>
-              <el-icon v-else-if="activity.icon === 'Plus'">
-                <Plus />
-              </el-icon>
-              <el-icon v-else-if="activity.icon === 'Delete'">
-                <Delete />
-              </el-icon>
-              <el-icon v-else-if="activity.icon === 'Warning'">
-                <Warning />
-              </el-icon>
-            </div>
-            <div class="activity-content">
-              <div class="activity-title">{{ activity.title }}</div>
-              <div class="activity-desc">{{ activity.description }}</div>
-              <div class="activity-time">{{ activity.time }}</div>
-            </div>
-            <div class="activity-status" v-if="activity.status">
-              <el-tag :type="activity.statusType" size="small">{{ activity.status }}</el-tag>
-            </div>
-          </div>
-        </div>
-      </el-card>
-
-      <!-- 预警信息 -->
-      <el-card class="warning-card">
-        <template #header>
-          <div class="chart-header">
-            <span class="chart-title">{{ currentUser.role === 'admin' ? '预警信息' : '我的预警' }}</span>
             <el-badge :value="userWarnings.length" :max="99" class="warning-badge">
               <el-button size="small" type="text" class="chart-action">
-                <el-icon><Warning /></el-icon>
-                <span>{{ currentUser.role === 'admin' ? '全部预警' : '查看详情' }}</span>
+                <span>全部预警</span>
               </el-button>
             </el-badge>
           </div>
@@ -284,7 +190,7 @@
             </div>
             <div class="warning-actions">
               <el-button size="small" type="text" @click="handleWarningAction(warning)">
-                <span>{{ currentUser.role === 'admin' ? '处理' : '查看' }}</span>
+                <span>处理</span>
                 <el-icon><ArrowRight /></el-icon>
               </el-button>
             </div>
@@ -294,6 +200,101 @@
           </div>
         </div>
       </el-card>
+
+      <!-- 快捷操作和最近活动 - 同一行显示 -->
+      <div class="actions-activity-row">
+        <!-- 快捷操作 -->
+        <el-card class="chart-card quick-actions-card">
+          <template #header>
+            <div class="chart-header">
+              <span class="chart-title">
+                <el-icon><Operation /></el-icon>
+                快捷操作
+              </span>
+            </div>
+          </template>
+          <div class="quick-actions-grid">
+            <div
+              v-for="action in userQuickActions"
+              :key="action.key"
+              class="quick-action-item"
+              :class="`action-${action.type}`"
+              @click="handleQuickAction(action)"
+            >
+              <div class="quick-action-icon">
+                <el-icon v-if="action.icon === 'Plus'">
+                  <Plus />
+                </el-icon>
+                <el-icon v-else-if="action.icon === 'Check'">
+                  <Check />
+                </el-icon>
+                <el-icon v-else-if="action.icon === 'Edit'">
+                  <Edit />
+                </el-icon>
+                <el-icon v-else-if="action.icon === 'Document'">
+                  <Document />
+                </el-icon>
+                <el-icon v-else-if="action.icon === 'TrendCharts'">
+                  <TrendCharts />
+                </el-icon>
+                <el-icon v-else-if="action.icon === 'User'">
+                  <User />
+                </el-icon>
+                <el-icon v-else-if="action.icon === 'Tickets'">
+                  <Tickets />
+                </el-icon>
+              </div>
+              <div class="quick-action-content">
+                <div class="quick-action-title">{{ action.title }}</div>
+              </div>
+            </div>
+          </div>
+        </el-card>
+
+        <!-- 最近活动 -->
+        <el-card class="activity-card">
+          <template #header>
+            <div class="chart-header">
+              <span class="chart-title">{{ currentUser.role === 'admin' ? '最近活动' : '我的活动' }}</span>
+              <el-button size="small" type="text" class="chart-action">
+                <span>{{ currentUser.role === 'admin' ? '查看全部' : '查看详情' }}</span>
+                <el-icon><ArrowRight /></el-icon>
+              </el-button>
+            </div>
+          </template>
+          <div class="activity-list">
+            <div
+              v-for="activity in userActivities"
+              :key="activity.id"
+              class="activity-item"
+              :class="`activity-${activity.type}`"
+            >
+              <div class="activity-icon">
+                <el-icon v-if="activity.icon === 'Check'">
+                  <Check />
+                </el-icon>
+                <el-icon v-else-if="activity.icon === 'Plus'">
+                  <Plus />
+                </el-icon>
+                <el-icon v-else-if="activity.icon === 'Delete'">
+                  <Delete />
+                </el-icon>
+                <el-icon v-else-if="activity.icon === 'Warning'">
+                  <Warning />
+                </el-icon>
+              </div>
+              <div class="activity-content">
+                <div class="activity-title">{{ activity.title }}</div>
+                <div class="activity-desc">{{ activity.description }}</div>
+                <div class="activity-time">{{ activity.time }}</div>
+              </div>
+              <div class="activity-status" v-if="activity.status">
+                <el-tag :type="activity.statusType" size="small">{{ activity.status }}</el-tag>
+              </div>
+            </div>
+          </div>
+        </el-card>
+      </div>
     </div>
   </div>
 </template>
@@ -302,8 +303,8 @@
 import { ref, onMounted, computed, nextTick, markRaw } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { getAdminStats, getMaterialInventoryStats, getInventoryWarnings } from '@/api/dashboard'
-import { getDailyReport } from '@/api/dailyReport'
+import { getAdminStats, getMaterialInventoryStats, getInventoryWarnings, getMaterialCategoryStats } from '@/api/dashboard'
+import { getWeeklyReport } from '@/api/dailyReport'
 // 导入Element Plus图标组件
 import * as ElIcons from '@element-plus/icons-vue'
 
@@ -398,7 +399,8 @@ export default {
     // 数据
     const dashboardStats = ref({})
     const materialInventoryStats = ref({})
-    const dailyReportData = ref({})
+    const weeklyReportData = ref({})
+    const materialCategoryStats = ref([])
     
     // 图表标题
     const chartTitle = computed(() => {
@@ -512,15 +514,17 @@ export default {
       {
         id: 1,
         title: '库存不足',
-        description: 'PLA材料库存低于预警阈值',
+        description: 'PLA 材料库存低于预警阈值',
         level: 'warning',
+        type: 'inventory',
         icon: 'Warning'
       },
       {
         id: 2,
         title: '材料过期',
-        description: 'ABS材料已过期，请注意检查',
+        description: 'ABS 材料已过期，请注意检查',
         level: 'danger',
+        type: 'expiry',
         icon: 'Warning'
       }
     ])
@@ -685,12 +689,33 @@ export default {
     
     // 处理预警操作
     const handleWarningAction = (warning) => {
-      ElMessage.info(`处理预警: ${warning.title}`)
+      // 根据预警类型跳转到对应页面
+      if (warning.type === 'inventory') {
+        // 库存预警跳转到库存预警页面
+        router.push('/inventory/warnings')
+      } else if (warning.type === 'expiry') {
+        // 过期预警跳转到过期预警页面
+        router.push('/materials/expiry-warning')
+      } else if (warning.level === 'danger') {
+        // 危险级别预警默认跳转到过期预警
+        router.push('/materials/expiry-warning')
+      } else {
+        // 其他预警跳转到库存预警
+        router.push('/inventory/warnings')
+      }
     }
     
     // 跳转到每日报告页面
-    const goToDailyReport = () => {
+    const goToWeeklyReport = () => {
       router.push('/daily-report')
+    }
+    
+    // 获取一周的开始日期（周一）
+    function getWeekStart(date) {
+      const d = new Date(date)
+      const day = d.getDay()
+      const diff = d.getDate() - day + (day === 0 ? -6 : 1)
+      return new Date(d.setDate(diff)).toISOString().split('T')[0]
     }
     
     // 初始化AI预测图表
@@ -892,17 +917,8 @@ export default {
     const updateCategoryChart = () => {
       if (!categoryChart) return
       
-      // 计算总数值
-      const totalValue = 35 + 25 + 15 + 15 + 10
-      
-      // 准备带有百分比的数据
-      const chartData = [
-        { value: 35, name: 'PLA', percent: ((35 / totalValue) * 100).toFixed(1), itemStyle: { color: '#059669' } },
-        { value: 25, name: 'ABS', percent: ((25 / totalValue) * 100).toFixed(1), itemStyle: { color: '#F97316' } },
-        { value: 15, name: 'PETG', percent: ((15 / totalValue) * 100).toFixed(1), itemStyle: { color: '#0D9488' } },
-        { value: 15, name: 'TPU', percent: ((15 / totalValue) * 100).toFixed(1), itemStyle: { color: '#8B5CF6' } },
-        { value: 10, name: '其他', percent: ((10 / totalValue) * 100).toFixed(1), itemStyle: { color: '#64748B' } }
-      ]
+      // 使用真实数据
+      const chartData = materialCategoryStats.value || []
       
       const option = {
         tooltip: {
@@ -926,9 +942,15 @@ export default {
             fontSize: 14,
             fontWeight: 'bold'
           },
+          // 禁用图例的点击筛选功能
+          selectedMode: false,
+          // 自定义图例显示格式：材料类型（库存量 kg，占比%）
           formatter: function(name) {
             const item = chartData.find(item => item.name === name)
-            return item ? `${name} (${item.percent}%)` : name
+            if (item) {
+              return `${name} (${item.value}kg, ${item.percent}%)`
+            }
+            return name
           }
         },
         series: [
@@ -1010,15 +1032,24 @@ export default {
           // 处理预警数据
         }
         
-        // 获取每日报告数据
-        const reportResponse = await getDailyReport(selectedDate.value)
+        // 获取周报数据（本周一到今天）
+        const weekStart = getWeekStart(new Date())
+        const today = new Date().toISOString().split('T')[0]
+        const reportResponse = await getWeeklyReport(weekStart, today)
         if (reportResponse.code === 200) {
-          dailyReportData.value = reportResponse.data
+          weeklyReportData.value = reportResponse.data
+        }
+        
+        // 获取材料分类数据
+        const categoryResponse = await getMaterialCategoryStats()
+        if (categoryResponse.code === 200) {
+          materialCategoryStats.value = categoryResponse.data
         }
         
         // 更新图表
         nextTick(() => {
           updateChart()
+          updateCategoryChart()
           if (categoryChart) categoryChart.resize()
         })
         
@@ -1044,7 +1075,7 @@ export default {
       chartRef,
       categoryChartRef,
       chartTitle,
-      dailyReportData,
+      weeklyReportData,
       overviewCards,
       userOverviewCards,
       recentActivities,
@@ -1058,7 +1089,7 @@ export default {
       refreshData,
       handleQuickAction,
       handleWarningAction,
-      goToDailyReport,
+      goToWeeklyReport,
       TrendingUpIcon,
       TrendingDownIcon
     }
@@ -1112,7 +1143,7 @@ export default {
   margin-bottom: 32px;
 }
 
-.daily-report-container {
+.weekly-report-container {
   margin-bottom: 0;
 }
 
@@ -1316,7 +1347,6 @@ export default {
 .charts-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  grid-template-rows: auto auto;
   gap: 20px;
   margin-bottom: 32px;
 }
@@ -1327,20 +1357,28 @@ export default {
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
 }
 
+/* 快捷操作和活动同行布局 */
+.actions-activity-row {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
 .activity-card {
-  grid-column: 1;
-  grid-row: 2;
   border-radius: 12px;
   border: none;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
 }
 
 .warning-card {
-  grid-column: 2;
-  grid-row: 2;
   border-radius: 12px;
   border: none;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.full-width-card {
+  grid-column: 1 / -1;
 }
 
 .chart-header {

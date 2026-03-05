@@ -31,3 +31,11 @@ export function predictInventory(materialId) {
     method: 'get'
   })
 }
+
+// 获取材料分类统计数据
+export function getMaterialCategoryStats() {
+  return request({
+    url: '/dashboard/material-category-stats',
+    method: 'get'
+  })
+}

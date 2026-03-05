@@ -19,24 +19,95 @@
               v-model="form.materialId" 
               placeholder="请选择材料" 
               filterable
+              remote
+              :remote-method="searchMaterials"
+              :loading="materialLoading"
               size="large"
               class="form-select"
             >
               <el-option
-                v-for="material in materials"
+                v-for="material in materialOptions"
                 :key="material.id"
                 :label="material.name"
                 :value="material.id"
               >
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span style="font-weight: bold;">{{ material.name }}</span>
+                  <div style="font-size: 12px; color: #8492a6;">
+                    <span v-if="material.type">{{ material.type }}</span>
+                    <span v-if="material.color" style="margin: 0 4px;">|</span>
+                    <span v-if="material.color">{{ material.color }}</span>
+                    <span v-if="material.brand" style="margin: 0 4px;">|</span>
+                    <span v-if="material.brand">{{ material.brand }}</span>
+                    <span style="margin: 0 4px;">|</span>
+                    库存：{{ material.stockQuantity || 0 }}kg
+                  </div>
+                </div>
               </el-option>
             </el-select>
           </el-form-item>
-          
+        </div>
+        
+        <div class="form-row">
+          <el-form-item label="批次" prop="batchId" class="form-item">
+            <el-select 
+              v-model="form.batchId" 
+              placeholder="请选择批次（可选，不选则创建新批次）" 
+              filterable
+              clearable
+              remote
+              :remote-method="searchBatches"
+              :loading="batchLoading"
+              size="large"
+              class="form-select"
+              @change="onBatchChange"
+            >
+              <el-option
+                v-for="batch in batchOptions"
+                :key="batch.id"
+                :label="batch.batchNumber"
+                :value="batch.id"
+              >
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span style="font-weight: bold;">{{ batch.batchNumber }}</span>
+                  <div style="font-size: 12px; color: #8492a6;">
+                    <span>有效期：{{ batch.expiryDate || '无' }}</span>
+                    <span style="margin: 0 4px;">|</span>
+                    <span>库存：{{ batch.quantity || 0 }}kg</span>
+                  </div>
+                </div>
+              </el-option>
+            </el-select>
+            <div v-if="!form.batchId" class="batch-hint">
+              <el-alert
+                title="不选择批次将创建新批次"
+                type="info"
+                :closable="false"
+                show-icon
+              />
+            </div>
+          </el-form-item>
+        </div>
+        
+        <div class="form-row">
+          <el-form-item label="数量" prop="quantity" class="form-item">
+            <el-input-number 
+              v-model="form.quantity" 
+              :min="0" 
+              placeholder="请输入数量"
+              size="large"
+              class="form-input-number"
+            />
+          </el-form-item>
+        </div>
+        
+        <div class="form-row">
           <el-form-item label="项目" prop="projectId" class="form-item">
             <el-select 
               v-model="form.projectId" 
-              placeholder="请选择项目" 
+              placeholder="请选择项目（可选）" 
               filterable
+              clearable
               size="large"
               class="form-select"
             >
@@ -60,16 +131,6 @@
               <el-radio label="in" class="radio-item">入库</el-radio>
               <el-radio label="out" class="radio-item">出库</el-radio>
             </el-radio-group>
-          </el-form-item>
-          
-          <el-form-item label="数量" prop="quantity" class="form-item">
-            <el-input-number 
-              v-model="form.quantity" 
-              :min="0" 
-              placeholder="请输入数量"
-              size="large"
-              class="form-input-number"
-            />
           </el-form-item>
         </div>
         
@@ -119,8 +180,9 @@ import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { addInventory } from '@/api/inventory'
-import { getMaterialList } from '@/api/material'
+import { getMaterialStockList } from '@/api/material'
 import { getProjectList } from '@/api/project'
+import { getInventoryBatchList } from '@/api/inventory'
 import { Plus, Check, Close } from '@element-plus/icons-vue'
 
 export default {
@@ -131,12 +193,16 @@ export default {
     const submitLoading = ref(false)
     
     // 材料和项目列表
-    const materials = ref([])
+    const materialOptions = ref([])
+    const batchOptions = ref([])
     const projects = ref([])
+    const materialLoading = ref(false)
+    const batchLoading = ref(false)
     
     // 表单数据
     const form = reactive({
       materialId: null,
+      batchId: null,
       projectId: null,
       // 默认为入库
       type: 'in',
@@ -151,11 +217,11 @@ export default {
         { required: true, message: '请选择材料', trigger: 'change' }
       ],
       projectId: [
-        { required: true, message: '请选择项目', trigger: 'change' }
+        { required: false, trigger: 'change' }  // 项目改为可选
       ],
       quantity: [
         { required: true, message: '请输入数量', trigger: 'blur' },
-        { type: 'number', min: 0.01, message: '数量必须大于0', trigger: 'blur' }
+        { type: 'number', min: 0.01, message: '数量必须大于 0', trigger: 'blur' }
       ]
     }
     
@@ -165,7 +231,12 @@ export default {
         if (valid) {
           submitLoading.value = true
           try {
-            const response = await addInventory(form)
+            // 将类型从 'in'/'out' 转换为 '入库'/'出库'
+            const submitData = {
+              ...form,
+              type: form.type === 'in' ? '入库' : '出库'
+            }
+            const response = await addInventory(submitData)
             if (response.code === 200) {
               ElMessage.success('新增成功')
               router.push('/inventory')
@@ -184,12 +255,71 @@ export default {
     // 获取材料列表
     const fetchMaterials = async () => {
       try {
-        const response = await getMaterialList({ page: 1, limit: 1000 })
+        const response = await getMaterialStockList({ page: 1, limit: 1000 })
         if (response.code === 200) {
-          materials.value = response.data
+          materialOptions.value = response.data.map(item => ({
+            id: item.id,
+            name: item.name,
+            type: item.type,
+            color: item.color,
+            brand: item.brand,
+            stockQuantity: item.stockQuantity || 0
+          }))
         }
       } catch (error) {
         ElMessage.error('获取材料列表失败')
+      }
+    }
+
+    // 搜索材料
+    const searchMaterials = async (query) => {
+      materialLoading.value = true
+      try {
+        const response = await getMaterialStockList({ page: 1, limit: 100, keyword: query || '' })
+        if (response.code === 200) {
+          materialOptions.value = response.data.map(item => ({
+            id: item.id,
+            name: item.name,
+            type: item.type,
+            color: item.color,
+            brand: item.brand,
+            stockQuantity: item.stockQuantity || 0
+          }))
+        }
+      } catch (error) {
+        ElMessage.error('搜索材料失败')
+      } finally {
+        materialLoading.value = false
+      }
+    }
+    
+    // 搜索批次
+    const searchBatches = async (query) => {
+      batchLoading.value = true
+      try {
+        const response = await getInventoryBatchList({ page: 1, limit: 100, batchNumber: query || '' })
+        if (response.code === 200) {
+          batchOptions.value = response.data.map(item => ({
+            id: item.id,
+            batchNumber: item.batchNumber,
+            expiryDate: item.expiryDate,
+            quantity: item.quantity
+          }))
+        }
+      } catch (error) {
+        ElMessage.error('搜索批次失败')
+      } finally {
+        batchLoading.value = false
+      }
+    }
+    
+    // 批次变更时
+    const onBatchChange = (batchId) => {
+      if (batchId) {
+        const selectedBatch = batchOptions.value.find(batch => batch.id === batchId)
+        if (selectedBatch) {
+          ElMessage.success(`已选择批次：${selectedBatch.batchNumber}`)
+        }
       }
     }
     
@@ -219,12 +349,18 @@ export default {
     return {
       formRef,
       submitLoading,
-      materials,
+      materialOptions,
+      batchOptions,
       projects,
+      materialLoading,
+      batchLoading,
       form,
       rules,
       handleSubmit,
       handleCancel,
+      searchMaterials,
+      searchBatches,
+      onBatchChange,
       Plus,
       Check,
       Close
@@ -348,9 +484,14 @@ export default {
   }
   
   .submit-button,
-  .cancel-button {
-    width: 100%;
-    justify-content: center;
-  }
+.cancel-button {
+  width: 100%;
+  justify-content: center;
+}
+}
+
+.batch-hint {
+  margin-top: 8px;
+  width: 100%;
 }
 </style>

@@ -50,3 +50,20 @@ export function getMaterialTypes() {
     method: 'get'
   })
 }
+
+// 获取材料库存列表（包含库存数量）
+export function getMaterialStockList(params) {
+  return request({
+    url: '/material/stock/list',
+    method: 'get',
+    params
+  })
+}
+
+// 获取材料库存数量
+export function getMaterialStock(materialId) {
+  return request({
+    url: `/material/stock/${materialId}`,
+    method: 'get'
+  })
+}

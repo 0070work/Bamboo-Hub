@@ -50,7 +50,8 @@
               </el-input>
             </el-form-item>
             
-            <!-- 验证码输入框 -->
+            <!-- 验证码输入框（已禁用） -->
+            <!--
             <el-form-item prop="captcha" class="captcha-item">
               <el-input 
                 v-model="loginForm.captcha" 
@@ -77,6 +78,7 @@
                 </el-icon>
               </div>
             </el-form-item>
+            -->
             
             <el-form-item>
               <el-button 
@@ -171,11 +173,12 @@ export default {
       ],
       password: [
         { required: true, message: '请输入密码', trigger: 'blur' }
-      ],
-      captcha: [
-        { required: true, message: '请输入验证码', trigger: 'blur' },
-        { len: 4, message: '验证码为4位数字', trigger: 'blur' }
       ]
+      // 验证码校验已禁用
+      // captcha: [
+      //   { required: true, message: '请输入验证码', trigger: 'blur' },
+      //   { len: 4, message: '验证码为4位数字', trigger: 'blur' }
+      // ]
     }
     
     const forgotPasswordRules = {

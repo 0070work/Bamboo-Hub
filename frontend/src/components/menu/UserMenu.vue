@@ -6,7 +6,7 @@
   </el-menu-item>
   <el-menu-item index="/my-applications">
     <el-icon><Tickets /></el-icon>
-    <span>我的耗材申请</span>
+    <span>耗材申请</span>
   </el-menu-item>
 </template>
 

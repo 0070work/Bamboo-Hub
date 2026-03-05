@@ -26,12 +26,15 @@
               :remote-method="searchMaterials"
               :loading="materialLoading"
               class="modern-select"
+              @change="onMaterialChange"
             >
               <el-option 
                 v-for="item in materialOptions" 
                 :key="item.id" 
                 :label="item.name" 
                 :value="item.id">
+                <span style="float: left">{{ item.name }}</span>
+                <span style="float: right; color: #8492a6; font-size: 13px">库存：{{ item.stockQuantity }}kg</span>
               </el-option>
             </el-select>
           </el-form-item>
@@ -40,33 +43,18 @@
             <el-input-number 
               v-model="form.quantity" 
               :min="1" 
+              :max="currentMaterialStock"
               placeholder="请输入申请数量"
               class="modern-input-number"
             ></el-input-number>
+            <div v-if="currentMaterialStock > 0" class="stock-hint">
+              当前材料可用库存：{{ currentMaterialStock }}kg
+            </div>
           </el-form-item>
           
           <!-- 单位已统一为kg，无需选择 -->
           <input type="hidden" v-model="form.unit" value="kg" />
-          
-          <el-form-item label="供应商" prop="supplierId" class="form-item">
-            <el-select 
-              v-model="form.supplierId" 
-              placeholder="请选择供应商" 
-              filterable
-              remote
-              :remote-method="searchSuppliers"
-              :loading="supplierLoading"
-              class="modern-select"
-            >
-              <el-option 
-                v-for="item in supplierOptions" 
-                :key="item.id" 
-                :label="item.name" 
-                :value="item.id">
-              </el-option>
-            </el-select>
-          </el-form-item>
-          
+
           <el-form-item label="项目名称" prop="projectId" class="form-item">
             <el-select 
               v-model="form.projectId" 
@@ -125,8 +113,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 
 import { addApplication } from '@/api/application'
-import { getMaterialList } from '@/api/material'
-import { getSupplierList } from '@/api/supplier'
+import { getMaterialStockList } from '@/api/material'
 import { getProjectList } from '@/api/project'
 
 export default {
@@ -138,20 +125,20 @@ export default {
     
     // 下拉选项数据
     const materialOptions = ref([])
-    const supplierOptions = ref([])
     const projectOptions = ref([])
     const materialLoading = ref(false)
-    const supplierLoading = ref(false)
     const projectLoading = ref(false)
     
-    // 表单数据
+    // 当前选中材料的库存
+    const currentMaterialStock = ref(0)
+    
+    // 表单数据 - 与 material_application 表字段对应
     const form = reactive({
-      materialId: '',
-      quantity: 1,
-      unit: 'kg',
-      supplierId: '',
-      projectId: '',
-      reason: ''
+      materialId: '',      // 材料 ID
+      quantity: 1,         // 申请数量
+      unit: 'kg',          // 单位
+      projectId: '',       // 项目 ID
+      reason: ''           // 申请理由 (对应 application_reason)
     })
     
     // 表单验证规则
@@ -163,9 +150,6 @@ export default {
         { required: true, message: '请输入申请数量', trigger: 'blur' }
       ],
 
-      supplierId: [
-        { required: true, message: '请选择供应商', trigger: 'change' }
-      ],
       projectId: [
         { required: true, message: '请选择项目', trigger: 'change' }
       ],
@@ -178,11 +162,12 @@ export default {
     const searchMaterials = async (query) => {
       materialLoading.value = true
       try {
-        const response = await getMaterialList({ page: 1, limit: 100, name: query })
+        const response = await getMaterialStockList({ page: 1, limit: 100, keyword: query })
         if (response.code === 200) {
           materialOptions.value = response.data.map(item => ({
             id: item.id,
-            name: `${item.name} - ${item.type} - ${item.color} - ${item.brand}`
+            name: `${item.name} - ${item.type} - ${item.color} - ${item.brand}`,
+            stockQuantity: item.stockQuantity || 0
           }))
         }
       } catch (error) {
@@ -192,21 +177,15 @@ export default {
       }
     }
     
-    // 搜索供应商
-    const searchSuppliers = async (query) => {
-      supplierLoading.value = true
-      try {
-        const response = await getSupplierList({ page: 1, limit: 100, name: query })
-        if (response.code === 200) {
-          supplierOptions.value = response.data.map(item => ({
-            id: item.id,
-            name: item.name
-          }))
-        }
-      } catch (error) {
-        console.error('获取供应商列表失败:', error)
-      } finally {
-        supplierLoading.value = false
+    // 材料选择变更时
+    const onMaterialChange = (materialId) => {
+      // 找到选中的材料
+      const selectedMaterial = materialOptions.value.find(item => item.id === materialId)
+      if (selectedMaterial) {
+        currentMaterialStock.value = selectedMaterial.stockQuantity
+
+        // 重置数量选择
+        form.quantity = 1
       }
     }
     
@@ -258,7 +237,6 @@ export default {
     // 组件挂载时加载默认数据
     onMounted(() => {
       searchMaterials('')
-      searchSuppliers('')
       searchProjects('')
     })
     
@@ -266,15 +244,14 @@ export default {
       formRef,
       submitLoading,
       materialOptions,
-      supplierOptions,
       projectOptions,
       materialLoading,
-      supplierLoading,
       projectLoading,
+      currentMaterialStock,
       form,
       rules,
       searchMaterials,
-      searchSuppliers,
+      onMaterialChange,
       searchProjects,
       handleSubmit,
       handleCancel
@@ -288,5 +265,16 @@ export default {
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+
+.stock-hint {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #67C23A;
+  line-height: 1.5;
+}
+
+.stock-hint.warning {
+  color: #E6A23C;
 }
 </style>

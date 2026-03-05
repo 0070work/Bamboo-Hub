@@ -11,6 +11,18 @@ export function getDailyReport(date) {
   })
 }
 
+// 获取周报（周期报告）
+export function getWeeklyReport(startDate, endDate) {
+  return request({
+    url: '/daily-report/weekly',
+    method: 'get',
+    params: {
+      startDate,
+      endDate
+    }
+  })
+}
+
 // 获取日期范围内的报告
 export function getDailyReportRange(startDate, endDate) {
   return request({

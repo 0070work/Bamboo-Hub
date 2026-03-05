@@ -52,26 +52,16 @@
           </el-form-item>
           
           <el-form-item label="直径(mm)" prop="diameter" class="form-item">
-            <el-input-number 
-              v-model="form.diameter" 
-              :min="0" 
-              :precision="2" 
-              controls-position="right" 
+            <el-input-number
+              v-model="form.diameter"
+              :min="0"
+              :precision="2"
+              controls-position="right"
               size="large"
               style="width: 100%"
             />
           </el-form-item>
-          
-          <el-form-item label="库存数量" prop="stockQuantity" class="form-item">
-            <el-input-number 
-              v-model="form.stockQuantity" 
-              :min="0" 
-              controls-position="right" 
-              size="large"
-              style="width: 100%"
-            />
-          </el-form-item>
-          
+
           <el-form-item label="单价" prop="unitPrice" class="form-item">
             <el-input-number 
               v-model="form.unitPrice" 
@@ -83,39 +73,11 @@
             />
           </el-form-item>
           
-          <el-form-item label="供应商ID" prop="supplierId" class="form-item">
+          <el-form-item label="供应商 ID" prop="supplierId" class="form-item">
             <el-input-number 
               v-model="form.supplierId" 
               :min="0" 
               controls-position="right" 
-              size="large"
-              style="width: 100%"
-            />
-          </el-form-item>
-          
-          <el-form-item label="批次号" prop="batchNumber" class="form-item">
-            <el-input v-model="form.batchNumber" placeholder="请输入批次号" size="large" />
-          </el-form-item>
-          
-          <el-form-item label="生产日期" prop="productionDate" class="form-item">
-            <el-date-picker
-              v-model="form.productionDate"
-              type="date"
-              placeholder="选择生产日期"
-              format="YYYY-MM-DD"
-              value-format="YYYY-MM-DD"
-              size="large"
-              style="width: 100%"
-            />
-          </el-form-item>
-          
-          <el-form-item label="有效期" prop="expiryDate" class="form-item">
-            <el-date-picker
-              v-model="form.expiryDate"
-              type="date"
-              placeholder="选择有效期"
-              format="YYYY-MM-DD"
-              value-format="YYYY-MM-DD"
               size="large"
               style="width: 100%"
             />
@@ -180,15 +142,11 @@ export default {
       weight: 0,
       meltingPoint: null,
       diameter: null,
-      stockQuantity: 0,
       unitPrice: 0,
       supplierId: null,
-      description: '',
-      batchNumber: '',
-      productionDate: '',
-      expiryDate: ''
+      description: ''
     })
-    
+
     const rules = {
       name: [
         { required: true, message: '请输入材料名称', trigger: 'blur' }
@@ -201,9 +159,6 @@ export default {
       ],
       diameter: [
         { required: false, message: '请输入直径', trigger: 'blur' }
-      ],
-      stockQuantity: [
-        { required: true, message: '请输入库存数量', trigger: 'blur' }
       ],
       unitPrice: [
         { required: true, message: '请输入单价', trigger: 'blur' }

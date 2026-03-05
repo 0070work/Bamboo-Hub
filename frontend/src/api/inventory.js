@@ -42,3 +42,21 @@ export function deleteInventory(id) {
     method: 'delete'
   })
 }
+
+// 获取库存批次列表
+export function getInventoryBatchList(params) {
+  return request({
+    url: '/inventory-batch/list',
+    method: 'get',
+    params
+  })
+}
+
+// 获取库存统计
+export function getInventoryStatistics(params) {
+  return request({
+    url: '/inventory/statistics',
+    method: 'get',
+    params
+  })
+}

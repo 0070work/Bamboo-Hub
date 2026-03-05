@@ -23,6 +23,7 @@ const InventoryList = () => import('@/views/admin/inventory/InventoryList.vue')
 const InventoryAdd = () => import('@/views/admin/inventory/InventoryAdd.vue')
 const InventoryEdit = () => import('@/views/admin/inventory/InventoryEdit.vue')
 const InventoryWarning = () => import('@/views/admin/inventory/InventoryWarning.vue')
+const InventoryStatistics = () => import('@/views/admin/inventory/InventoryStatistics.vue')
 const ProjectList = () => import('@/views/admin/project/ProjectList.vue')
 const ProjectAdd = () => import('@/views/admin/project/ProjectAdd.vue')
 const ProjectEdit = () => import('@/views/admin/project/ProjectEdit.vue')
@@ -157,6 +158,12 @@ const routes = [
         path: '/inventory/warnings',
         name: 'InventoryWarning',
         component: InventoryWarning,
+        meta: { requiresRole: 'admin' }
+      },
+      {
+        path: '/inventory/statistics',
+        name: 'InventoryStatistics',
+        component: InventoryStatistics,
         meta: { requiresRole: 'admin' }
       },
       // 材料过期预警路由

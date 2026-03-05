@@ -67,26 +67,26 @@
             style="width: 100%"
             class="modern-table"
           >
-            <el-table-column prop="id" label="ID" width="80" />
-            <el-table-column prop="name" label="材料名称" min-width="120" />
-            <el-table-column prop="type" label="类型" min-width="100" />
-            <el-table-column prop="batchNumber" label="批次号" min-width="120" />
-            <el-table-column prop="expiryDate" label="有效期" width="160">
+            <el-table-column prop="batch.id" label="批次 ID" width="80" />
+            <el-table-column prop="material.name" label="材料名称" min-width="120" />
+            <el-table-column prop="material.type" label="类型" min-width="100" />
+            <el-table-column prop="batch.batchNumber" label="批次号" min-width="120" />
+            <el-table-column prop="batch.expiryDate" label="有效期" width="160">
               <template #default="scope">
-                {{ scope.row.expiryDate || '-' }}
+                {{ scope.row.batch.expiryDate || '-' }}
               </template>
             </el-table-column>
             <el-table-column label="距离过期" width="120">
               <template #default="scope">
                 <el-tag 
-                  :type="getDaysToExpiryTagType(scope.row.expiryDate)"
+                  :type="getDaysToExpiryTagType(scope.row.batch.expiryDate)"
                   class="status-tag"
                 >
-                  {{ getDaysToExpiry(scope.row.expiryDate) }}
+                  {{ getDaysToExpiry(scope.row.batch.expiryDate) }}
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="stockQuantity" label="库存数量" min-width="100" />
+            <el-table-column prop="batch.quantity" label="批次库存" min-width="100" />
           </el-table>
           
           <!-- 分页 -->
@@ -107,7 +107,7 @@
         <el-tab-pane label="已过期" name="expired">
             <el-alert
               title="已过期的材料"
-              type="danger"
+              type="error"
               description="以下材料已过期，请立即处理"
               show-icon
               class="mb-20"
@@ -120,23 +120,23 @@
             style="width: 100%"
             class="modern-table"
           >
-            <el-table-column prop="id" label="ID" width="80" />
-            <el-table-column prop="name" label="材料名称" min-width="120" />
-            <el-table-column prop="type" label="类型" min-width="100" />
-            <el-table-column prop="batchNumber" label="批次号" min-width="120" />
-            <el-table-column prop="expiryDate" label="有效期" width="160">
+            <el-table-column prop="batch.id" label="批次 ID" width="80" />
+            <el-table-column prop="material.name" label="材料名称" min-width="120" />
+            <el-table-column prop="material.type" label="类型" min-width="100" />
+            <el-table-column prop="batch.batchNumber" label="批次号" min-width="120" />
+            <el-table-column prop="batch.expiryDate" label="有效期" width="160">
               <template #default="scope">
-                {{ scope.row.expiryDate || '-' }}
+                {{ scope.row.batch.expiryDate || '-' }}
               </template>
             </el-table-column>
             <el-table-column label="过期天数" width="120">
               <template #default="scope">
-                <el-tag type="danger" class="status-tag">
-                  已过期 {{ getDaysSinceExpiry(scope.row.expiryDate) }} 天
+                <el-tag type="error" class="status-tag">
+                  已过期 {{ getDaysSinceExpiry(scope.row.batch.expiryDate) }} 天
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="stockQuantity" label="库存数量" min-width="100" />
+            <el-table-column prop="batch.quantity" label="批次库存" min-width="100" />
           </el-table>
           
           <!-- 分页 -->
@@ -352,10 +352,10 @@ export default {
       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
       
       // 已过期
-      if (diffDays <= 0) return 'danger'
-      // 3天内过期
-      if (diffDays <= 3) return 'danger'
-      // 7天内过期
+      if (diffDays <= 0) return 'error'
+      // 3 天内过期
+      if (diffDays <= 3) return 'error'
+      // 7 天内过期
       if (diffDays <= 7) return 'warning'
       // 安全
       return 'success'
@@ -425,22 +425,22 @@ export default {
         
         // 准备导出数据
         const exportData = data.map(item => ({
-          ID: item.id,
-          '材料名称': item.name,
-          类型: item.type,
-          '批次号': item.batchNumber,
-          '有效期': item.expiryDate || '-',
-          '库存数量': item.stockQuantity,
-          '距离过期': tabName === 'expiring' ? getDaysToExpiry(item.expiryDate) : `已过期 ${getDaysSinceExpiry(item.expiryDate)} 天`
+          '批次 ID': item.batch.id,
+          '材料名称': item.material.name,
+          '类型': item.material.type,
+          '批次号': item.batch.batchNumber,
+          '有效期': item.batch.expiryDate || '-',
+          '批次库存': item.batch.quantity,
+          '距离过期': tabName === 'expiring' ? getDaysToExpiry(item.batch.expiryDate) : `已过期 ${getDaysSinceExpiry(item.batch.expiryDate)} 天`
         }))
         
         const headers = {
-          'ID': 'ID',
+          '批次 ID': '批次 ID',
           '材料名称': '材料名称',
           '类型': '类型',
           '批次号': '批次号',
           '有效期': '有效期',
-          '库存数量': '库存数量',
+          '批次库存': '批次库存',
           '距离过期': '距离过期'
         };
         exportExcelWithHeaders(exportData, filename.replace('.xlsx', ''), headers, 'Sheet1')
@@ -571,7 +571,7 @@ export default {
         endDate.setHours(23, 59, 59, 999);
         
         const filteredData = data.filter(item => {
-          const itemDate = new Date(item.expiryDate);
+          const itemDate = new Date(item.batch.expiryDate);
           return itemDate >= startDate && itemDate <= endDate;
         });
         
@@ -582,22 +582,22 @@ export default {
         
         // 准备导出数据
         const exportData = filteredData.map(item => ({
-          ID: item.id,
-          '材料名称': item.name,
-          类型: item.type,
-          '批次号': item.batchNumber,
-          '有效期': item.expiryDate || '-',
-          '库存数量': item.stockQuantity,
-          '距离过期': activeTab.value === 'expiring' ? getDaysToExpiry(item.expiryDate) : `已过期 ${getDaysSinceExpiry(item.expiryDate)} 天`
+          '批次 ID': item.batch.id,
+          '材料名称': item.material.name,
+          '类型': item.material.type,
+          '批次号': item.batch.batchNumber,
+          '有效期': item.batch.expiryDate || '-',
+          '批次库存': item.batch.quantity,
+          '距离过期': activeTab.value === 'expiring' ? getDaysToExpiry(item.batch.expiryDate) : `已过期 ${getDaysSinceExpiry(item.batch.expiryDate)} 天`
         }));
         
         const headers = {
-          'ID': 'ID',
+          '批次 ID': '批次 ID',
           '材料名称': '材料名称',
           '类型': '类型',
           '批次号': '批次号',
           '有效期': '有效期',
-          '库存数量': '库存数量',
+          '批次库存': '批次库存',
           '距离过期': '距离过期'
         };
         

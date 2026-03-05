@@ -18,22 +18,22 @@
             class="sidebar-menu"
             router
           >
-            <!-- 公共菜单 -->
+            <!-- 公共菜单 - 仪表盘 -->
             <el-menu-item index="/dashboard">
               <el-icon><DataAnalysis /></el-icon>
               <span>仪表盘</span>
             </el-menu-item>
-            
+
             <!-- 管理员菜单 -->
             <AdminMenu v-if="currentUser.role === 'admin'"></AdminMenu>
-            
+
             <!-- 普通用户菜单 -->
             <UserMenu v-else></UserMenu>
-            
-            <!-- 公共菜单 - 每日报告 -->
+
+            <!-- 公共菜单 - 周报 -->
             <el-menu-item index="/daily-report">
               <el-icon><Memo /></el-icon>
-              <span>每日报告</span>
+              <span>周报</span>
             </el-menu-item>
           </el-menu>
         </div>

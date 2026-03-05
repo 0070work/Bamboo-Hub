@@ -11,7 +11,7 @@
         <div class="function-container">
           <el-input 
             v-model="searchForm.keyword" 
-            placeholder="搜索材料、类型、品牌、批次号" 
+            placeholder="搜索材料、类型、品牌" 
             size="large"
             class="search-input"
             prefix-icon="Search"
@@ -111,11 +111,6 @@
                   />
                 </el-select>
               </el-form-item>
-              
-              <!-- 批次号 -->
-              <el-form-item label="批次号" class="sidebar-filter-item">
-                <el-input v-model="searchForm.batchNumber" placeholder="请输入批次号" size="small" />
-              </el-form-item>
             </el-form>
           </div>
           <div class="filter-sidebar-footer">
@@ -153,33 +148,7 @@
         <el-table-column prop="weight" label="重量(kg)" min-width="100" />
         <el-table-column prop="meltingPoint" label="熔点(°C)" min-width="100" />
         <el-table-column prop="diameter" label="直径(mm)" min-width="100" />
-        <el-table-column prop="stockQuantity" label="库存数量" min-width="100">
-          <template #default="scope">
-            <span :class="{
-              'text-warning': scope.row.stockQuantity < 10,
-              'text-danger': scope.row.stockQuantity < 5,
-              'text-success': scope.row.stockQuantity >= 10
-            }">
-              {{ scope.row.stockQuantity || 0 }}
-            </span>
-          </template>
-        </el-table-column>
         <el-table-column prop="unitPrice" label="单价" min-width="100" />
-        <el-table-column prop="batchNumber" label="批次号" min-width="120" />
-        <el-table-column prop="productionDate" label="生产日期" width="160">
-          <template #default="scope">
-            {{ scope.row.productionDate || '' }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="expiryDate" label="有效期" width="160">
-          <template #default="scope">
-            <span :class="{
-              'text-danger': isExpired(scope.row.expiryDate)
-            }">
-              {{ scope.row.expiryDate || '' }}
-            </span>
-          </template>
-        </el-table-column>
         <el-table-column prop="createTime" label="创建时间" width="200">
           <template #default="scope">
             {{ scope.row.createTime ? scope.row.createTime.replace('T', ' ') : '' }}
@@ -306,8 +275,7 @@ export default {
       keyword: '',
       name: '',
       type: '',
-      brand: '',
-      batchNumber: ''
+      brand: ''
     })
     
     const showAdvancedFilter = ref(false)
@@ -340,24 +308,12 @@ export default {
       total: 0
     })
     
-    // 表格行样式
+    // 表格行样式（库存数量已从 material 表移除，不再根据库存高亮显示）
+    // eslint-disable-next-line no-unused-vars
     const tableRowClassName = ({ row }) => {
-      if (isExpired(row.expiryDate)) {
-        return 'expired-row';
-      }
-      if (row.stockQuantity < 5) {
-        return 'low-stock-row';
-      }
+      // 库存数量已从 material 表移除，从批次表计算
+      // 如需低库存提醒，请使用库存管理页面的预警功能
       return '';
-    };
-    
-    // 判断材料是否过期
-    const isExpired = (expiryDate) => {
-      if (!expiryDate) return false;
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const expiry = new Date(expiryDate);
-      return expiry < today;
     };
     
     // 获取材料类型列表
@@ -385,7 +341,7 @@ export default {
             .map(item => item.brand)
             .filter(brand => brand && brand.trim() !== ''))]
             .sort()
-          
+
           materialBrandOptions.value = brands.map(brand => ({
             value: brand,
             label: brand
@@ -401,13 +357,9 @@ export default {
       const params = {
         page: pagination.currentPage,
         limit: pagination.pageSize,
-        keyword: searchForm.keyword || undefined,
-        name: searchForm.name || undefined,
-        type: searchForm.type || undefined,
-        brand: searchForm.brand || undefined,
-        batchNumber: searchForm.batchNumber || undefined
+        keyword: searchForm.keyword || undefined
       }
-      
+
       getMaterialList(params)
         .then(response => {
           if (response.code === 200) {
@@ -434,7 +386,6 @@ export default {
       searchForm.name = ''
       searchForm.type = ''
       searchForm.brand = ''
-      searchForm.batchNumber = ''
       pagination.currentPage = 1
       fetchMaterialList()
     }
@@ -444,7 +395,6 @@ export default {
       searchForm.name = ''
       searchForm.type = ''
       searchForm.brand = ''
-      searchForm.batchNumber = ''
       pagination.currentPage = 1
       fetchMaterialList()
     }
@@ -592,11 +542,8 @@ export default {
         'weight': '重量(kg)',
         'meltingPoint': '熔点(°C)',
         'diameter': '直径(mm)',
-        'stockQuantity': '库存数量',
+        // 'stockQuantity': '库存数量', // 库存数量已从 material 表移除，从批次表计算
         'unitPrice': '单价',
-        'batchNumber': '批次号',
-        'productionDate': '生产日期',
-        'expiryDate': '有效期',
         'createTime': '创建时间'
       };
       
@@ -607,10 +554,9 @@ export default {
           weight: item.weight || '',
           meltingPoint: item.meltingPoint || '',
           diameter: item.diameter || '',
-          stockQuantity: item.stockQuantity || '',
+          // stockQuantity 已从 material 表移除，从批次表计算
+          // stockQuantity: item.stockQuantity || '',
           unitPrice: item.unitPrice || '',
-          productionDate: item.productionDate || '',
-          expiryDate: item.expiryDate || '',
           createTime: item.createTime ? item.createTime.replace('T', ' ') : ''
         };
       });
@@ -661,7 +607,6 @@ export default {
       computedEndDate,
       showAdvancedFilter,
       tableRowClassName,
-      isExpired,
       handleSearch,
       handleReset,
       resetFilter,
