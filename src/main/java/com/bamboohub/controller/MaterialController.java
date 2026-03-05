@@ -2,20 +2,27 @@ package com.bamboohub.controller;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.bamboohub.entity.InventoryBatch;
 import com.bamboohub.entity.Material;
+import com.bamboohub.service.InventoryBatchService;
 import com.bamboohub.service.MaterialService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/material")
 public class MaterialController {
-    
+
     @Autowired
     private MaterialService materialService;
+
+    @Autowired
+    private InventoryBatchService inventoryBatchService;
     
     /**
      * 分页查询材料列表
@@ -78,12 +85,85 @@ public class MaterialController {
     @GetMapping("/{id}")
     public Map<String, Object> getById(@PathVariable Long id) {
         Material material = materialService.getById(id);
-        
+
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
         response.put("msg", "success");
         response.put("data", material);
-        
+
+        return response;
+    }
+
+    /**
+     * 获取材料库存列表（包含库存数量）
+     */
+    @GetMapping("/stock/list")
+    public Map<String, Object> getMaterialStockList(@RequestParam(defaultValue = "1") Integer page,
+                                                     @RequestParam(defaultValue = "10") Integer limit,
+                                                     @RequestParam(required = false) String keyword) {
+        Page<Material> pageParam = new Page<>(page, limit);
+        QueryWrapper<Material> queryWrapper = new QueryWrapper<>();
+
+        if (keyword != null && !keyword.isEmpty()) {
+            queryWrapper.and(qw -> qw
+                .like("name", keyword)
+                .or().like("type", keyword)
+                .or().like("brand", keyword)
+            );
+        }
+
+        queryWrapper.eq("is_deleted", 0);
+        queryWrapper.orderByDesc("create_time");
+
+        Page<Material> result = materialService.page(pageParam, queryWrapper);
+
+        // 为每个材料添加库存数量
+        List<Map<String, Object>> recordsWithStock = result.getRecords().stream().map(material -> {
+            Map<String, Object> map = new HashMap<>();
+            map.put("id", material.getId());
+            map.put("name", material.getName());
+            map.put("type", material.getType());
+            map.put("brand", material.getBrand());
+            map.put("color", material.getColor());
+            map.put("weight", material.getWeight());
+            map.put("meltingPoint", material.getMeltingPoint());
+            map.put("diameter", material.getDiameter());
+            map.put("unitPrice", material.getUnitPrice());
+            map.put("supplierId", material.getSupplierId());
+            map.put("description", material.getDescription());
+            map.put("createTime", material.getCreateTime());
+            map.put("updateTime", material.getUpdateTime());
+
+            // 从批次表计算库存数量
+            List<InventoryBatch> batches = inventoryBatchService.getBatchesByMaterialId(material.getId());
+            int stockQuantity = batches.stream().mapToInt(InventoryBatch::getQuantity).sum();
+            map.put("stockQuantity", stockQuantity);
+
+            return map;
+        }).collect(Collectors.toList());
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("code", 200);
+        response.put("msg", "success");
+        response.put("data", recordsWithStock);
+        response.put("count", result.getTotal());
+
+        return response;
+    }
+
+    /**
+     * 获取材料库存数量
+     */
+    @GetMapping("/stock/{materialId}")
+    public Map<String, Object> getMaterialStock(@PathVariable Long materialId) {
+        List<InventoryBatch> batches = inventoryBatchService.getBatchesByMaterialId(materialId);
+        int stockQuantity = batches.stream().mapToInt(InventoryBatch::getQuantity).sum();
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("code", 200);
+        response.put("msg", "success");
+        response.put("data", stockQuantity);
+
         return response;
     }
     

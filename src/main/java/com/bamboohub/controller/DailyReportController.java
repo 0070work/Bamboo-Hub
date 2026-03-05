@@ -31,6 +31,24 @@ public class DailyReportController {
         return response;
     }
 
+    @GetMapping("/weekly")
+    public Map<String, Object> getWeeklyReport(
+            @RequestParam String startDate,
+            @RequestParam String endDate) {
+        
+        LocalDate start = LocalDate.parse(startDate);
+        LocalDate end = LocalDate.parse(endDate);
+        
+        DailyReportDTO report = dailyReportService.generateWeeklyReport(start, end);
+        
+        Map<String, Object> response = new HashMap<>();
+        response.put("code", 200);
+        response.put("msg", "success");
+        response.put("data", report);
+        
+        return response;
+    }
+
     @GetMapping("/range")
     public Map<String, Object> getDailyReportRange(
             @RequestParam String startDate,

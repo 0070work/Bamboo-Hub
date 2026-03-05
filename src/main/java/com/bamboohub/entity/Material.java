@@ -48,13 +48,7 @@ public class Material {
      * 直径(mm)
      */
     private BigDecimal diameter;
-    
-    /**
-     * 库存数量
-     */
-    @TableField(value = "stock_quantity")
-    private Integer stockQuantity;
-    
+
     /**
      * 单价
      */
@@ -71,24 +65,6 @@ public class Material {
      * 描述
      */
     private String description;
-    
-    /**
-     * 批次号
-     */
-    @TableField(value = "batch_number")
-    private String batchNumber;
-    
-    /**
-     * 生产日期
-     */
-    @TableField(value = "production_date")
-    private LocalDate productionDate;
-    
-    /**
-     * 有效期
-     */
-    @TableField(value = "expiry_date")
-    private LocalDate expiryDate;
     
     /**
      * 创建时间

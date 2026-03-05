@@ -310,9 +310,6 @@ public class UserController {
             // 创建密码重置申请记录
             PasswordResetRequest request = new PasswordResetRequest();
             request.setUserId(user.getId());
-            request.setUsername(username);
-            request.setEmail(email);
-            request.setPhone(phone);
             // 待审批状态
             request.setStatus("pending");
             request.setCreateTime(LocalDateTime.now());

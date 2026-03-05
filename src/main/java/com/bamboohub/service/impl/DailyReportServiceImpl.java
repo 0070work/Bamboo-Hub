@@ -2,12 +2,12 @@ package com.bamboohub.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.bamboohub.dto.DailyReportDTO;
-import com.bamboohub.entity.Application;
+import com.bamboohub.entity.MaterialApplication;
 import com.bamboohub.entity.InventoryRecord;
 import com.bamboohub.entity.Material;
 import com.bamboohub.entity.Project;
 import com.bamboohub.service.DailyReportService;
-import com.bamboohub.service.ApplicationService;
+import com.bamboohub.service.MaterialApplicationService;
 import com.bamboohub.service.InventoryRecordService;
 import com.bamboohub.service.MaterialService;
 import com.bamboohub.service.ProjectService;
@@ -28,13 +28,13 @@ public class DailyReportServiceImpl implements DailyReportService {
 
     @Autowired
     private InventoryRecordService inventoryRecordService;
-    
+
     @Autowired
-    private ApplicationService applicationService;
-    
+    private MaterialApplicationService materialApplicationService;
+
     @Autowired
     private ProjectService projectService;
-    
+
     @Autowired
     private MaterialService materialService;
 
@@ -42,33 +42,33 @@ public class DailyReportServiceImpl implements DailyReportService {
     public DailyReportDTO generateDailyReport(LocalDate date) {
         DailyReportDTO report = new DailyReportDTO();
         report.setDate(date);
-        
+
         // 设置时间范围
         LocalDateTime startOfDay = date.atStartOfDay();
         LocalDateTime endOfDay = date.atTime(LocalTime.MAX);
-        
+
         // 统计入库和出库
         QueryWrapper<InventoryRecord> inboundQuery = new QueryWrapper<>();
         inboundQuery.eq("type", "入库")
                   .ge("create_time", startOfDay)
                   .le("create_time", endOfDay)
                   .eq("is_deleted", 0);
-        
+
         QueryWrapper<InventoryRecord> outboundQuery = new QueryWrapper<>();
         outboundQuery.eq("type", "出库")
                     .ge("create_time", startOfDay)
                     .le("create_time", endOfDay)
                     .eq("is_deleted", 0);
-        
+
         List<InventoryRecord> inboundRecords = inventoryRecordService.list(inboundQuery);
         List<InventoryRecord> outboundRecords = inventoryRecordService.list(outboundQuery);
-        
+
         report.setTotalInbound(inboundRecords.stream()
             .mapToInt(InventoryRecord::getQuantity).sum());
         report.setTotalOutbound(outboundRecords.stream()
             .mapToInt(InventoryRecord::getQuantity).sum());
         report.setTotalStockChange(report.getTotalInbound() - report.getTotalOutbound());
-        
+
         // 计算成本
         BigDecimal inboundCost = inboundRecords.stream()
             .map(record -> {
@@ -82,25 +82,25 @@ public class DailyReportServiceImpl implements DailyReportService {
                 return unitPrice.multiply(new BigDecimal(record.getQuantity()));
             })
             .reduce(BigDecimal.ZERO, BigDecimal::add);
-        
+
         report.setTotalInboundCost(inboundCost);
         report.setTotalOutboundCost(outboundCost);
-        
+
         // 统计申请状态
-        QueryWrapper<Application> applicationQuery = new QueryWrapper<>();
+        QueryWrapper<MaterialApplication> applicationQuery = new QueryWrapper<>();
         applicationQuery.ge("create_time", startOfDay)
                       .le("create_time", endOfDay)
                       .eq("is_deleted", 0);
-        
-        List<Application> applications = applicationService.list(applicationQuery);
-        
+
+        List<MaterialApplication> applications = materialApplicationService.list(applicationQuery);
+
         report.setPendingApplications(Math.toIntExact(applications.stream()
-            .filter(app -> "待审批".equals(app.getStatus())).count()));
+            .filter(app -> "pending".equals(app.getStatus())).count()));
         report.setApprovedApplications(Math.toIntExact(applications.stream()
-            .filter(app -> "已批准".equals(app.getStatus())).count()));
+            .filter(app -> "approved".equals(app.getStatus())).count()));
         report.setRejectedApplications(Math.toIntExact(applications.stream()
-            .filter(app -> "已拒绝".equals(app.getStatus())).count()));
-        
+            .filter(app -> "rejected".equals(app.getStatus())).count()));
+
         // 统计活跃项目
         QueryWrapper<Project> projectQuery = new QueryWrapper<>();
         projectQuery.eq("is_deleted", 0)
@@ -109,26 +109,26 @@ public class DailyReportServiceImpl implements DailyReportService {
                        .or()
                        .le("end_date", date));
         report.setActiveProjects(Math.toIntExact(projectService.count(projectQuery)));
-        
+
         // 统计今日新增项目
         QueryWrapper<Project> newProjectQuery = new QueryWrapper<>();
         newProjectQuery.ge("create_time", startOfDay)
                       .le("create_time", endOfDay)
                       .eq("is_deleted", 0);
         report.setNewProjectsToday(Math.toIntExact(projectService.count(newProjectQuery)));
-        
+
         // 统计材料使用量
         Map<String, Integer> materialUsage = new HashMap<>();
         for (InventoryRecord record : outboundRecords) {
             Material material = materialService.getById(record.getMaterialId());
             if (material != null) {
                 String materialName = material.getName();
-                materialUsage.put(materialName, 
+                materialUsage.put(materialName,
                     materialUsage.getOrDefault(materialName, 0) + record.getQuantity());
             }
         }
         report.setMaterialUsage(materialUsage);
-        
+
         // 统计项目使用量
         Map<String, Integer> projectUsage = new HashMap<>();
         for (InventoryRecord record : outboundRecords) {
@@ -142,10 +142,10 @@ public class DailyReportServiceImpl implements DailyReportService {
             }
         }
         report.setProjectUsage(projectUsage);
-        
+
         // 计算总消耗量
         report.setTotalConsumption(outboundCost);
-        
+
         return report;
     }
 
@@ -156,7 +156,118 @@ public class DailyReportServiceImpl implements DailyReportService {
             .map(this::generateDailyReport)
             .collect(Collectors.toList());
     }
+
+    @Override
+    public DailyReportDTO generateWeeklyReport(LocalDate startDate, LocalDate endDate) {
+        DailyReportDTO weeklyReport = new DailyReportDTO();
+        weeklyReport.setDate(startDate); // 使用开始日期作为报告日期
+
+        // 设置时间范围
+        LocalDateTime startOfWeek = startDate.atStartOfDay();
+        LocalDateTime endOfWeek = endDate.atTime(LocalTime.MAX);
+
+        // 统计入库和出库
+        QueryWrapper<InventoryRecord> inboundQuery = new QueryWrapper<>();
+        inboundQuery.eq("type", "入库")
+                  .ge("create_time", startOfWeek)
+                  .le("create_time", endOfWeek)
+                  .eq("is_deleted", 0);
+
+        QueryWrapper<InventoryRecord> outboundQuery = new QueryWrapper<>();
+        outboundQuery.eq("type", "出库")
+                    .ge("create_time", startOfWeek)
+                    .le("create_time", endOfWeek)
+                    .eq("is_deleted", 0);
+
+        List<InventoryRecord> inboundRecords = inventoryRecordService.list(inboundQuery);
+        List<InventoryRecord> outboundRecords = inventoryRecordService.list(outboundQuery);
+
+        weeklyReport.setTotalInbound(inboundRecords.stream()
+            .mapToInt(InventoryRecord::getQuantity).sum());
+        weeklyReport.setTotalOutbound(outboundRecords.stream()
+            .mapToInt(InventoryRecord::getQuantity).sum());
+        weeklyReport.setTotalStockChange(weeklyReport.getTotalInbound() - weeklyReport.getTotalOutbound());
+
+        // 计算成本
+        java.math.BigDecimal inboundCost = inboundRecords.stream()
+            .map(record -> {
+                java.math.BigDecimal unitPrice = record.getUnitPrice() != null ? record.getUnitPrice() : java.math.BigDecimal.ZERO;
+                return unitPrice.multiply(new java.math.BigDecimal(record.getQuantity()));
+            })
+            .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
+        java.math.BigDecimal outboundCost = outboundRecords.stream()
+            .map(record -> {
+                java.math.BigDecimal unitPrice = record.getUnitPrice() != null ? record.getUnitPrice() : java.math.BigDecimal.ZERO;
+                return unitPrice.multiply(new java.math.BigDecimal(record.getQuantity()));
+            })
+            .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
+
+        weeklyReport.setTotalInboundCost(inboundCost);
+        weeklyReport.setTotalOutboundCost(outboundCost);
+
+        // 统计申请状态（获取周期内的所有申请）
+        QueryWrapper<MaterialApplication> applicationQuery = new QueryWrapper<>();
+        applicationQuery.ge("create_time", startOfWeek)
+                      .le("create_time", endOfWeek)
+                      .eq("is_deleted", 0);
+
+        List<MaterialApplication> applications = materialApplicationService.list(applicationQuery);
+
+        weeklyReport.setPendingApplications(Math.toIntExact(applications.stream()
+            .filter(app -> "pending".equals(app.getStatus())).count()));
+        weeklyReport.setApprovedApplications(Math.toIntExact(applications.stream()
+            .filter(app -> "approved".equals(app.getStatus())).count()));
+        weeklyReport.setRejectedApplications(Math.toIntExact(applications.stream()
+            .filter(app -> "rejected".equals(app.getStatus())).count()));
+
+        // 统计活跃项目（周期内正在进行的项目）
+        QueryWrapper<Project> projectQuery = new QueryWrapper<>();
+        projectQuery.eq("is_deleted", 0)
+                   .and(wrapper -> wrapper
+                       .le("start_date", endDate)
+                       .and(w -> w
+                           .ge("end_date", startDate)
+                           .or()
+                           .isNull("end_date")
+                       ));
+        weeklyReport.setActiveProjects(Math.toIntExact(projectService.count(projectQuery)));
+
+        // 统计周期内新增项目
+        QueryWrapper<Project> newProjectQuery = new QueryWrapper<>();
+        newProjectQuery.ge("create_time", startOfWeek)
+                      .le("create_time", endOfWeek)
+                      .eq("is_deleted", 0);
+        weeklyReport.setNewProjectsToday(Math.toIntExact(projectService.count(newProjectQuery)));
+
+        // 统计材料使用量
+        Map<String, Integer> materialUsage = new HashMap<>();
+        for (InventoryRecord record : outboundRecords) {
+            Material material = materialService.getById(record.getMaterialId());
+            if (material != null) {
+                String materialName = material.getName();
+                materialUsage.put(materialName,
+                    materialUsage.getOrDefault(materialName, 0) + record.getQuantity());
+            }
+        }
+        weeklyReport.setMaterialUsage(materialUsage);
+
+        // 统计项目使用量
+        Map<String, Integer> projectUsage = new HashMap<>();
+        for (InventoryRecord record : outboundRecords) {
+            if (record.getProjectId() != null) {
+                Project project = projectService.getById(record.getProjectId());
+                if (project != null) {
+                    String projectName = project.getName();
+                    projectUsage.put(projectName,
+                        projectUsage.getOrDefault(projectName, 0) + record.getQuantity());
+                }
+            }
+        }
+        weeklyReport.setProjectUsage(projectUsage);
+
+        // 计算总消耗量
+        weeklyReport.setTotalConsumption(outboundCost);
+
+        return weeklyReport;
+    }
 }
-
-
-

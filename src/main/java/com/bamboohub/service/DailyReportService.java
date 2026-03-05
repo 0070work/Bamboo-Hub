@@ -7,6 +7,7 @@ import java.util.List;
 public interface DailyReportService {
     DailyReportDTO generateDailyReport(LocalDate date);
     List<DailyReportDTO> generateDailyReportRange(LocalDate startDate, LocalDate endDate);
+    DailyReportDTO generateWeeklyReport(LocalDate startDate, LocalDate endDate);
 }
 
 
