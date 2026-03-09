@@ -179,6 +179,8 @@ public class InventoryPredictionService {
                     Map<String, Object> warningInfo = new HashMap<>();
                     warningInfo.put("materialId", material.getId());
                     warningInfo.put("materialName", material.getName());
+                    warningInfo.put("type", material.getType());
+                    warningInfo.put("brand", material.getBrand());
                     warningInfo.put("currentStock", prediction.get("currentStock"));
                     warningInfo.put("avgDailyConsumption", prediction.get("avgDailyConsumption"));
                     warningInfo.put("predictions", prediction.get("predictions"));

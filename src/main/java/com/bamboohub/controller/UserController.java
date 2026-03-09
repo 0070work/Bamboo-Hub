@@ -2,6 +2,7 @@ package com.bamboohub.controller;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.bamboohub.dto.PasswordResetRequestDTO;
 import com.bamboohub.entity.PasswordResetRequest;
 import com.bamboohub.entity.User;
 import com.bamboohub.service.PasswordResetRequestService;
@@ -12,7 +13,9 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpSession;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -345,10 +348,32 @@ public class UserController {
         
         Page<PasswordResetRequest> result = passwordResetRequestService.page(pageParam, queryWrapper);
         
+        // 转换为 DTO 并添加用户信息
+        List<PasswordResetRequestDTO> dtoList = new ArrayList<>();
+        for (PasswordResetRequest request : result.getRecords()) {
+            PasswordResetRequestDTO dto = new PasswordResetRequestDTO();
+            dto.setId(request.getId());
+            dto.setUserId(request.getUserId());
+            dto.setStatus(request.getStatus());
+            dto.setRequestTime(request.getCreateTime());
+            dto.setProcessedTime(request.getProcessedTime());
+            dto.setProcessedBy(request.getProcessedBy());
+            
+            // 获取用户信息
+            User user = userService.getById(request.getUserId());
+            if (user != null) {
+                dto.setUsername(user.getUsername());
+                dto.setEmail(user.getEmail());
+                dto.setPhone(user.getPhone());
+            }
+            
+            dtoList.add(dto);
+        }
+        
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
         response.put("msg", "success");
-        response.put("data", result.getRecords());
+        response.put("data", dtoList);
         response.put("count", result.getTotal());
         
         return response;
