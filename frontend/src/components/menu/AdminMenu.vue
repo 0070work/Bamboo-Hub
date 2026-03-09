@@ -12,8 +12,8 @@
       <el-icon><Box /></el-icon>
       <span>库存管理</span>
     </template>
-    <el-menu-item index="/inventory">库存记录</el-menu-item>
     <el-menu-item index="/inventory/statistics">库存统计</el-menu-item>
+    <el-menu-item index="/inventory">库存记录</el-menu-item>
   </el-sub-menu>
   
   <!-- 项目管理 -->
@@ -35,24 +35,16 @@
   </el-menu-item>
   
   <!-- 预警信息 -->
-  <el-sub-menu index="/warning-management">
-    <template #title>
-      <el-icon><Warning /></el-icon>
-      <span>预警信息</span>
-    </template>
-    <el-menu-item index="/materials/expiry-warning">过期预警</el-menu-item>
-    <el-menu-item index="/inventory/warnings">库存预警</el-menu-item>
-  </el-sub-menu>
+  <el-menu-item index="/warnings">
+    <el-icon><Warning /></el-icon>
+    <span>预警信息</span>
+  </el-menu-item>
   
   <!-- 审批管理 -->
-  <el-sub-menu index="/approval-management">
-    <template #title>
-      <el-icon><CircleCheck /></el-icon>
-      <span>审批管理</span>
-    </template>
-    <el-menu-item index="/applications">耗材申请审批</el-menu-item>
-    <el-menu-item index="/user/password-reset-approval">密码重置审批</el-menu-item>
-  </el-sub-menu>
+  <el-menu-item index="/approvals">
+    <el-icon><CircleCheck /></el-icon>
+    <span>审批管理</span>
+  </el-menu-item>
 </template>
 
 <script>

@@ -167,11 +167,7 @@
               <el-icon><Warning /></el-icon>
               预警信息
             </span>
-            <el-badge :value="userWarnings.length" :max="99" class="warning-badge">
-              <el-button size="small" type="text" class="chart-action">
-                <span>全部预警</span>
-              </el-button>
-            </el-badge>
+
           </div>
         </template>
         <div class="warning-list">
@@ -242,6 +238,12 @@
                 </el-icon>
                 <el-icon v-else-if="action.icon === 'Tickets'">
                   <Tickets />
+                </el-icon>
+                <el-icon v-else-if="action.icon === 'Warning'">
+                  <Warning />
+                </el-icon>
+                <el-icon v-else-if="action.icon === 'Key'">
+                  <Key />
                 </el-icon>
               </div>
               <div class="quick-action-content">
@@ -333,7 +335,9 @@ const {
   Edit,
   TrendCharts,
   User,
-  Tickets
+  Tickets,
+  // eslint-disable-next-line no-unused-vars
+  Key
 } = ElIcons
 import * as echarts from 'echarts'
 
@@ -568,6 +572,18 @@ export default {
         title: '查看报表',
         icon: 'TrendCharts',
         type: 'info'
+      },
+      {
+        key: 'handleWarnings',
+        title: '预警处理',
+        icon: 'Warning',
+        type: 'danger'
+      },
+      {
+        key: 'passwordResetApproval',
+        title: '密码重置审批',
+        icon: 'Key',
+        type: 'primary'
       }
     ])
     
@@ -681,6 +697,12 @@ export default {
         // 公共操作
         case 'viewReports':
           router.push('/daily-report')
+          break
+        case 'handleWarnings':
+          router.push('/warnings')
+          break
+        case 'passwordResetApproval':
+          router.push('/approvals')
           break
         default:
           break
@@ -1473,6 +1495,11 @@ export default {
 .action-info .quick-action-icon {
   background-color: #F8FAFC;
   color: #64748B;
+}
+
+.action-danger .quick-action-icon {
+  background-color: #FEF2F2;
+  color: #EF4444;
 }
 
 .quick-action-content {

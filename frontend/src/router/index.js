@@ -11,6 +11,7 @@ import Login from '@/views/Login.vue'
 const MaterialList = () => import('@/views/admin/material/MaterialList.vue')
 const MaterialAdd = () => import('@/views/admin/material/MaterialAdd.vue')
 const MaterialEdit = () => import('@/views/admin/material/MaterialEdit.vue')
+// eslint-disable-next-line no-unused-vars
 const ExpiryWarning = () => import('@/views/admin/material/ExpiryWarning.vue')
 const SupplierList = () => import('@/views/admin/supplier/SupplierList.vue')
 const SupplierAdd = () => import('@/views/admin/supplier/SupplierAdd.vue')
@@ -24,11 +25,13 @@ const InventoryAdd = () => import('@/views/admin/inventory/InventoryAdd.vue')
 const InventoryEdit = () => import('@/views/admin/inventory/InventoryEdit.vue')
 const InventoryWarning = () => import('@/views/admin/inventory/InventoryWarning.vue')
 const InventoryStatistics = () => import('@/views/admin/inventory/InventoryStatistics.vue')
+const WarningList = () => import('@/views/admin/warning/WarningList.vue')
 const ProjectList = () => import('@/views/admin/project/ProjectList.vue')
 const ProjectAdd = () => import('@/views/admin/project/ProjectAdd.vue')
 const ProjectEdit = () => import('@/views/admin/project/ProjectEdit.vue')
 const ProjectDetail = () => import('@/views/admin/project/ProjectDetail.vue')
 const ApplicationList = () => import('@/views/admin/application/ApplicationList.vue')
+const ApprovalManagement = () => import('@/views/admin/approval/ApprovalManagement.vue')
 const DailyReport = () => import('@/views/admin/dashboard/DailyReport.vue')
 
 // 导入用户路由组件
@@ -127,7 +130,20 @@ const routes = [
         props: true,
         meta: { requiresRole: 'admin' }
       },
-      // 密码重置审批路由
+      // 审批管理路由（整合耗材申请审批和密码重置审批）
+      {
+        path: '/approvals',
+        name: 'ApprovalManagement',
+        component: ApprovalManagement,
+        meta: { requiresRole: 'admin' }
+      },
+      // 保留旧路由用于兼容
+      {
+        path: '/applications',
+        name: 'ApplicationList',
+        component: ApplicationList,
+        meta: { requiresRole: 'admin' }
+      },
       {
         path: '/user/password-reset-approval',
         name: 'PasswordResetApproval',
@@ -166,11 +182,11 @@ const routes = [
         component: InventoryStatistics,
         meta: { requiresRole: 'admin' }
       },
-      // 材料过期预警路由
+      // 预警信息路由（整合过期预警和库存预警）
       {
-        path: '/materials/expiry-warning',
-        name: 'ExpiryWarning',
-        component: ExpiryWarning,
+        path: '/warnings',
+        name: 'WarningList',
+        component: WarningList,
         meta: { requiresRole: 'admin' }
       },
       // 项目管理路由
