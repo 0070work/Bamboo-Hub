@@ -4,28 +4,23 @@
       <el-icon><Key /></el-icon>
       <span>密码重置审批</span>
     </div>
-    
+
     <el-card class="approval-card">
       <!-- 功能区 -->
       <div class="function-section mb-24">
         <div class="function-container">
-          <el-input 
-            v-model="searchForm.keyword" 
-            placeholder="搜索用户名、邮箱、手机号" 
+          <el-input
+            v-model="searchForm.keyword"
+            placeholder="搜索用户名、邮箱、手机号"
             size="large"
             class="search-input"
             prefix-icon="Search"
           />
-          <el-button 
-            type="primary" 
-            size="large" 
-            @click="handleSearch"
-            class="search-button"
-          >
+          <el-button type="primary" size="large" @click="handleSearch" class="search-button">
             搜索
           </el-button>
-          <el-button 
-            type="primary" 
+          <el-button
+            type="primary"
             size="large"
             plain
             class="filter-button"
@@ -34,8 +29,8 @@
           >
             <el-icon><Filter /></el-icon>
           </el-button>
-          <el-button 
-            type="primary" 
+          <el-button
+            type="primary"
             size="large"
             plain
             class="reset-filter-button"
@@ -58,14 +53,14 @@
             </template>
           </el-dropdown>
         </div>
-        
+
         <!-- 右侧筛选面板 -->
-        <div class="filter-sidebar" :class="{ 'active': showAdvancedFilter }">
+        <div class="filter-sidebar" :class="{ active: showAdvancedFilter }">
           <div class="filter-sidebar-header">
             <h3 class="filter-sidebar-title">筛选条件</h3>
-            <el-button 
-              type="text" 
-              size="small" 
+            <el-button
+              type="text"
+              size="small"
               @click="showAdvancedFilter = false"
               class="close-button"
             >
@@ -76,7 +71,12 @@
             <el-form :model="searchForm" class="sidebar-filter-form">
               <!-- 状态 -->
               <el-form-item label="状态" class="sidebar-filter-item">
-                <el-select v-model="searchForm.status" placeholder="请选择状态" clearable size="small">
+                <el-select
+                  v-model="searchForm.status"
+                  placeholder="请选择状态"
+                  clearable
+                  size="small"
+                >
                   <el-option label="待审批" value="pending"></el-option>
                   <el-option label="已批准" value="approved"></el-option>
                   <el-option label="已拒绝" value="rejected"></el-option>
@@ -85,29 +85,30 @@
             </el-form>
           </div>
           <div class="filter-sidebar-footer">
-            <el-button size="small" @click="resetFilter" class="reset-filter-btn">重置筛选</el-button>
+            <el-button size="small" @click="resetFilter" class="reset-filter-btn"
+              >重置筛选</el-button
+            >
             <el-button type="primary" size="small" @click="applyFilter">应用筛选</el-button>
           </div>
         </div>
-        
+
         <!-- 遮罩层 -->
-        <div v-if="showAdvancedFilter" class="filter-overlay" @click="showAdvancedFilter = false"></div>
+        <div
+          v-if="showAdvancedFilter"
+          class="filter-overlay"
+          @click="showAdvancedFilter = false"
+        ></div>
       </div>
-      
+
       <!-- 操作按钮 -->
       <div class="action-section mb-24 flex-between">
         <div class="total-count">
           共 <span class="text-primary">{{ pagination.total }}</span> 条记录
         </div>
       </div>
-      
+
       <!-- 表格数据 -->
-      <el-table 
-        :data="tableData" 
-        style="width: 100%"
-        stripe
-        class="approval-table"
-      >
+      <el-table :data="tableData" style="width: 100%" stripe class="approval-table">
         <el-table-column prop="id" label="ID" width="80" />
         <el-table-column prop="userId" label="用户ID" width="100" />
         <el-table-column prop="username" label="用户名" min-width="120" />
@@ -128,10 +129,10 @@
         <el-table-column label="操作" width="200" fixed="right">
           <template #default="scope">
             <div class="table-actions gap-8">
-              <el-button 
-                size="small" 
-                type="primary" 
-                link 
+              <el-button
+                size="small"
+                type="primary"
+                link
                 @click="handleApprove(scope.row)"
                 class="approve-button"
                 v-if="scope.row.status === 'pending'"
@@ -139,10 +140,10 @@
                 <el-icon><Check /></el-icon>
                 <span>批准</span>
               </el-button>
-              <el-button 
-                size="small" 
-                type="danger" 
-                link 
+              <el-button
+                size="small"
+                type="danger"
+                link
                 @click="handleReject(scope.row)"
                 class="reject-button"
                 v-if="scope.row.status === 'pending'"
@@ -154,7 +155,7 @@
           </template>
         </el-table-column>
       </el-table>
-      
+
       <!-- 分页 -->
       <div class="pagination-section mt-24">
         <el-pagination
@@ -169,12 +170,12 @@
         />
       </div>
     </el-card>
-    
+
     <!-- 导出日期筛选对话框 -->
-    <el-dialog 
-      v-model="exportDialogVisible" 
-      title="按日期导出" 
-      width="500px" 
+    <el-dialog
+      v-model="exportDialogVisible"
+      title="按日期导出"
+      width="500px"
       :before-close="closeExportDialog"
       class="export-dialog"
     >
@@ -185,12 +186,16 @@
             type="date"
             placeholder="选择起始日期"
             size="large"
-            style="width: 100%;"
+            style="width: 100%"
             @change="onStartDateChange"
           />
         </el-form-item>
         <el-form-item label="时间范围">
-          <el-radio-group v-model="exportDateRange.rangeType" @change="onRangeTypeChange" class="range-group">
+          <el-radio-group
+            v-model="exportDateRange.rangeType"
+            @change="onRangeTypeChange"
+            class="range-group"
+          >
             <el-radio label="custom">自定义结束日期</el-radio>
             <el-radio label="7days">7天</el-radio>
             <el-radio label="30days">30天</el-radio>
@@ -203,7 +208,7 @@
             type="date"
             placeholder="选择结束日期"
             size="large"
-            style="width: 100%;"
+            style="width: 100%"
           />
         </el-form-item>
         <el-form-item label="结束日期" v-else>
@@ -212,7 +217,7 @@
             readonly
             placeholder="自动计算的结束日期"
             size="large"
-            style="width: 100%;"
+            style="width: 100%"
           />
         </el-form-item>
       </el-form>
@@ -227,258 +232,262 @@
 </template>
 
 <script>
-import { ref, reactive, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { getPendingResetRequests, approvePasswordReset, rejectPasswordReset } from '@/api/user'
+import { ref, reactive, onMounted } from 'vue';
+import { ElMessage, ElMessageBox } from 'element-plus';
+import { getPendingResetRequests, approvePasswordReset, rejectPasswordReset } from '@/api/user';
 
 export default {
   name: 'PasswordResetApprovalView',
   setup() {
-    const tableData = ref([])
-    
+    const tableData = ref([]);
+
     const searchForm = reactive({
       keyword: '',
-      status: ''
-    })
-    
+      status: '',
+    });
+
     // 筛选面板
-    const showAdvancedFilter = ref(false)
-    
+    const showAdvancedFilter = ref(false);
+
     // 导出对话框
-    const exportDialogVisible = ref(false)
+    const exportDialogVisible = ref(false);
     const exportDateRange = ref({
       startDate: '',
       endDate: '',
-      rangeType: 'custom'
-    })
-    const computedEndDate = ref('')
-    
+      rangeType: 'custom',
+    });
+    const computedEndDate = ref('');
+
     const pagination = reactive({
       currentPage: 1,
       pageSize: 10,
-      total: 0
-    })
-    
+      total: 0,
+    });
+
     // 获取状态类型
     const getStatusType = (status) => {
       switch (status) {
         case 'pending':
-          return 'warning'
+          return 'warning';
         case 'approved':
-          return 'success'
+          return 'success';
         case 'rejected':
-          return 'danger'
+          return 'danger';
         default:
-          return ''
+          return '';
       }
-    }
-    
+    };
+
     // 获取状态文本
     const getStatusText = (status) => {
       switch (status) {
         case 'pending':
-          return '待审批'
+          return '待审批';
         case 'approved':
-          return '已批准'
+          return '已批准';
         case 'rejected':
-          return '已拒绝'
+          return '已拒绝';
         default:
-          return status
+          return status;
       }
-    }
-    
+    };
+
     // 获取待审批列表
     const fetchPendingRequests = () => {
       const params = {
         page: pagination.currentPage,
         limit: pagination.pageSize,
         keyword: searchForm.keyword || undefined,
-        status: searchForm.status || undefined
-      }
-      
+        status: searchForm.status || undefined,
+      };
+
       getPendingResetRequests(params)
-        .then(response => {
+        .then((response) => {
           if (response.code === 200) {
-            tableData.value = response.data
-            pagination.total = response.count
+            tableData.value = response.data;
+            pagination.total = response.count;
           } else {
-            ElMessage.error(response.msg || '获取待审批列表失败')
+            ElMessage.error(response.msg || '获取待审批列表失败');
           }
         })
         .catch(() => {
-          ElMessage.error('获取待审批列表失败')
-        })
-    }
-    
+          ElMessage.error('获取待审批列表失败');
+        });
+    };
+
     // 搜索
     const handleSearch = () => {
-      pagination.currentPage = 1
-      fetchPendingRequests()
-    }
-    
+      pagination.currentPage = 1;
+      fetchPendingRequests();
+    };
+
     // 重置
     const handleReset = () => {
-      searchForm.keyword = ''
-      searchForm.status = ''
-      pagination.currentPage = 1
-      fetchPendingRequests()
-    }
-    
+      searchForm.keyword = '';
+      searchForm.status = '';
+      pagination.currentPage = 1;
+      fetchPendingRequests();
+    };
+
     // 重置筛选
     const resetFilter = () => {
-      searchForm.status = ''
-      pagination.currentPage = 1
-      fetchPendingRequests()
-    }
-    
+      searchForm.status = '';
+      pagination.currentPage = 1;
+      fetchPendingRequests();
+    };
+
     // 应用筛选
     const applyFilter = () => {
-      showAdvancedFilter.value = false
-      pagination.currentPage = 1
-      fetchPendingRequests()
-    }
-    
+      showAdvancedFilter.value = false;
+      pagination.currentPage = 1;
+      fetchPendingRequests();
+    };
+
     // 显示导出对话框
     const showExportDialog = () => {
-      exportDialogVisible.value = true
-    }
-    
+      exportDialogVisible.value = true;
+    };
+
     // 处理导出
     const handleExport = () => {
       if (tableData.value.length === 0) {
-        ElMessage.warning('暂无数据可导出')
-        return
+        ElMessage.warning('暂无数据可导出');
+        return;
       }
-      ElMessage.success('导出功能开发中')
-    }
-    
+      ElMessage.success('导出功能开发中');
+    };
+
     // 计算结束日期
     const computeEndDate = () => {
       if (!exportDateRange.value.startDate || exportDateRange.value.rangeType === 'custom') {
-        computedEndDate.value = ''
-        return
+        computedEndDate.value = '';
+        return;
       }
-      
-      const startDate = new Date(exportDateRange.value.startDate)
-      let daysToAdd = 0
-      
+
+      const startDate = new Date(exportDateRange.value.startDate);
+      let daysToAdd = 0;
+
       switch (exportDateRange.value.rangeType) {
         case '7days':
-          daysToAdd = 7
-          break
+          daysToAdd = 7;
+          break;
         case '30days':
-          daysToAdd = 30
-          break
+          daysToAdd = 30;
+          break;
         case '90days':
-          daysToAdd = 90
-          break
+          daysToAdd = 90;
+          break;
         default:
-          daysToAdd = 0
+          daysToAdd = 0;
       }
-      
-      const endDate = new Date(startDate)
-      endDate.setDate(startDate.getDate() + daysToAdd)
-      
-      const year = endDate.getFullYear()
-      const month = String(endDate.getMonth() + 1).padStart(2, '0')
-      const day = String(endDate.getDate()).padStart(2, '0')
-      computedEndDate.value = `${year}-${month}-${day}`
-    }
-    
+
+      const endDate = new Date(startDate);
+      endDate.setDate(startDate.getDate() + daysToAdd);
+
+      const year = endDate.getFullYear();
+      const month = String(endDate.getMonth() + 1).padStart(2, '0');
+      const day = String(endDate.getDate()).padStart(2, '0');
+      computedEndDate.value = `${year}-${month}-${day}`;
+    };
+
     // 开始日期改变
     const onStartDateChange = () => {
       if (exportDateRange.value.rangeType !== 'custom' && exportDateRange.value.startDate) {
-        computeEndDate()
+        computeEndDate();
       }
-    }
-    
+    };
+
     // 范围类型改变
     const onRangeTypeChange = () => {
       if (exportDateRange.value.rangeType !== 'custom' && exportDateRange.value.startDate) {
-        computeEndDate()
+        computeEndDate();
       } else {
-        computedEndDate.value = ''
+        computedEndDate.value = '';
       }
-    }
-    
+    };
+
     // 关闭导出对话框
     const closeExportDialog = () => {
-      exportDialogVisible.value = false
-    }
-    
+      exportDialogVisible.value = false;
+    };
+
     // 确认导出
     const confirmExportByDate = () => {
-      ElMessage.success('按日期导出功能开发中')
-      exportDialogVisible.value = false
-    }
-    
+      ElMessage.success('按日期导出功能开发中');
+      exportDialogVisible.value = false;
+    };
+
     // 批准重置
     const handleApprove = (row) => {
       ElMessageBox.confirm(`确定要批准用户 "${row.username}" 的密码重置申请吗？`, '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
-        type: 'success'
-      }).then(() => {
-        approvePasswordReset(row.id, {
-          approverId: 1 // 假设当前管理员ID为1
-        })
-          .then(response => {
-            if (response.code === 200) {
-              ElMessage.success('批准成功')
-              fetchPendingRequests()
-            } else {
-              ElMessage.error(response.msg || '批准失败')
-            }
-          })
-          .catch(() => {
-            ElMessage.error('批准失败')
-          })
-      }).catch(() => {
-        // 取消操作
+        type: 'success',
       })
-    }
-    
+        .then(() => {
+          approvePasswordReset(row.id, {
+            approverId: 1, // 假设当前管理员ID为1
+          })
+            .then((response) => {
+              if (response.code === 200) {
+                ElMessage.success('批准成功');
+                fetchPendingRequests();
+              } else {
+                ElMessage.error(response.msg || '批准失败');
+              }
+            })
+            .catch(() => {
+              ElMessage.error('批准失败');
+            });
+        })
+        .catch(() => {
+          // 取消操作
+        });
+    };
+
     // 拒绝重置
     const handleReject = (row) => {
       ElMessageBox.confirm(`确定要拒绝用户 "${row.username}" 的密码重置申请吗？`, '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
-        type: 'warning'
-      }).then(() => {
-        rejectPasswordReset(row.id, {
-          approverId: 1 // 假设当前管理员ID为1
-        })
-          .then(response => {
-            if (response.code === 200) {
-              ElMessage.success('拒绝成功')
-              fetchPendingRequests()
-            } else {
-              ElMessage.error(response.msg || '拒绝失败')
-            }
-          })
-          .catch(() => {
-            ElMessage.error('拒绝失败')
-          })
-      }).catch(() => {
-        // 取消操作
+        type: 'warning',
       })
-    }
-    
+        .then(() => {
+          rejectPasswordReset(row.id, {
+            approverId: 1, // 假设当前管理员ID为1
+          })
+            .then((response) => {
+              if (response.code === 200) {
+                ElMessage.success('拒绝成功');
+                fetchPendingRequests();
+              } else {
+                ElMessage.error(response.msg || '拒绝失败');
+              }
+            })
+            .catch(() => {
+              ElMessage.error('拒绝失败');
+            });
+        })
+        .catch(() => {
+          // 取消操作
+        });
+    };
+
     // 分页相关
     const handleSizeChange = (val) => {
-      pagination.pageSize = val
-      fetchPendingRequests()
-    }
-    
+      pagination.pageSize = val;
+      fetchPendingRequests();
+    };
+
     const handleCurrentChange = (val) => {
-      pagination.currentPage = val
-      fetchPendingRequests()
-    }
-    
+      pagination.currentPage = val;
+      fetchPendingRequests();
+    };
+
     onMounted(() => {
-      fetchPendingRequests()
-    })
-    
+      fetchPendingRequests();
+    });
+
     return {
       tableData,
       searchForm,
@@ -502,10 +511,10 @@ export default {
       handleApprove,
       handleReject,
       handleSizeChange,
-      handleCurrentChange
-    }
-  }
-}
+      handleCurrentChange,
+    };
+  },
+};
 </script>
 
 <style scoped>
@@ -576,11 +585,11 @@ export default {
     align-items: stretch;
     gap: 10px;
   }
-  
+
   .search-input {
     width: 100%;
   }
-  
+
   .search-button,
   .filter-button,
   .reset-filter-button,
@@ -853,27 +862,27 @@ export default {
   .password-reset-approval {
     padding: 16px;
   }
-  
+
   .function-section {
     padding: 16px;
   }
-  
+
   .action-section {
     flex-direction: column;
     align-items: stretch;
     gap: 16px;
   }
-  
+
   .table-actions {
     flex-direction: column;
     gap: 4px;
   }
-  
+
   .approve-button,
   .reject-button {
     justify-content: center;
   }
-  
+
   .pagination-section {
     justify-content: center;
   }

@@ -4,28 +4,23 @@
       <el-icon><Check /></el-icon>
       <span>耗材申请审批</span>
     </h1>
-    
+
     <el-card class="modern-card">
       <!-- 功能区 -->
       <div class="function-section mb-24">
         <div class="function-container">
-          <el-input 
-            v-model="searchForm.keyword" 
-            placeholder="搜索申请人、材料名称、项目名称" 
+          <el-input
+            v-model="searchForm.keyword"
+            placeholder="搜索申请人、材料名称、项目名称"
             size="large"
             class="search-input"
             prefix-icon="Search"
           />
-          <el-button 
-            type="primary" 
-            size="large" 
-            @click="handleSearch"
-            class="search-button"
-          >
+          <el-button type="primary" size="large" @click="handleSearch" class="search-button">
             搜索
           </el-button>
-          <el-button 
-            type="primary" 
+          <el-button
+            type="primary"
             size="large"
             plain
             class="filter-button"
@@ -34,8 +29,8 @@
           >
             <el-icon><Filter /></el-icon>
           </el-button>
-          <el-button 
-            type="primary" 
+          <el-button
+            type="primary"
             size="large"
             plain
             class="reset-filter-button"
@@ -58,14 +53,14 @@
             </template>
           </el-dropdown>
         </div>
-        
+
         <!-- 右侧筛选面板 -->
-        <div class="filter-sidebar" :class="{ 'active': showAdvancedFilter }">
+        <div class="filter-sidebar" :class="{ active: showAdvancedFilter }">
           <div class="filter-sidebar-header">
             <h3 class="filter-sidebar-title">筛选条件</h3>
-            <el-button 
-              type="text" 
-              size="small" 
+            <el-button
+              type="text"
+              size="small"
               @click="showAdvancedFilter = false"
               class="close-button"
             >
@@ -76,12 +71,21 @@
             <el-form :model="searchForm" class="sidebar-filter-form">
               <!-- 申请人 -->
               <el-form-item label="申请人" class="sidebar-filter-item">
-                <el-input v-model="searchForm.applicant" placeholder="请输入申请人姓名" size="small" />
+                <el-input
+                  v-model="searchForm.applicant"
+                  placeholder="请输入申请人姓名"
+                  size="small"
+                />
               </el-form-item>
-              
+
               <!-- 状态 -->
               <el-form-item label="状态" class="sidebar-filter-item">
-                <el-select v-model="searchForm.status" placeholder="请选择状态" clearable size="small">
+                <el-select
+                  v-model="searchForm.status"
+                  placeholder="请选择状态"
+                  clearable
+                  size="small"
+                >
                   <el-option label="待审批" value="待审批"></el-option>
                   <el-option label="已批准" value="已批准"></el-option>
                   <el-option label="已拒绝" value="已拒绝"></el-option>
@@ -90,29 +94,30 @@
             </el-form>
           </div>
           <div class="filter-sidebar-footer">
-            <el-button size="small" @click="resetFilter" class="reset-filter-btn">重置筛选</el-button>
+            <el-button size="small" @click="resetFilter" class="reset-filter-btn"
+              >重置筛选</el-button
+            >
             <el-button type="primary" size="small" @click="applyFilter">应用筛选</el-button>
           </div>
         </div>
-        
+
         <!-- 遮罩层 -->
-        <div v-if="showAdvancedFilter" class="filter-overlay" @click="showAdvancedFilter = false"></div>
+        <div
+          v-if="showAdvancedFilter"
+          class="filter-overlay"
+          @click="showAdvancedFilter = false"
+        ></div>
       </div>
-      
+
       <!-- 操作按钮 -->
       <div class="action-section mb-24 flex-between">
         <div class="total-count">
           共 <span class="text-primary">{{ total }}</span> 条记录
         </div>
       </div>
-      
+
       <!-- 申请列表 -->
-      <el-table 
-        :data="tableData" 
-        style="width: 100%" 
-        v-loading="loading"
-        class="modern-table"
-      >
+      <el-table :data="tableData" style="width: 100%" v-loading="loading" class="modern-table">
         <el-table-column prop="id" label="ID" width="80" />
         <el-table-column prop="applicant" label="申请人" min-width="120" />
         <el-table-column prop="materialName" label="材料名称" min-width="150" />
@@ -121,10 +126,7 @@
         <el-table-column prop="projectName" label="项目名称" min-width="150" />
         <el-table-column prop="status" label="状态" width="100">
           <template #default="scope">
-            <el-tag 
-              :type="getStatusTagType(scope.row.status)"
-              class="status-tag"
-            >
+            <el-tag :type="getStatusTagType(scope.row.status)" class="status-tag">
               {{ scope.row.status }}
             </el-tag>
           </template>
@@ -137,8 +139,8 @@
         <el-table-column label="操作" width="180" fixed="right">
           <template #default="scope">
             <div class="table-actions gap-8">
-              <el-button 
-                size="small" 
+              <el-button
+                size="small"
                 type="primary"
                 link
                 @click="handleView(scope.row)"
@@ -147,9 +149,9 @@
                 <el-icon><View /></el-icon>
                 <span>查看</span>
               </el-button>
-              <el-button 
-                v-if="scope.row.status === '待审批' " 
-                size="small" 
+              <el-button
+                v-if="scope.row.status === '待审批'"
+                size="small"
                 type="primary"
                 link
                 @click="handleApprove(scope.row)"
@@ -162,7 +164,7 @@
           </template>
         </el-table-column>
       </el-table>
-      
+
       <!-- 分页 -->
       <div class="pagination-container">
         <el-pagination
@@ -178,19 +180,10 @@
         </el-pagination>
       </div>
     </el-card>
-    
+
     <!-- 审批对话框 -->
-    <el-dialog 
-      v-model="dialogVisible" 
-      title="审批申请" 
-      width="500px"
-      class="modern-dialog"
-    >
-      <el-form 
-        :model="approvalForm" 
-        label-width="100px"
-        class="modern-form"
-      >
+    <el-dialog v-model="dialogVisible" title="审批申请" width="500px" class="modern-dialog">
+      <el-form :model="approvalForm" label-width="100px" class="modern-form">
         <el-form-item label="审批结果" class="form-item">
           <el-radio-group v-model="approvalForm.result">
             <el-radio label="已批准">批准</el-radio>
@@ -198,9 +191,9 @@
           </el-radio-group>
         </el-form-item>
         <el-form-item label="审批意见" class="form-item">
-          <el-input 
-            v-model="approvalForm.comment" 
-            type="textarea" 
+          <el-input
+            v-model="approvalForm.comment"
+            type="textarea"
             placeholder="请输入审批意见"
             :rows="4"
             class="modern-textarea"
@@ -209,17 +202,21 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button size="large" @click="dialogVisible = false" class="modern-button">取消</el-button>
-          <el-button size="large" type="primary" @click="submitApproval" class="modern-button">确定</el-button>
+          <el-button size="large" @click="dialogVisible = false" class="modern-button"
+            >取消</el-button
+          >
+          <el-button size="large" type="primary" @click="submitApproval" class="modern-button"
+            >确定</el-button
+          >
         </span>
       </template>
     </el-dialog>
-    
+
     <!-- 导出日期筛选对话框 -->
-    <el-dialog 
-      v-model="exportDialogVisible" 
-      title="按日期导出" 
-      width="500px" 
+    <el-dialog
+      v-model="exportDialogVisible"
+      title="按日期导出"
+      width="500px"
       :before-close="closeExportDialog"
       class="export-dialog"
     >
@@ -230,12 +227,16 @@
             type="date"
             placeholder="选择起始日期"
             size="large"
-            style="width: 100%;"
+            style="width: 100%"
             @change="onStartDateChange"
           />
         </el-form-item>
         <el-form-item label="时间范围">
-          <el-radio-group v-model="exportDateRange.rangeType" @change="onRangeTypeChange" class="range-group">
+          <el-radio-group
+            v-model="exportDateRange.rangeType"
+            @change="onRangeTypeChange"
+            class="range-group"
+          >
             <el-radio label="custom">自定义结束日期</el-radio>
             <el-radio label="7days">7天</el-radio>
             <el-radio label="30days">30天</el-radio>
@@ -248,7 +249,7 @@
             type="date"
             placeholder="选择结束日期"
             size="large"
-            style="width: 100%;"
+            style="width: 100%"
           />
         </el-form-item>
         <el-form-item label="结束日期" v-else>
@@ -257,7 +258,7 @@
             readonly
             placeholder="自动计算的结束日期"
             size="large"
-            style="width: 100%;"
+            style="width: 100%"
           />
         </el-form-item>
       </el-form>
@@ -272,193 +273,193 @@
 </template>
 
 <script>
-import { ref, reactive, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ref, reactive, onMounted } from 'vue';
+import { ElMessage, ElMessageBox } from 'element-plus';
 
-import { getApplicationList, approveApplication } from '@/api/application'
+import { getApplicationList, approveApplication } from '@/api/application';
 
 export default {
   name: 'ApplicationList',
   setup() {
     // 表格数据
-    const tableData = ref([])
-    const loading = ref(false)
-    const currentPage = ref(1)
-    const pageSize = ref(10)
-    const total = ref(0)
-    
+    const tableData = ref([]);
+    const loading = ref(false);
+    const currentPage = ref(1);
+    const pageSize = ref(10);
+    const total = ref(0);
+
     // 搜索表单
     const searchForm = reactive({
       keyword: '',
       applicant: '',
-      status: ''
-    })
-    
+      status: '',
+    });
+
     // 筛选面板
-    const showAdvancedFilter = ref(false)
-    
+    const showAdvancedFilter = ref(false);
+
     // 导出对话框
-    const exportDialogVisible = ref(false)
+    const exportDialogVisible = ref(false);
     const exportDateRange = ref({
       startDate: '',
       endDate: '',
-      rangeType: 'custom'
-    })
-    const computedEndDate = ref('')
-    
+      rangeType: 'custom',
+    });
+    const computedEndDate = ref('');
+
     // 审批对话框
-    const dialogVisible = ref(false)
+    const dialogVisible = ref(false);
     const approvalForm = reactive({
       id: null,
       result: '已批准',
-      comment: ''
-    })
-    const currentApplication = ref(null)
-    
+      comment: '',
+    });
+    const currentApplication = ref(null);
+
     // 获取状态标签类型
     const getStatusTagType = (status) => {
       switch (status) {
         case '待审批':
-          return ''
+          return '';
         case '已批准':
-          return 'success'
+          return 'success';
         case '已拒绝':
-          return 'danger'
+          return 'danger';
         default:
-          return 'info'
+          return 'info';
       }
-    }
-    
+    };
+
     // 获取申请列表
     const fetchApplicationList = async () => {
-      loading.value = true
+      loading.value = true;
       try {
         const params = {
           page: currentPage.value,
           limit: pageSize.value,
           keyword: searchForm.keyword || undefined,
           applicant: searchForm.applicant || undefined,
-          status: searchForm.status || undefined
-        }
-        
-        const response = await getApplicationList(params)
+          status: searchForm.status || undefined,
+        };
+
+        const response = await getApplicationList(params);
         if (response.code === 200) {
-          tableData.value = response.data
-          total.value = response.count
+          tableData.value = response.data;
+          total.value = response.count;
         } else {
-          ElMessage.error(response.msg || '获取申请列表失败')
+          ElMessage.error(response.msg || '获取申请列表失败');
         }
       } catch (error) {
-        ElMessage.error('获取申请列表失败')
+        ElMessage.error('获取申请列表失败');
       } finally {
-        loading.value = false
+        loading.value = false;
       }
-    }
-    
+    };
+
     // 处理搜索
     const handleSearch = () => {
-      currentPage.value = 1
-      fetchApplicationList()
-    }
-    
+      currentPage.value = 1;
+      fetchApplicationList();
+    };
+
     // 重置搜索
     const handleReset = () => {
-      searchForm.keyword = ''
-      searchForm.applicant = ''
-      searchForm.status = ''
-      currentPage.value = 1
-      fetchApplicationList()
-    }
-    
+      searchForm.keyword = '';
+      searchForm.applicant = '';
+      searchForm.status = '';
+      currentPage.value = 1;
+      fetchApplicationList();
+    };
+
     // 重置筛选
     const resetFilter = () => {
-      searchForm.applicant = ''
-      searchForm.status = ''
-      currentPage.value = 1
-      fetchApplicationList()
-    }
-    
+      searchForm.applicant = '';
+      searchForm.status = '';
+      currentPage.value = 1;
+      fetchApplicationList();
+    };
+
     // 应用筛选
     const applyFilter = () => {
-      showAdvancedFilter.value = false
-      currentPage.value = 1
-      fetchApplicationList()
-    }
-    
+      showAdvancedFilter.value = false;
+      currentPage.value = 1;
+      fetchApplicationList();
+    };
+
     // 显示导出对话框
     const showExportDialog = () => {
-      exportDialogVisible.value = true
-    }
-    
+      exportDialogVisible.value = true;
+    };
+
     // 处理导出
     const handleExport = () => {
       if (tableData.value.length === 0) {
-        ElMessage.warning('暂无数据可导出')
-        return
+        ElMessage.warning('暂无数据可导出');
+        return;
       }
-      ElMessage.success('导出功能开发中')
-    }
-    
+      ElMessage.success('导出功能开发中');
+    };
+
     // 计算结束日期
     const computeEndDate = () => {
       if (!exportDateRange.value.startDate || exportDateRange.value.rangeType === 'custom') {
-        computedEndDate.value = ''
-        return
+        computedEndDate.value = '';
+        return;
       }
-      
-      const startDate = new Date(exportDateRange.value.startDate)
-      let daysToAdd = 0
-      
+
+      const startDate = new Date(exportDateRange.value.startDate);
+      let daysToAdd = 0;
+
       switch (exportDateRange.value.rangeType) {
         case '7days':
-          daysToAdd = 7
-          break
+          daysToAdd = 7;
+          break;
         case '30days':
-          daysToAdd = 30
-          break
+          daysToAdd = 30;
+          break;
         case '90days':
-          daysToAdd = 90
-          break
+          daysToAdd = 90;
+          break;
         default:
-          daysToAdd = 0
+          daysToAdd = 0;
       }
-      
-      const endDate = new Date(startDate)
-      endDate.setDate(startDate.getDate() + daysToAdd)
-      
-      const year = endDate.getFullYear()
-      const month = String(endDate.getMonth() + 1).padStart(2, '0')
-      const day = String(endDate.getDate()).padStart(2, '0')
-      computedEndDate.value = `${year}-${month}-${day}`
-    }
-    
+
+      const endDate = new Date(startDate);
+      endDate.setDate(startDate.getDate() + daysToAdd);
+
+      const year = endDate.getFullYear();
+      const month = String(endDate.getMonth() + 1).padStart(2, '0');
+      const day = String(endDate.getDate()).padStart(2, '0');
+      computedEndDate.value = `${year}-${month}-${day}`;
+    };
+
     // 开始日期改变
     const onStartDateChange = () => {
       if (exportDateRange.value.rangeType !== 'custom' && exportDateRange.value.startDate) {
-        computeEndDate()
+        computeEndDate();
       }
-    }
-    
+    };
+
     // 范围类型改变
     const onRangeTypeChange = () => {
       if (exportDateRange.value.rangeType !== 'custom' && exportDateRange.value.startDate) {
-        computeEndDate()
+        computeEndDate();
       } else {
-        computedEndDate.value = ''
+        computedEndDate.value = '';
       }
-    }
-    
+    };
+
     // 关闭导出对话框
     const closeExportDialog = () => {
-      exportDialogVisible.value = false
-    }
-    
+      exportDialogVisible.value = false;
+    };
+
     // 确认导出
     const confirmExportByDate = () => {
-      ElMessage.success('按日期导出功能开发中')
-      exportDialogVisible.value = false
-    }
-    
+      ElMessage.success('按日期导出功能开发中');
+      exportDialogVisible.value = false;
+    };
+
     // 查看详情
     const handleView = (row) => {
       ElMessageBox.alert(
@@ -471,59 +472,59 @@ export default {
         '申请详情',
         {
           dangerouslyUseHTMLString: true,
-          confirmButtonText: '确定'
-        }
-      )
-    }
-    
+          confirmButtonText: '确定',
+        },
+      );
+    };
+
     // 审批申请
     const handleApprove = (row) => {
-      currentApplication.value = row
-      approvalForm.id = row.id
-      approvalForm.result = '已批准'
-      approvalForm.comment = ''
-      dialogVisible.value = true
-    }
-    
+      currentApplication.value = row;
+      approvalForm.id = row.id;
+      approvalForm.result = '已批准';
+      approvalForm.comment = '';
+      dialogVisible.value = true;
+    };
+
     // 提交审批
     const submitApproval = async () => {
       try {
         const params = {
           id: approvalForm.id,
           status: approvalForm.result,
-          comment: approvalForm.comment
-        }
-        
-        const response = await approveApplication(params)
+          comment: approvalForm.comment,
+        };
+
+        const response = await approveApplication(params);
         if (response.code === 200) {
-          ElMessage.success('审批成功')
-          dialogVisible.value = false
-          fetchApplicationList()
+          ElMessage.success('审批成功');
+          dialogVisible.value = false;
+          fetchApplicationList();
         } else {
-          ElMessage.error(response.msg || '审批失败')
+          ElMessage.error(response.msg || '审批失败');
         }
       } catch (error) {
-        ElMessage.error('审批失败')
+        ElMessage.error('审批失败');
       }
-    }
-    
+    };
+
     // 分页相关
     const handleSizeChange = (val) => {
-      pageSize.value = val
-      currentPage.value = 1
-      fetchApplicationList()
-    }
-    
+      pageSize.value = val;
+      currentPage.value = 1;
+      fetchApplicationList();
+    };
+
     const handleCurrentChange = (val) => {
-      currentPage.value = val
-      fetchApplicationList()
-    }
-    
+      currentPage.value = val;
+      fetchApplicationList();
+    };
+
     // 初始化加载
     onMounted(() => {
-      fetchApplicationList()
-    })
-    
+      fetchApplicationList();
+    });
+
     return {
       tableData,
       loading,
@@ -552,10 +553,10 @@ export default {
       handleApprove,
       submitApproval,
       handleSizeChange,
-      handleCurrentChange
-    }
-  }
-}
+      handleCurrentChange,
+    };
+  },
+};
 </script>
 
 <style scoped>
@@ -620,11 +621,11 @@ export default {
     align-items: stretch;
     gap: 10px;
   }
-  
+
   .search-input {
     width: 100%;
   }
-  
+
   .search-button,
   .filter-button,
   .reset-filter-button,
@@ -899,27 +900,27 @@ export default {
   .application-list {
     padding: 16px;
   }
-  
+
   .function-section {
     padding: 16px;
   }
-  
+
   .action-section {
     flex-direction: column;
     align-items: stretch;
     gap: 16px;
   }
-  
+
   .table-actions {
     flex-direction: column;
     gap: 4px;
   }
-  
+
   .view-button,
   .approve-button {
     justify-content: center;
   }
-  
+
   .pagination-container {
     justify-content: center;
   }

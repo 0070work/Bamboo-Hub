@@ -1,4 +1,4 @@
-import axios from 'axios'
+import axios from 'axios';
 
 // 创建axios实例
 const service = axios.create({
@@ -7,41 +7,41 @@ const service = axios.create({
   // 请求超时时间
   timeout: 5000,
   // 允许跨域携带 Cookie（用于 Session）
-  withCredentials: true
-})
+  withCredentials: true,
+});
 
 // 请求拦截器
 service.interceptors.request.use(
-  config => {
+  (config) => {
     // 在发送请求之前做些什么
     // 从localStorage获取用户信息
-    const userStr = localStorage.getItem('user')
+    const userStr = localStorage.getItem('user');
     if (userStr) {
-      const user = JSON.parse(userStr)
+      const user = JSON.parse(userStr);
       // 添加认证头，使用简单的Bearer token方案
       // 由于后端没有实现JWT，我们使用用户ID作为简单token
-      config.headers['Authorization'] = 'Bearer ' + user.id
+      config.headers['Authorization'] = 'Bearer ' + user.id;
     }
-    return config
+    return config;
   },
-  error => {
+  (error) => {
     // 对请求错误做些什么
-    console.log(error)
-    return Promise.reject(error)
-  }
-)
+    console.log(error);
+    return Promise.reject(error);
+  },
+);
 
 // 响应拦截器
 service.interceptors.response.use(
-  response => {
+  (response) => {
     // 对响应数据做点什么
-    return response.data
+    return response.data;
   },
-  error => {
+  (error) => {
     // 对响应错误做点什么
-    console.log('err' + error)
-    return Promise.reject(error)
-  }
-)
+    console.log('err' + error);
+    return Promise.reject(error);
+  },
+);
 
-export default service
+export default service;

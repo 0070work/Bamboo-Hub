@@ -12,18 +12,15 @@
 
 <script>
 // 导入Element Plus图标组件
-import {
-  Collection,
-  Tickets
-} from '@element-plus/icons-vue'
+import { Collection, Tickets } from '@element-plus/icons-vue';
 
 export default {
   name: 'UserMenu',
   components: {
     Collection,
-    Tickets
-  }
-}
+    Tickets,
+  },
+};
 </script>
 
 <style scoped>

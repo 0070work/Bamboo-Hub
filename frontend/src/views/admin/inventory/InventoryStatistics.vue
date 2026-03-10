@@ -79,13 +79,7 @@
         </div>
       </template>
 
-      <el-table
-        :data="filteredData"
-        stripe
-        border
-        v-loading="loading"
-        style="width: 100%"
-      >
+      <el-table :data="filteredData" stripe border v-loading="loading" style="width: 100%">
         <el-table-column prop="materialId" label="ID" width="60" />
         <el-table-column prop="materialName" label="材料名称" min-width="150" />
         <el-table-column prop="type" label="类型" width="100" />
@@ -111,10 +105,7 @@
         <el-table-column prop="batchCount" label="批次数量" width="100" align="center" />
         <el-table-column prop="expiryWarning" label="预警状态" width="100" align="center">
           <template #default="scope">
-            <el-tag
-              :type="getWarningType(scope.row)"
-              size="small"
-            >
+            <el-tag :type="getWarningType(scope.row)" size="small">
               {{ getWarningText(scope.row) }}
             </el-tag>
           </template>
@@ -160,17 +151,11 @@
 </template>
 
 <script>
-import { ref, reactive, computed, onMounted, nextTick } from 'vue'
-import { ElMessage } from 'element-plus'
-import * as echarts from 'echarts'
-import {
-  Collection,
-  Box,
-  Money,
-  Warning,
-  Download
-} from '@element-plus/icons-vue'
-import { getInventoryStatistics } from '@/api/inventory'
+import { ref, reactive, computed, onMounted, nextTick } from 'vue';
+import { ElMessage } from 'element-plus';
+import * as echarts from 'echarts';
+import { Collection, Box, Money, Warning, Download } from '@element-plus/icons-vue';
+import { getInventoryStatistics } from '@/api/inventory';
 
 export default {
   name: 'InventoryStatistics',
@@ -179,176 +164,181 @@ export default {
     Box,
     Money,
     Warning,
-    Download
+    Download,
   },
   setup() {
-    const loading = ref(false)
-    const searchKeyword = ref('')
-    const currentPage = ref(1)
-    const pageSize = ref(10)
-    const total = ref(0)
-    const typeChartRef = ref(null)
-    const brandChartRef = ref(null)
+    const loading = ref(false);
+    const searchKeyword = ref('');
+    const currentPage = ref(1);
+    const pageSize = ref(10);
+    const total = ref(0);
+    const typeChartRef = ref(null);
+    const brandChartRef = ref(null);
 
     // 统计数据
     const statistics = reactive({
       totalMaterials: 0,
       totalStock: 0,
       totalValue: 0,
-      lowStockCount: 0
-    })
+      lowStockCount: 0,
+    });
 
     // 表格数据
-    const tableData = ref([])
+    const tableData = ref([]);
 
     // 过滤后的数据
     const filteredData = computed(() => {
       if (!searchKeyword.value) {
-        return tableData.value
+        return tableData.value;
       }
-      const keyword = searchKeyword.value.toLowerCase()
-      return tableData.value.filter(item =>
-        item.materialName?.toLowerCase().includes(keyword) ||
-        item.type?.toLowerCase().includes(keyword) ||
-        item.brand?.toLowerCase().includes(keyword)
-      )
-    })
+      const keyword = searchKeyword.value.toLowerCase();
+      return tableData.value.filter(
+        (item) =>
+          item.materialName?.toLowerCase().includes(keyword) ||
+          item.type?.toLowerCase().includes(keyword) ||
+          item.brand?.toLowerCase().includes(keyword),
+      );
+    });
 
     // 获取库存统计
     const fetchStatistics = async () => {
-      loading.value = true
+      loading.value = true;
       try {
         const response = await getInventoryStatistics({
           page: currentPage.value,
-          limit: pageSize.value
-        })
+          limit: pageSize.value,
+        });
         if (response.code === 200) {
-          const data = response.data
-          statistics.totalMaterials = data.totalMaterials || 0
-          statistics.totalStock = data.totalStock || 0
-          statistics.totalValue = data.totalValue || 0
-          statistics.lowStockCount = data.lowStockCount || 0
-          tableData.value = data.list || []
-          total.value = data.total || 0
+          const data = response.data;
+          statistics.totalMaterials = data.totalMaterials || 0;
+          statistics.totalStock = data.totalStock || 0;
+          statistics.totalValue = data.totalValue || 0;
+          statistics.lowStockCount = data.lowStockCount || 0;
+          tableData.value = data.list || [];
+          total.value = data.total || 0;
 
           // 渲染图表
           nextTick(() => {
-            renderCharts(data.typeDistribution, data.brandDistribution)
-          })
+            renderCharts(data.typeDistribution, data.brandDistribution);
+          });
         }
       } catch (error) {
-        console.error('获取库存统计失败:', error)
-        ElMessage.error('获取库存统计失败')
+        console.error('获取库存统计失败:', error);
+        ElMessage.error('获取库存统计失败');
       } finally {
-        loading.value = false
+        loading.value = false;
       }
-    }
+    };
 
     // 渲染图表
     const renderCharts = (typeData, brandData) => {
       // 类型分布饼图
       if (typeChartRef.value) {
-        const typeChart = echarts.init(typeChartRef.value)
+        const typeChart = echarts.init(typeChartRef.value);
         typeChart.setOption({
           tooltip: { trigger: 'item' },
           legend: { bottom: '5%' },
-          series: [{
-            type: 'pie',
-            radius: ['40%', '70%'],
-            avoidLabelOverlap: false,
-            itemStyle: {
-              borderRadius: 10,
-              borderColor: '#fff',
-              borderWidth: 2
+          series: [
+            {
+              type: 'pie',
+              radius: ['40%', '70%'],
+              avoidLabelOverlap: false,
+              itemStyle: {
+                borderRadius: 10,
+                borderColor: '#fff',
+                borderWidth: 2,
+              },
+              label: { show: false },
+              emphasis: {
+                label: { show: true, fontSize: 16, fontWeight: 'bold' },
+              },
+              data: typeData || [],
             },
-            label: { show: false },
-            emphasis: {
-              label: { show: true, fontSize: 16, fontWeight: 'bold' }
-            },
-            data: typeData || []
-          }]
-        })
+          ],
+        });
       }
 
       // 品牌分布饼图
       if (brandChartRef.value) {
-        const brandChart = echarts.init(brandChartRef.value)
+        const brandChart = echarts.init(brandChartRef.value);
         brandChart.setOption({
           tooltip: { trigger: 'item' },
           legend: { bottom: '5%' },
-          series: [{
-            type: 'pie',
-            radius: ['40%', '70%'],
-            avoidLabelOverlap: false,
-            itemStyle: {
-              borderRadius: 10,
-              borderColor: '#fff',
-              borderWidth: 2
+          series: [
+            {
+              type: 'pie',
+              radius: ['40%', '70%'],
+              avoidLabelOverlap: false,
+              itemStyle: {
+                borderRadius: 10,
+                borderColor: '#fff',
+                borderWidth: 2,
+              },
+              label: { show: false },
+              emphasis: {
+                label: { show: true, fontSize: 16, fontWeight: 'bold' },
+              },
+              data: brandData || [],
             },
-            label: { show: false },
-            emphasis: {
-              label: { show: true, fontSize: 16, fontWeight: 'bold' }
-            },
-            data: brandData || []
-          }]
-        })
+          ],
+        });
       }
-    }
+    };
 
     // 获取库存样式
     const getStockClass = (quantity) => {
-      if (quantity < 5) return 'stock-danger'
-      if (quantity < 10) return 'stock-warning'
-      return 'stock-normal'
-    }
+      if (quantity < 5) return 'stock-danger';
+      if (quantity < 10) return 'stock-warning';
+      return 'stock-normal';
+    };
 
     // 获取预警类型
     const getWarningType = (row) => {
-      if (row.stockQuantity < 5) return 'danger'
-      if (row.stockQuantity < 10) return 'warning'
-      if (row.nearExpiryCount > 0) return 'warning'
-      return 'success'
-    }
+      if (row.stockQuantity < 5) return 'danger';
+      if (row.stockQuantity < 10) return 'warning';
+      if (row.nearExpiryCount > 0) return 'warning';
+      return 'success';
+    };
 
     // 获取预警文本
     const getWarningText = (row) => {
-      if (row.stockQuantity < 5) return '库存不足'
-      if (row.stockQuantity < 10) return '库存偏低'
-      if (row.nearExpiryCount > 0) return '即将过期'
-      return '正常'
-    }
+      if (row.stockQuantity < 5) return '库存不足';
+      if (row.stockQuantity < 10) return '库存偏低';
+      if (row.nearExpiryCount > 0) return '即将过期';
+      return '正常';
+    };
 
     // 格式化数字
     const formatNumber = (num) => {
-      if (!num) return '0.00'
-      return Number(num).toFixed(2)
-    }
+      if (!num) return '0.00';
+      return Number(num).toFixed(2);
+    };
 
     // 搜索
     const handleSearch = () => {
-      currentPage.value = 1
-      fetchStatistics()
-    }
+      currentPage.value = 1;
+      fetchStatistics();
+    };
 
     // 导出数据
     const exportData = () => {
-      ElMessage.success('导出功能开发中...')
-    }
+      ElMessage.success('导出功能开发中...');
+    };
 
     // 分页
     const handleSizeChange = (val) => {
-      pageSize.value = val
-      fetchStatistics()
-    }
+      pageSize.value = val;
+      fetchStatistics();
+    };
 
     const handleCurrentChange = (val) => {
-      currentPage.value = val
-      fetchStatistics()
-    }
+      currentPage.value = val;
+      fetchStatistics();
+    };
 
     onMounted(() => {
-      fetchStatistics()
-    })
+      fetchStatistics();
+    });
 
     return {
       loading,
@@ -368,10 +358,10 @@ export default {
       handleSearch,
       exportData,
       handleSizeChange,
-      handleCurrentChange
-    }
-  }
-}
+      handleCurrentChange,
+    };
+  },
+};
 </script>
 
 <style scoped>

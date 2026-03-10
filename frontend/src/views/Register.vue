@@ -7,11 +7,15 @@
           <h1>3D打印材料管理系统</h1>
           <p class="subtitle">创建新账户，开始管理您的3D打印材料</p>
           <div class="image-placeholder">
-            <img src="@/assets/images/login-illustration.png" alt="3D Printing" class="illustration-image" />
+            <img
+              src="@/assets/images/login-illustration.png"
+              alt="3D Printing"
+              class="illustration-image"
+            />
           </div>
         </div>
       </div>
-      
+
       <!-- 右侧注册表单 -->
       <div class="register-right">
         <div class="register-box">
@@ -19,13 +23,18 @@
             <h2>用户注册</h2>
             <p class="subtitle">请填写以下信息完成注册</p>
           </div>
-          
-          <el-form ref="registerFormRef" :model="registerForm" :rules="registerRules" class="register-form">
-            <el-form-item prop="username">
-              <el-input 
-                v-model="registerForm.username" 
+
+          <el-form
+            ref="registerFormRef"
+            :model="registerForm"
+            :rules="registerRules"
+            class="register-form"
+            label-position="top"
+          >
+            <el-form-item label="用户名" prop="username" required>
+              <el-input
+                v-model="registerForm.username"
                 placeholder="请输入用户名"
-                size="large"
                 class="register-input"
               >
                 <template #prefix>
@@ -33,14 +42,13 @@
                 </template>
               </el-input>
             </el-form-item>
-            
-            <el-form-item prop="password">
-              <el-input 
-                v-model="registerForm.password" 
+
+            <el-form-item label="密码" prop="password" required>
+              <el-input
+                v-model="registerForm.password"
                 type="password"
                 placeholder="请输入密码"
                 show-password
-                size="large"
                 class="register-input"
               >
                 <template #prefix>
@@ -48,12 +56,11 @@
                 </template>
               </el-input>
             </el-form-item>
-            
-            <el-form-item prop="realName">
-              <el-input 
-                v-model="registerForm.realName" 
+
+            <el-form-item label="真实姓名" prop="realName" required>
+              <el-input
+                v-model="registerForm.realName"
                 placeholder="请输入真实姓名"
-                size="large"
                 class="register-input"
               >
                 <template #prefix>
@@ -61,12 +68,11 @@
                 </template>
               </el-input>
             </el-form-item>
-            
-            <el-form-item prop="email">
-              <el-input 
-                v-model="registerForm.email" 
+
+            <el-form-item label="邮箱" prop="email" required>
+              <el-input
+                v-model="registerForm.email"
                 placeholder="请输入邮箱"
-                size="large"
                 class="register-input"
               >
                 <template #prefix>
@@ -74,12 +80,11 @@
                 </template>
               </el-input>
             </el-form-item>
-            
-            <el-form-item prop="phone">
-              <el-input 
-                v-model="registerForm.phone" 
+
+            <el-form-item label="手机号" prop="phone" required>
+              <el-input
+                v-model="registerForm.phone"
                 placeholder="请输入手机号"
-                size="large"
                 class="register-input"
               >
                 <template #prefix>
@@ -87,11 +92,10 @@
                 </template>
               </el-input>
             </el-form-item>
-            
+
             <el-form-item>
-              <el-button 
-                type="primary" 
-                size="large"
+              <el-button
+                type="primary"
                 class="register-button"
                 @click="handleRegister"
                 :loading="loading"
@@ -99,14 +103,9 @@
                 注册
               </el-button>
             </el-form-item>
-            
+
             <el-form-item>
-              <el-button 
-                type="default" 
-                size="large"
-                class="login-button"
-                @click="goToLogin"
-              >
+              <el-button type="default" class="login-button" @click="goToLogin">
                 返回登录
               </el-button>
             </el-form-item>
@@ -118,82 +117,74 @@
 </template>
 
 <script>
-import { ref, reactive } from 'vue'
-import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
-import { register } from '@/api/user'
+import { ref, reactive } from 'vue';
+import { useRouter } from 'vue-router';
+import { ElMessage } from 'element-plus';
+import { register } from '@/api/user';
 
 export default {
   name: 'RegisterView',
   setup() {
-    const router = useRouter()
-    const registerFormRef = ref(null)
-    const loading = ref(false)
-    
+    const router = useRouter();
+    const registerFormRef = ref(null);
+    const loading = ref(false);
+
     const registerForm = reactive({
       username: '',
       password: '',
       realName: '',
       email: '',
-      phone: ''
-    })
-    
+      phone: '',
+    });
+
     const registerRules = {
-      username: [
-        { required: true, message: '请输入用户名', trigger: 'blur' }
-      ],
-      password: [
-        { required: true, message: '请输入密码', trigger: 'blur' }
-      ],
-      realName: [
-        { required: true, message: '请输入真实姓名', trigger: 'blur' }
-      ],
+      username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
+      password: [{ required: true, message: '请输入密码', trigger: 'blur' }],
+      realName: [{ required: true, message: '请输入真实姓名', trigger: 'blur' }],
       email: [
         { required: true, message: '请输入邮箱', trigger: 'blur' },
-        { type: 'email', message: '请输入正确的邮箱地址', trigger: ['blur', 'change'] }
+        { type: 'email', message: '请输入正确的邮箱地址', trigger: ['blur', 'change'] },
       ],
-      phone: [
-        { required: true, message: '请输入手机号', trigger: 'blur' }
-      ]
-    }
-    
+      phone: [{ required: true, message: '请输入手机号', trigger: 'blur' }],
+    };
+
     const handleRegister = () => {
       registerFormRef.value.validate((valid) => {
         if (valid) {
-          loading.value = true
+          loading.value = true;
           register(registerForm)
-            .then(response => {
+            .then((response) => {
               if (response.code === 200) {
-                ElMessage.success('注册成功')
-                router.push('/login')
+                ElMessage.success('注册成功');
+                router.push('/login');
               } else {
-                ElMessage.error(response.msg || '注册失败')
+                ElMessage.error(response.msg || '注册失败');
               }
             })
             .catch(() => {
-              ElMessage.error('注册失败')
+              ElMessage.error('注册失败');
             })
             .finally(() => {
-              loading.value = false
-            })
+              loading.value = false;
+            });
         }
-      })
-    }
-    
+      });
+    };
+
     const goToLogin = () => {
-      router.push('/login')
-    }
-    
+      router.push('/login');
+    };
+
     return {
       registerFormRef,
       registerForm,
       registerRules,
       loading,
       handleRegister,
-      goToLogin
-    }
-  }
-}
+      goToLogin,
+    };
+  },
+};
 </script>
 
 <style scoped>
@@ -204,6 +195,10 @@ export default {
   height: 100vh;
   background-color: var(--background-light);
   overflow: hidden;
+  background-image: url('@/assets/images/bg.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
 .register-wrapper {
@@ -310,40 +305,59 @@ export default {
 
 .register-header {
   text-align: center;
-  margin-bottom: 40px;
+  margin-bottom: 12px;
 }
 
 .register-header h2 {
-  font-size: 28px;
+  font-size: 20px;
   font-weight: 700;
   color: var(--text-primary);
-  margin: 0 0 8px 0;
+  margin: 0 0 2px 0;
   line-height: 1.2;
 }
 
 .register-header .subtitle {
-  font-size: 16px;
+  font-size: 12px;
   color: var(--text-secondary);
   margin: 0;
   font-weight: normal;
 }
 
 .register-form {
-  margin-top: 20px;
+  margin-top: 8px;
 }
 
 .register-input {
-  height: 48px;
-  margin-bottom: 20px;
+  height: 32px;
+}
+
+.register-input :deep(.el-input__inner) {
+  font-size: 13px;
+}
+
+.register-form :deep(.el-form-item__label) {
+  padding-bottom: 1px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  line-height: 1.3;
+}
+
+.register-form :deep(.el-form-item) {
+  margin-bottom: 6px;
+}
+
+.register-form :deep(.el-form-item.is-required .el-form-item__label::before) {
+  color: var(--el-color-danger);
 }
 
 .register-button,
 .login-button {
   width: 100%;
-  height: 48px;
-  font-size: 16px;
+  height: 36px;
+  font-size: 14px;
   font-weight: 600;
-  margin-top: 8px;
+  margin-top: 2px;
+  letter-spacing: 1px;
   transition: var(--transition);
 }
 
@@ -362,16 +376,16 @@ export default {
     border: none;
     border-radius: 0;
   }
-  
+
   .register-left {
     display: none;
   }
-  
+
   .register-right {
     padding: 60px 24px;
     min-height: 100vh;
   }
-  
+
   .register-box {
     max-width: 400px;
   }
@@ -381,11 +395,11 @@ export default {
   .register-right {
     padding: 40px 16px;
   }
-  
+
   .register-header h2 {
     font-size: 24px;
   }
-  
+
   .register-header .subtitle {
     font-size: 14px;
   }

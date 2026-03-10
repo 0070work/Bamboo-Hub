@@ -7,20 +7,14 @@
       </h2>
       <p class="page-description">提交耗材申请，确保项目所需材料及时供应</p>
     </div>
-    
+
     <el-card class="modern-card">
-      <el-form 
-        :model="form" 
-        :rules="rules" 
-        ref="formRef" 
-        label-width="120px"
-        class="modern-form"
-      >
+      <el-form :model="form" :rules="rules" ref="formRef" label-width="120px" class="modern-form">
         <div class="form-grid">
           <el-form-item label="材料名称" prop="materialId" class="form-item">
-            <el-select 
-              v-model="form.materialId" 
-              placeholder="请选择材料" 
+            <el-select
+              v-model="form.materialId"
+              placeholder="请选择材料"
               filterable
               remote
               :remote-method="searchMaterials"
@@ -28,21 +22,24 @@
               class="modern-select"
               @change="onMaterialChange"
             >
-              <el-option 
-                v-for="item in materialOptions" 
-                :key="item.id" 
-                :label="item.name" 
-                :value="item.id">
+              <el-option
+                v-for="item in materialOptions"
+                :key="item.id"
+                :label="item.name"
+                :value="item.id"
+              >
                 <span style="float: left">{{ item.name }}</span>
-                <span style="float: right; color: #8492a6; font-size: 13px">库存：{{ item.stockQuantity }}kg</span>
+                <span style="float: right; color: #8492a6; font-size: 13px"
+                  >库存：{{ item.stockQuantity }}kg</span
+                >
               </el-option>
             </el-select>
           </el-form-item>
-          
+
           <el-form-item label="申请数量" prop="quantity" class="form-item">
-            <el-input-number 
-              v-model="form.quantity" 
-              :min="1" 
+            <el-input-number
+              v-model="form.quantity"
+              :min="1"
               :max="currentMaterialStock"
               placeholder="请输入申请数量"
               class="modern-input-number"
@@ -51,53 +48,47 @@
               当前材料可用库存：{{ currentMaterialStock }}kg
             </div>
           </el-form-item>
-          
+
           <!-- 单位已统一为kg，无需选择 -->
           <input type="hidden" v-model="form.unit" value="kg" />
 
           <el-form-item label="项目名称" prop="projectId" class="form-item">
-            <el-select 
-              v-model="form.projectId" 
-              placeholder="请选择项目" 
+            <el-select
+              v-model="form.projectId"
+              placeholder="请选择项目"
               filterable
               remote
               :remote-method="searchProjects"
               :loading="projectLoading"
               class="modern-select"
             >
-              <el-option 
-                v-for="item in projectOptions" 
-                :key="item.id" 
-                :label="item.name" 
-                :value="item.id">
+              <el-option
+                v-for="item in projectOptions"
+                :key="item.id"
+                :label="item.name"
+                :value="item.id"
+              >
               </el-option>
             </el-select>
           </el-form-item>
-          
+
           <el-form-item label="申请理由" prop="reason" class="form-item full-width">
-            <el-input 
-              v-model="form.reason" 
-              type="textarea" 
+            <el-input
+              v-model="form.reason"
+              type="textarea"
               placeholder="请输入申请理由"
               :rows="4"
               class="modern-textarea"
             ></el-input>
           </el-form-item>
         </div>
-        
+
         <el-form-item class="form-actions">
-          <el-button 
-            @click="handleSubmit" 
-            :loading="submitLoading"
-            class="modern-button primary"
-          >
+          <el-button @click="handleSubmit" :loading="submitLoading" class="modern-button primary">
             <el-icon><Check /></el-icon>
             提交申请
           </el-button>
-          <el-button 
-            @click="handleCancel"
-            class="modern-button"
-          >
+          <el-button @click="handleCancel" class="modern-button">
             <el-icon><Close /></el-icon>
             取消
           </el-button>
@@ -108,138 +99,130 @@
 </template>
 
 <script>
-import { ref, reactive, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { ref, reactive, onMounted } from 'vue';
+import { useRouter } from 'vue-router';
+import { ElMessage } from 'element-plus';
 
-import { addApplication } from '@/api/application'
-import { getMaterialStockList } from '@/api/material'
-import { getProjectList } from '@/api/project'
+import { addApplication } from '@/api/application';
+import { getMaterialStockList } from '@/api/material';
+import { getProjectList } from '@/api/project';
 
 export default {
   name: 'ApplicationAdd',
   setup() {
-    const router = useRouter()
-    const formRef = ref(null)
-    const submitLoading = ref(false)
-    
+    const router = useRouter();
+    const formRef = ref(null);
+    const submitLoading = ref(false);
+
     // 下拉选项数据
-    const materialOptions = ref([])
-    const projectOptions = ref([])
-    const materialLoading = ref(false)
-    const projectLoading = ref(false)
-    
+    const materialOptions = ref([]);
+    const projectOptions = ref([]);
+    const materialLoading = ref(false);
+    const projectLoading = ref(false);
+
     // 当前选中材料的库存
-    const currentMaterialStock = ref(0)
-    
+    const currentMaterialStock = ref(0);
+
     // 表单数据 - 与 material_application 表字段对应
     const form = reactive({
-      materialId: '',      // 材料 ID
-      quantity: 1,         // 申请数量
-      unit: 'kg',          // 单位
-      projectId: '',       // 项目 ID
-      reason: ''           // 申请理由 (对应 application_reason)
-    })
-    
+      materialId: '', // 材料 ID
+      quantity: 1, // 申请数量
+      unit: 'kg', // 单位
+      projectId: '', // 项目 ID
+      reason: '', // 申请理由 (对应 application_reason)
+    });
+
     // 表单验证规则
     const rules = {
-      materialId: [
-        { required: true, message: '请选择材料', trigger: 'change' }
-      ],
-      quantity: [
-        { required: true, message: '请输入申请数量', trigger: 'blur' }
-      ],
+      materialId: [{ required: true, message: '请选择材料', trigger: 'change' }],
+      quantity: [{ required: true, message: '请输入申请数量', trigger: 'blur' }],
 
-      projectId: [
-        { required: true, message: '请选择项目', trigger: 'change' }
-      ],
-      reason: [
-        { required: true, message: '请输入申请理由', trigger: 'blur' }
-      ]
-    }
-    
+      projectId: [{ required: true, message: '请选择项目', trigger: 'change' }],
+      reason: [{ required: true, message: '请输入申请理由', trigger: 'blur' }],
+    };
+
     // 搜索材料
     const searchMaterials = async (query) => {
-      materialLoading.value = true
+      materialLoading.value = true;
       try {
-        const response = await getMaterialStockList({ page: 1, limit: 100, keyword: query })
+        const response = await getMaterialStockList({ page: 1, limit: 100, keyword: query });
         if (response.code === 200) {
-          materialOptions.value = response.data.map(item => ({
+          materialOptions.value = response.data.map((item) => ({
             id: item.id,
             name: `${item.name} - ${item.type} - ${item.color} - ${item.brand}`,
-            stockQuantity: item.stockQuantity || 0
-          }))
+            stockQuantity: item.stockQuantity || 0,
+          }));
         }
       } catch (error) {
-        console.error('获取材料列表失败:', error)
+        console.error('获取材料列表失败:', error);
       } finally {
-        materialLoading.value = false
+        materialLoading.value = false;
       }
-    }
-    
+    };
+
     // 材料选择变更时
     const onMaterialChange = (materialId) => {
       // 找到选中的材料
-      const selectedMaterial = materialOptions.value.find(item => item.id === materialId)
+      const selectedMaterial = materialOptions.value.find((item) => item.id === materialId);
       if (selectedMaterial) {
-        currentMaterialStock.value = selectedMaterial.stockQuantity
+        currentMaterialStock.value = selectedMaterial.stockQuantity;
 
         // 重置数量选择
-        form.quantity = 1
+        form.quantity = 1;
       }
-    }
-    
+    };
+
     // 搜索项目
     const searchProjects = async (query) => {
-      projectLoading.value = true
+      projectLoading.value = true;
       try {
-        const response = await getProjectList({ page: 1, limit: 100, name: query })
+        const response = await getProjectList({ page: 1, limit: 100, name: query });
         if (response.code === 200) {
-          projectOptions.value = response.data.map(item => ({
+          projectOptions.value = response.data.map((item) => ({
             id: item.id,
-            name: item.name
-          }))
+            name: item.name,
+          }));
         }
       } catch (error) {
-        console.error('获取项目列表失败:', error)
+        console.error('获取项目列表失败:', error);
       } finally {
-        projectLoading.value = false
+        projectLoading.value = false;
       }
-    }
-    
+    };
+
     // 提交表单
     const handleSubmit = () => {
       formRef.value.validate(async (valid) => {
         if (valid) {
-          submitLoading.value = true
+          submitLoading.value = true;
           try {
-            const response = await addApplication(form)
+            const response = await addApplication(form);
             if (response.code === 200) {
-              ElMessage.success('申请提交成功')
-              router.push('/my-applications')
+              ElMessage.success('申请提交成功');
+              router.push('/my-applications');
             } else {
-              ElMessage.error(response.msg || '申请提交失败')
+              ElMessage.error(response.msg || '申请提交失败');
             }
           } catch (error) {
-            ElMessage.error('申请提交失败')
+            ElMessage.error('申请提交失败');
           } finally {
-            submitLoading.value = false
+            submitLoading.value = false;
           }
         }
-      })
-    }
-    
+      });
+    };
+
     // 取消
     const handleCancel = () => {
-      router.push('/my-applications')
-    }
-    
+      router.push('/my-applications');
+    };
+
     // 组件挂载时加载默认数据
     onMounted(() => {
-      searchMaterials('')
-      searchProjects('')
-    })
-    
+      searchMaterials('');
+      searchProjects('');
+    });
+
     return {
       formRef,
       submitLoading,
@@ -254,10 +237,10 @@ export default {
       onMaterialChange,
       searchProjects,
       handleSubmit,
-      handleCancel
-    }
-  }
-}
+      handleCancel,
+    };
+  },
+};
 </script>
 
 <style scoped>
@@ -270,11 +253,11 @@ export default {
 .stock-hint {
   margin-top: 8px;
   font-size: 12px;
-  color: #67C23A;
+  color: #67c23a;
   line-height: 1.5;
 }
 
 .stock-hint.warning {
-  color: #E6A23C;
+  color: #e6a23c;
 }
 </style>

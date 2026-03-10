@@ -85,4 +85,9 @@ public class InventoryRecordDTO {
      */
     @TableLogic
     private Integer deleted;
+
+    /**
+     * 仓库位置
+     */
+    private String warehouseLocation;
 }

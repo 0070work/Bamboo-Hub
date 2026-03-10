@@ -4,28 +4,23 @@
       <el-icon><Search /></el-icon>
       <span>材料查询</span>
     </h1>
-    
+
     <el-card class="modern-card">
       <!-- 功能区 -->
       <div class="function-section mb-24">
         <div class="function-container">
-          <el-input 
-            v-model="searchForm.keyword" 
-            placeholder="搜索材料名称、类型、颜色" 
+          <el-input
+            v-model="searchForm.keyword"
+            placeholder="搜索材料名称、类型、颜色"
             size="large"
             class="search-input"
             prefix-icon="Search"
           />
-          <el-button 
-            type="primary" 
-            size="large" 
-            @click="handleSearch"
-            class="search-button"
-          >
+          <el-button type="primary" size="large" @click="handleSearch" class="search-button">
             搜索
           </el-button>
-          <el-button 
-            type="primary" 
+          <el-button
+            type="primary"
             size="large"
             plain
             class="filter-button"
@@ -34,8 +29,8 @@
           >
             <el-icon><Filter /></el-icon>
           </el-button>
-          <el-button 
-            type="primary" 
+          <el-button
+            type="primary"
             size="large"
             plain
             class="reset-filter-button"
@@ -45,14 +40,14 @@
             <el-icon><Refresh /></el-icon>
           </el-button>
         </div>
-        
+
         <!-- 右侧筛选面板 -->
-        <div class="filter-sidebar" :class="{ 'active': showAdvancedFilter }">
+        <div class="filter-sidebar" :class="{ active: showAdvancedFilter }">
           <div class="filter-sidebar-header">
             <h3 class="filter-sidebar-title">筛选条件</h3>
-            <el-button 
-              type="text" 
-              size="small" 
+            <el-button
+              type="text"
+              size="small"
               @click="showAdvancedFilter = false"
               class="close-button"
             >
@@ -65,17 +60,22 @@
               <el-form-item label="材料名称" class="sidebar-filter-item">
                 <el-input v-model="searchForm.name" placeholder="请输入材料名称" size="small" />
               </el-form-item>
-              
+
               <!-- 材料类型 -->
               <el-form-item label="材料类型" class="sidebar-filter-item">
-                <el-select v-model="searchForm.type" placeholder="请选择材料类型" clearable size="small">
+                <el-select
+                  v-model="searchForm.type"
+                  placeholder="请选择材料类型"
+                  clearable
+                  size="small"
+                >
                   <el-option label="PLA" value="PLA"></el-option>
                   <el-option label="ABS" value="ABS"></el-option>
                   <el-option label="PETG" value="PETG"></el-option>
                   <el-option label="TPU" value="TPU"></el-option>
                 </el-select>
               </el-form-item>
-              
+
               <!-- 颜色 -->
               <el-form-item label="颜色" class="sidebar-filter-item">
                 <el-input v-model="searchForm.color" placeholder="请输入颜色" size="small" />
@@ -83,29 +83,30 @@
             </el-form>
           </div>
           <div class="filter-sidebar-footer">
-            <el-button size="small" @click="resetFilter" class="reset-filter-btn">重置筛选</el-button>
+            <el-button size="small" @click="resetFilter" class="reset-filter-btn"
+              >重置筛选</el-button
+            >
             <el-button type="primary" size="small" @click="applyFilter">应用筛选</el-button>
           </div>
         </div>
-        
+
         <!-- 遮罩层 -->
-        <div v-if="showAdvancedFilter" class="filter-overlay" @click="showAdvancedFilter = false"></div>
+        <div
+          v-if="showAdvancedFilter"
+          class="filter-overlay"
+          @click="showAdvancedFilter = false"
+        ></div>
       </div>
-      
+
       <!-- 操作按钮 -->
       <div class="action-section mb-24 flex-between">
         <div class="total-count">
           共 <span class="text-primary">{{ total }}</span> 条记录
         </div>
       </div>
-      
+
       <!-- 材料列表 -->
-      <el-table 
-        :data="tableData" 
-        style="width: 100%" 
-        v-loading="loading"
-        class="modern-table"
-      >
+      <el-table :data="tableData" style="width: 100%" v-loading="loading" class="modern-table">
         <el-table-column prop="id" label="ID" width="80" />
         <el-table-column prop="name" label="材料名称" min-width="150" />
         <el-table-column prop="type" label="材料类型" width="100" />
@@ -116,8 +117,8 @@
         <el-table-column label="操作" width="120" fixed="right">
           <template #default="scope">
             <div class="table-actions gap-8">
-              <el-button 
-                size="small" 
+              <el-button
+                size="small"
                 type="primary"
                 link
                 @click="handleView(scope.row)"
@@ -130,7 +131,7 @@
           </template>
         </el-table-column>
       </el-table>
-      
+
       <!-- 分页 -->
       <div class="pagination-container">
         <el-pagination
@@ -150,87 +151,87 @@
 </template>
 
 <script>
-import { ref, reactive, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { getMaterialStockList } from '@/api/material'
+import { ref, reactive, onMounted } from 'vue';
+import { ElMessage, ElMessageBox } from 'element-plus';
+import { getMaterialStockList } from '@/api/material';
 
 export default {
   name: 'MaterialQuery',
   setup() {
     // 表格数据
-    const tableData = ref([])
-    const loading = ref(false)
-    const currentPage = ref(1)
-    const pageSize = ref(10)
-    const total = ref(0)
-    
+    const tableData = ref([]);
+    const loading = ref(false);
+    const currentPage = ref(1);
+    const pageSize = ref(10);
+    const total = ref(0);
+
     // 搜索表单
     const searchForm = reactive({
       keyword: '',
       name: '',
       type: '',
-      color: ''
-    })
-    
+      color: '',
+    });
+
     // 筛选面板
-    const showAdvancedFilter = ref(false)
-    
+    const showAdvancedFilter = ref(false);
+
     // 获取材料列表
     const fetchMaterialList = async () => {
-      loading.value = true
+      loading.value = true;
       try {
         const params = {
           page: currentPage.value,
           limit: pageSize.value,
-          keyword: searchForm.keyword || undefined
-        }
+          keyword: searchForm.keyword || undefined,
+        };
 
-        const response = await getMaterialStockList(params)
+        const response = await getMaterialStockList(params);
         if (response.code === 200) {
-          tableData.value = response.data
-          total.value = response.count
+          tableData.value = response.data;
+          total.value = response.count;
         } else {
-          ElMessage.error(response.msg || '获取材料列表失败')
+          ElMessage.error(response.msg || '获取材料列表失败');
         }
       } catch (error) {
-        ElMessage.error('获取材料列表失败')
+        ElMessage.error('获取材料列表失败');
       } finally {
-        loading.value = false
+        loading.value = false;
       }
-    }
-    
+    };
+
     // 处理搜索
     const handleSearch = () => {
-      currentPage.value = 1
-      fetchMaterialList()
-    }
-    
+      currentPage.value = 1;
+      fetchMaterialList();
+    };
+
     // 重置搜索
     const handleReset = () => {
-      searchForm.keyword = ''
-      searchForm.name = ''
-      searchForm.type = ''
-      searchForm.color = ''
-      currentPage.value = 1
-      fetchMaterialList()
-    }
-    
+      searchForm.keyword = '';
+      searchForm.name = '';
+      searchForm.type = '';
+      searchForm.color = '';
+      currentPage.value = 1;
+      fetchMaterialList();
+    };
+
     // 重置筛选
     const resetFilter = () => {
-      searchForm.name = ''
-      searchForm.type = ''
-      searchForm.color = ''
-      currentPage.value = 1
-      fetchMaterialList()
-    }
-    
+      searchForm.name = '';
+      searchForm.type = '';
+      searchForm.color = '';
+      currentPage.value = 1;
+      fetchMaterialList();
+    };
+
     // 应用筛选
     const applyFilter = () => {
-      showAdvancedFilter.value = false
-      currentPage.value = 1
-      fetchMaterialList()
-    }
-    
+      showAdvancedFilter.value = false;
+      currentPage.value = 1;
+      fetchMaterialList();
+    };
+
     // 查看详情
     const handleView = (row) => {
       ElMessageBox.alert(
@@ -249,28 +250,28 @@ export default {
         '材料详情',
         {
           dangerouslyUseHTMLString: true,
-          confirmButtonText: '确定'
-        }
-      )
-    }
-    
+          confirmButtonText: '确定',
+        },
+      );
+    };
+
     // 分页相关
     const handleSizeChange = (val) => {
-      pageSize.value = val
-      currentPage.value = 1
-      fetchMaterialList()
-    }
-    
+      pageSize.value = val;
+      currentPage.value = 1;
+      fetchMaterialList();
+    };
+
     const handleCurrentChange = (val) => {
-      currentPage.value = val
-      fetchMaterialList()
-    }
-    
+      currentPage.value = val;
+      fetchMaterialList();
+    };
+
     // 初始化加载
     onMounted(() => {
-      fetchMaterialList()
-    })
-    
+      fetchMaterialList();
+    });
+
     return {
       tableData,
       loading,
@@ -285,10 +286,10 @@ export default {
       applyFilter,
       handleView,
       handleSizeChange,
-      handleCurrentChange
-    }
-  }
-}
+      handleCurrentChange,
+    };
+  },
+};
 </script>
 
 <style scoped>
@@ -352,11 +353,11 @@ export default {
     align-items: stretch;
     gap: 10px;
   }
-  
+
   .search-input {
     width: 100%;
   }
-  
+
   .search-button,
   .filter-button,
   .reset-filter-button {
@@ -608,26 +609,26 @@ export default {
   .material-query {
     padding: 16px;
   }
-  
+
   .function-section {
     padding: 16px;
   }
-  
+
   .action-section {
     flex-direction: column;
     align-items: stretch;
     gap: 16px;
   }
-  
+
   .table-actions {
     flex-direction: column;
     gap: 4px;
   }
-  
+
   .view-button {
     justify-content: center;
   }
-  
+
   .pagination-container {
     justify-content: center;
   }

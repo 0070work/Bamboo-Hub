@@ -4,29 +4,23 @@
       <el-icon><Plus /></el-icon>
       <span>新增项目</span>
     </div>
-    
+
     <el-card class="project-card">
-      <el-form 
-        :model="form" 
-        :rules="rules" 
-        ref="formRef" 
-        label-width="120px"
-        class="project-form"
-      >
+      <el-form :model="form" :rules="rules" ref="formRef" label-width="120px" class="project-form">
         <div class="form-row">
           <el-form-item label="项目名称" prop="name" class="form-item">
-            <el-input 
-              v-model="form.name" 
-              placeholder="请输入项目名称" 
+            <el-input
+              v-model="form.name"
+              placeholder="请输入项目名称"
               size="large"
               class="form-input"
             />
           </el-form-item>
-          
+
           <el-form-item label="状态" prop="status" class="form-item">
-            <el-select 
-              v-model="form.status" 
-              placeholder="请选择状态" 
+            <el-select
+              v-model="form.status"
+              placeholder="请选择状态"
               size="large"
               class="form-select"
             >
@@ -36,17 +30,17 @@
             </el-select>
           </el-form-item>
         </div>
-        
+
         <div class="form-row">
           <el-form-item label="负责人" prop="manager" class="form-item">
-            <el-input 
-              v-model="form.manager" 
-              placeholder="请输入负责人" 
+            <el-input
+              v-model="form.manager"
+              placeholder="请输入负责人"
               size="large"
               class="form-input"
             />
           </el-form-item>
-          
+
           <el-form-item label="开始日期" prop="startDate" class="form-item">
             <el-date-picker
               v-model="form.startDate"
@@ -60,7 +54,7 @@
             </el-date-picker>
           </el-form-item>
         </div>
-        
+
         <div class="form-row">
           <el-form-item label="预计完成日期" prop="endDate" class="form-item">
             <el-date-picker
@@ -74,7 +68,7 @@
             >
             </el-date-picker>
           </el-form-item>
-          
+
           <el-form-item label="项目预算(kg)" prop="budget" class="form-item">
             <el-input-number
               v-model="form.budget"
@@ -87,7 +81,7 @@
             />
           </el-form-item>
         </div>
-        
+
         <div class="form-row">
           <el-form-item label="实际消耗(kg)" prop="actualCost" class="form-item">
             <el-input-number
@@ -101,12 +95,12 @@
             />
           </el-form-item>
         </div>
-        
+
         <div class="form-row">
           <el-form-item label="项目描述" prop="description" class="form-item full-width">
-            <el-input 
-              v-model="form.description" 
-              type="textarea" 
+            <el-input
+              v-model="form.description"
+              type="textarea"
               placeholder="请输入项目描述"
               size="large"
               rows="4"
@@ -114,23 +108,19 @@
             />
           </el-form-item>
         </div>
-        
+
         <div class="form-actions">
-          <el-button 
-            type="primary" 
-            size="large" 
-            @click="handleSubmit" 
+          <el-button
+            type="primary"
+            size="large"
+            @click="handleSubmit"
             :loading="submitLoading"
             class="submit-button"
           >
             <el-icon><Check /></el-icon>
             <span>提交</span>
           </el-button>
-          <el-button 
-            size="large" 
-            @click="handleCancel"
-            class="cancel-button"
-          >
+          <el-button size="large" @click="handleCancel" class="cancel-button">
             <el-icon><Close /></el-icon>
             <span>取消</span>
           </el-button>
@@ -141,19 +131,19 @@
 </template>
 
 <script>
-import { ref, reactive } from 'vue'
-import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
-import { addProject } from '@/api/project'
-import { Plus, Check, Close } from '@element-plus/icons-vue'
+import { ref, reactive } from 'vue';
+import { useRouter } from 'vue-router';
+import { ElMessage } from 'element-plus';
+import { addProject } from '@/api/project';
+import { Plus, Check, Close } from '@element-plus/icons-vue';
 
 export default {
   name: 'ProjectAdd',
   setup() {
-    const router = useRouter()
-    const formRef = ref(null)
-    const submitLoading = ref(false)
-    
+    const router = useRouter();
+    const formRef = ref(null);
+    const submitLoading = ref(false);
+
     // 表单数据
     const form = reactive({
       name: '',
@@ -163,52 +153,65 @@ export default {
       startDate: '',
       endDate: '',
       budget: null,
-      actualCost: null
-    })
-    
+      actualCost: null,
+    });
+
+    // 验证日期逻辑
+    const validateDateRange = (rule, value, callback) => {
+      if (!value) {
+        callback();
+        return;
+      }
+      if (form.startDate && form.endDate) {
+        const start = new Date(form.startDate);
+        const end = new Date(form.endDate);
+        if (end < start) {
+          callback(new Error('预计完成日期不能早于开始日期'));
+          return;
+        }
+      }
+      callback();
+    };
+
     // 表单验证规则
     const rules = {
-      name: [
-        { required: true, message: '请输入项目名称', trigger: 'blur' }
-      ],
-      status: [
-        { required: true, message: '请选择状态', trigger: 'change' }
-      ],
-      manager: [
-        { required: true, message: '请输入负责人', trigger: 'blur' }
-      ],
+      name: [{ required: true, message: '请输入项目名称', trigger: 'blur' }],
+      status: [{ required: true, message: '请选择状态', trigger: 'change' }],
+      manager: [{ required: true, message: '请输入负责人', trigger: 'blur' }],
       startDate: [
-        { required: true, message: '请选择开始日期', trigger: 'change' }
-      ]
-    }
-    
+        { required: true, message: '请选择开始日期', trigger: 'change' },
+        { validator: validateDateRange, trigger: 'change' },
+      ],
+      endDate: [{ validator: validateDateRange, trigger: 'change' }],
+    };
+
     // 提交表单
     const handleSubmit = () => {
       formRef.value.validate(async (valid) => {
         if (valid) {
-          submitLoading.value = true
+          submitLoading.value = true;
           try {
-            const response = await addProject(form)
+            const response = await addProject(form);
             if (response.code === 200) {
-              ElMessage.success('新增成功')
-              router.push('/projects')
+              ElMessage.success('新增成功');
+              router.push('/projects');
             } else {
-              ElMessage.error(response.msg || '新增失败')
+              ElMessage.error(response.msg || '新增失败');
             }
           } catch (error) {
-            ElMessage.error('新增失败')
+            ElMessage.error('新增失败');
           } finally {
-            submitLoading.value = false
+            submitLoading.value = false;
           }
         }
-      })
-    }
-    
+      });
+    };
+
     // 取消
     const handleCancel = () => {
-      router.push('/projects')
-    }
-    
+      router.push('/projects');
+    };
+
     return {
       formRef,
       submitLoading,
@@ -218,10 +221,10 @@ export default {
       handleCancel,
       Plus,
       Check,
-      Close
-    }
-  }
-}
+      Close,
+    };
+  },
+};
 </script>
 
 <style scoped>
@@ -314,15 +317,15 @@ export default {
   .form-row {
     flex-direction: column;
   }
-  
+
   .form-item {
     min-width: 100%;
   }
-  
+
   .form-actions {
     flex-direction: column;
   }
-  
+
   .submit-button,
   .cancel-button {
     width: 100%;

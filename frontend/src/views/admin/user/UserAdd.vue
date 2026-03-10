@@ -4,64 +4,69 @@
       <el-icon><Plus /></el-icon>
       <span>添加用户</span>
     </div>
-    
+
     <el-card class="user-card">
-      <el-form 
-        ref="formRef" 
-        :model="form" 
-        :rules="rules" 
-        class="user-form"
-      >
+      <el-form ref="formRef" :model="form" :rules="rules" class="user-form">
         <div class="form-grid">
           <el-form-item label="用户名" prop="username" class="form-item">
             <el-input v-model="form.username" placeholder="请输入用户名" size="large" />
           </el-form-item>
-          
+
           <el-form-item label="真实姓名" prop="realName" class="form-item">
             <el-input v-model="form.realName" placeholder="请输入真实姓名" size="large" />
           </el-form-item>
-          
+
           <el-form-item label="密码" prop="password" class="form-item">
-            <el-input v-model="form.password" type="password" placeholder="请输入密码" size="large" />
+            <el-input
+              v-model="form.password"
+              type="password"
+              placeholder="请输入密码"
+              size="large"
+            />
           </el-form-item>
-          
+
           <el-form-item label="确认密码" prop="confirmPassword" class="form-item">
-            <el-input v-model="form.confirmPassword" type="password" placeholder="请确认密码" size="large" />
+            <el-input
+              v-model="form.confirmPassword"
+              type="password"
+              placeholder="请确认密码"
+              size="large"
+            />
           </el-form-item>
-          
+
           <el-form-item label="邮箱" prop="email" class="form-item">
             <el-input v-model="form.email" placeholder="请输入邮箱" size="large" />
           </el-form-item>
-          
+
           <el-form-item label="手机号" prop="phone" class="form-item">
             <el-input v-model="form.phone" placeholder="请输入手机号" size="large" />
           </el-form-item>
-          
+
           <el-form-item label="角色" prop="role" class="form-item">
-            <el-select v-model="form.role" placeholder="请选择角色" size="large" style="width: 100%">
+            <el-select
+              v-model="form.role"
+              placeholder="请选择角色"
+              size="large"
+              style="width: 100%"
+            >
               <el-option label="管理员" value="admin" />
               <el-option label="普通用户" value="user" />
             </el-select>
           </el-form-item>
         </div>
-        
+
         <div class="form-actions gap-16">
-          <el-button 
-            type="primary" 
-            size="large" 
-            @click="onSubmit" 
+          <el-button
+            type="primary"
+            size="large"
+            @click="onSubmit"
             :loading="loading"
             class="submit-button"
           >
             <el-icon><Check /></el-icon>
             <span>提交</span>
           </el-button>
-          <el-button 
-            type="danger" 
-            size="large" 
-            @click="onCancel"
-            class="cancel-button"
-          >
+          <el-button type="danger" size="large" @click="onCancel" class="cancel-button">
             <el-icon><ArrowLeft /></el-icon>
             <span>取消</span>
           </el-button>
@@ -72,18 +77,18 @@
 </template>
 
 <script>
-import { ref, reactive } from 'vue'
-import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
-import { addUser } from '@/api/user'
+import { ref, reactive } from 'vue';
+import { useRouter } from 'vue-router';
+import { ElMessage } from 'element-plus';
+import { addUser } from '@/api/user';
 
 export default {
   name: 'UserAddView',
   setup() {
-    const router = useRouter()
-    const formRef = ref(null)
-    const loading = ref(false)
-    
+    const router = useRouter();
+    const formRef = ref(null);
+    const loading = ref(false);
+
     const form = reactive({
       username: '',
       realName: '',
@@ -91,82 +96,107 @@ export default {
       confirmPassword: '',
       email: '',
       phone: '',
-      role: 'user'
-    })
-    
+      role: 'user',
+    });
+
+    // 验证密码强度
+    const validatePasswordStrength = (rule, value, callback) => {
+      if (!value) {
+        callback(new Error('请输入密码'));
+        return;
+      }
+      const minLength = 6;
+      const hasLetter = /[a-zA-Z]/.test(value);
+      const hasNumber = /\d/.test(value);
+      const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(value);
+
+      if (value.length < minLength) {
+        callback(new Error(`密码长度至少${minLength}位`));
+        return;
+      }
+      if (!hasLetter) {
+        callback(new Error('密码必须包含字母'));
+        return;
+      }
+      if (!hasNumber) {
+        callback(new Error('密码必须包含数字'));
+        return;
+      }
+      if (!hasSpecial) {
+        callback(new Error('密码必须包含特殊字符'));
+        return;
+      }
+      callback();
+    };
+
     const rules = {
-      username: [
-        { required: true, message: '请输入用户名', trigger: 'blur' }
-      ],
-      realName: [
-        { required: true, message: '请输入真实姓名', trigger: 'blur' }
-      ],
+      username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
+      realName: [{ required: true, message: '请输入真实姓名', trigger: 'blur' }],
       password: [
-        { required: true, message: '请输入密码', trigger: 'blur' }
+        { required: true, message: '请输入密码', trigger: 'blur' },
+        { validator: validatePasswordStrength, trigger: 'blur' },
       ],
       confirmPassword: [
         { required: true, message: '请确认密码', trigger: 'blur' },
         {
           validator: (rule, value, callback) => {
             if (value !== form.password) {
-              callback(new Error('两次输入密码不一致'))
+              callback(new Error('两次输入密码不一致'));
             } else {
-              callback()
+              callback();
             }
           },
-          trigger: 'blur'
-        }
+          trigger: 'blur',
+        },
       ],
       email: [
         { required: true, message: '请输入邮箱', trigger: 'blur' },
-        { type: 'email', message: '请输入正确的邮箱格式', trigger: 'blur' }
+        { type: 'email', message: '请输入正确的邮箱格式', trigger: 'blur' },
       ],
       phone: [
         { required: true, message: '请输入手机号', trigger: 'blur' },
-        { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号格式', trigger: 'blur' }
+        { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号格式', trigger: 'blur' },
       ],
-      role: [
-        { required: true, message: '请选择角色', trigger: 'change' }
-      ]
-    }
-    
+      role: [{ required: true, message: '请选择角色', trigger: 'change' }],
+    };
+
     const onSubmit = () => {
       formRef.value.validate((valid) => {
         if (valid) {
-          loading.value = true
+          loading.value = true;
           addUser(form)
-            .then(response => {
+            .then((response) => {
               if (response.code === 200) {
-                ElMessage.success('添加成功')
-                router.push('/users')
+                ElMessage.success('添加成功');
+                router.push('/users');
               } else {
-                ElMessage.error(response.msg || '添加失败')
+                ElMessage.error(response.msg || '添加失败');
               }
             })
             .catch(() => {
-              ElMessage.error('添加失败')
+              ElMessage.error('添加失败');
             })
             .finally(() => {
-              loading.value = false
-            })
+              loading.value = false;
+            });
         }
-      })
-    }
-    
+      });
+    };
+
     const onCancel = () => {
-      router.push('/users')
-    }
-    
+      router.push('/users');
+    };
+
     return {
       formRef,
       form,
       rules,
       loading,
       onSubmit,
-      onCancel
-    }
-  }
-}
+      onCancel,
+    };
+  },
+};
 </script>
 
 <style scoped>
@@ -249,23 +279,23 @@ export default {
     padding: 16px;
     min-height: calc(100vh - 100px);
   }
-  
+
   .user-form {
     padding: 0 16px;
   }
-  
+
   .form-grid {
     grid-template-columns: 1fr;
     gap: 16px;
   }
-  
+
   .form-actions {
     flex-direction: column;
     align-items: stretch;
     gap: 12px;
     padding: 16px;
   }
-  
+
   .submit-button,
   .cancel-button {
     width: 100%;

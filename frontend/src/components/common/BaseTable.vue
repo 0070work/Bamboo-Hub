@@ -68,60 +68,60 @@
 </template>
 
 <script setup>
-import { defineProps, defineEmits } from 'vue'
+import { defineProps, defineEmits } from 'vue';
 
 const props = defineProps({
   loading: {
     type: Boolean,
-    default: false
+    default: false,
   },
   tableData: {
     type: Array,
-    default: () => []
+    default: () => [],
   },
   columns: {
     type: Array,
-    default: () => []
+    default: () => [],
   },
   height: {
     type: [String, Number],
-    default: ''
+    default: '',
   },
   maxHeight: {
     type: [String, Number],
-    default: ''
+    default: '',
   },
   stripe: {
     type: Boolean,
-    default: true
+    default: true,
   },
   border: {
     type: Boolean,
-    default: false
+    default: false,
   },
   size: {
     type: String,
-    default: 'medium'
+    default: 'medium',
   },
   defaultSort: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   rowKey: {
     type: [String, Function],
-    default: ''
+    default: '',
   },
   showSelection: {
     type: Boolean,
-    default: false
+    default: false,
   },
   reserveSelection: {
     type: Boolean,
-    default: false
+    default: false,
   },
   showPagination: {
     type: Boolean,
-    default: true
+    default: true,
   },
   pagination: {
     type: Object,
@@ -129,38 +129,38 @@ const props = defineProps({
       currentPage: 1,
       pageSize: 10,
       pageSizes: [10, 20, 50, 100],
-      total: 0
-    })
-  }
-})
+      total: 0,
+    }),
+  },
+});
 
 const emit = defineEmits([
   'sort-change',
   'selection-change',
   'row-click',
   'size-change',
-  'current-change'
-])
+  'current-change',
+]);
 
 const handleSortChange = (sort) => {
-  emit('sort-change', sort)
-}
+  emit('sort-change', sort);
+};
 
 const handleSelectionChange = (selection) => {
-  emit('selection-change', selection)
-}
+  emit('selection-change', selection);
+};
 
 const handleRowClick = (row, event, column) => {
-  emit('row-click', row, event, column)
-}
+  emit('row-click', row, event, column);
+};
 
 const handleSizeChange = (size) => {
-  emit('size-change', size)
-}
+  emit('size-change', size);
+};
 
 const handleCurrentChange = (current) => {
-  emit('current-change', current)
-}
+  emit('current-change', current);
+};
 </script>
 
 <style scoped>

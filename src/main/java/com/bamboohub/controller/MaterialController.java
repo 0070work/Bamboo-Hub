@@ -45,7 +45,6 @@ public class MaterialController {
                 .or().like("type", keyword)
                 .or().like("brand", keyword)
                 .or().like("color", keyword)
-                .or().like("batch_number", keyword)
             );
         } else {
             if (name != null && !name.isEmpty()) {

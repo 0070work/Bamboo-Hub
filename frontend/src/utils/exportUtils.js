@@ -1,4 +1,4 @@
-import * as XLSX from 'xlsx'
+import * as XLSX from 'xlsx';
 
 /**
  * 导出Excel文件的通用工具函数
@@ -7,14 +7,14 @@ import * as XLSX from 'xlsx'
  */
 export const exportExcel = (data, filename) => {
   // 创建工作簿
-  const wb = XLSX.utils.book_new()
-  
+  const wb = XLSX.utils.book_new();
+
   // 将数据转换为工作表
-  const ws = XLSX.utils.json_to_sheet(data)
-  
+  const ws = XLSX.utils.json_to_sheet(data);
+
   // 将工作表添加到工作簿
-  XLSX.utils.book_append_sheet(wb, ws, 'Sheet1')
-  
+  XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+
   // 导出文件
-  XLSX.writeFile(wb, filename)
-}
+  XLSX.writeFile(wb, filename);
+};

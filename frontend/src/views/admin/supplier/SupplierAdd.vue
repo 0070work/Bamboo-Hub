@@ -7,59 +7,37 @@
       </h2>
       <p class="page-description">填写供应商详细信息，建立新的供应合作关系</p>
     </div>
-    
+
     <el-card class="modern-card">
-      <el-form 
-        ref="formRef" 
-        :model="form" 
-        :rules="rules" 
-        label-width="120px"
-        class="modern-form"
-      >
+      <el-form ref="formRef" :model="form" :rules="rules" label-width="120px" class="modern-form">
         <div class="form-grid">
           <el-form-item label="供应商名称" prop="name" class="form-item">
-            <el-input 
-              v-model="form.name"
-              placeholder="请输入供应商名称"
-              class="modern-input"
-            />
+            <el-input v-model="form.name" placeholder="请输入供应商名称" class="modern-input" />
           </el-form-item>
-          
+
           <el-form-item label="联系人" prop="contactPerson" class="form-item">
-            <el-input 
+            <el-input
               v-model="form.contactPerson"
               placeholder="请输入联系人姓名"
               class="modern-input"
             />
           </el-form-item>
-          
+
           <el-form-item label="联系电话" prop="phone" class="form-item">
-            <el-input 
-              v-model="form.phone"
-              placeholder="请输入联系电话"
-              class="modern-input"
-            />
+            <el-input v-model="form.phone" placeholder="请输入联系电话" class="modern-input" />
           </el-form-item>
-          
+
           <el-form-item label="邮箱" prop="email" class="form-item">
-            <el-input 
-              v-model="form.email"
-              placeholder="请输入邮箱地址"
-              class="modern-input"
-            />
+            <el-input v-model="form.email" placeholder="请输入邮箱地址" class="modern-input" />
           </el-form-item>
-          
+
           <el-form-item label="地址" prop="address" class="form-item full-width">
-            <el-input 
-              v-model="form.address"
-              placeholder="请输入详细地址"
-              class="modern-input"
-            />
+            <el-input v-model="form.address" placeholder="请输入详细地址" class="modern-input" />
           </el-form-item>
-          
+
           <el-form-item label="描述" prop="description" class="form-item full-width">
-            <el-input 
-              v-model="form.description" 
+            <el-input
+              v-model="form.description"
               type="textarea"
               :rows="4"
               placeholder="请输入供应商描述"
@@ -67,20 +45,13 @@
             />
           </el-form-item>
         </div>
-        
+
         <el-form-item class="form-actions">
-          <el-button 
-            @click="onSubmit" 
-            :loading="loading"
-            class="modern-button primary"
-          >
+          <el-button @click="onSubmit" :loading="loading" class="modern-button primary">
             <el-icon><Check /></el-icon>
             提交保存
           </el-button>
-          <el-button 
-            @click="onCancel"
-            class="modern-button"
-          >
+          <el-button @click="onCancel" class="modern-button">
             <el-icon><Close /></el-icon>
             取消
           </el-button>
@@ -91,77 +62,71 @@
 </template>
 
 <script>
-import { ref, reactive } from 'vue'
-import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { ref, reactive } from 'vue';
+import { useRouter } from 'vue-router';
+import { ElMessage } from 'element-plus';
 
-import { addSupplier } from '@/api/supplier'
+import { addSupplier } from '@/api/supplier';
 
 export default {
   name: 'SupplierAddView',
   setup() {
-    const router = useRouter()
-    const formRef = ref(null)
-    const loading = ref(false)
-    
+    const router = useRouter();
+    const formRef = ref(null);
+    const loading = ref(false);
+
     const form = reactive({
       name: '',
       contactPerson: '',
       phone: '',
       email: '',
       address: '',
-      description: ''
-    })
-    
+      description: '',
+    });
+
     const rules = {
-      name: [
-        { required: true, message: '请输入供应商名称', trigger: 'blur' }
-      ],
-      contactPerson: [
-        { required: true, message: '请输入联系人', trigger: 'blur' }
-      ],
-      phone: [
-        { required: true, message: '请输入联系电话', trigger: 'blur' }
-      ]
-    }
-    
+      name: [{ required: true, message: '请输入供应商名称', trigger: 'blur' }],
+      contactPerson: [{ required: true, message: '请输入联系人', trigger: 'blur' }],
+      phone: [{ required: true, message: '请输入联系电话', trigger: 'blur' }],
+    };
+
     const onSubmit = () => {
       formRef.value.validate((valid) => {
         if (valid) {
-          loading.value = true
+          loading.value = true;
           addSupplier(form)
-            .then(response => {
+            .then((response) => {
               if (response.code === 200) {
-                ElMessage.success('添加成功')
-                router.push('/suppliers')
+                ElMessage.success('添加成功');
+                router.push('/suppliers');
               } else {
-                ElMessage.error(response.msg || '添加失败')
+                ElMessage.error(response.msg || '添加失败');
               }
             })
             .catch(() => {
-              ElMessage.error('添加失败')
+              ElMessage.error('添加失败');
             })
             .finally(() => {
-              loading.value = false
-            })
+              loading.value = false;
+            });
         }
-      })
-    }
-    
+      });
+    };
+
     const onCancel = () => {
-      router.push('/suppliers')
-    }
-    
+      router.push('/suppliers');
+    };
+
     return {
       formRef,
       form,
       rules,
       loading,
       onSubmit,
-      onCancel
-    }
-  }
-}
+      onCancel,
+    };
+  },
+};
 </script>
 
 <style scoped>

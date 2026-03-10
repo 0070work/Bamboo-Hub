@@ -39,12 +39,9 @@
                 周报摘要
               </span>
               <div class="header-actions">
-                <el-button 
-                  @click="goToWeeklyReport"
-                  class="modern-button primary"
-                >
+                <el-button @click="goToWeeklyReport" class="modern-button primary">
                   <el-icon><Document /></el-icon>
-                查看完整报告
+                  查看完整报告
                 </el-button>
               </div>
             </div>
@@ -151,9 +148,9 @@
         <template #header>
           <div class="chart-header">
             <span class="chart-title">
-                  <el-icon><TrendCharts /></el-icon>
-                  AI 库存预测
-                </span>
+              <el-icon><TrendCharts /></el-icon>
+              AI 库存预测
+            </span>
           </div>
         </template>
         <div ref="chartRef" class="chart-wrapper"></div>
@@ -167,7 +164,6 @@
               <el-icon><Warning /></el-icon>
               预警信息
             </span>
-
           </div>
         </template>
         <div class="warning-list">
@@ -257,7 +253,9 @@
         <el-card class="activity-card">
           <template #header>
             <div class="chart-header">
-              <span class="chart-title">{{ currentUser.role === 'admin' ? '最近活动' : '我的活动' }}</span>
+              <span class="chart-title">{{
+                currentUser.role === 'admin' ? '最近活动' : '我的活动'
+              }}</span>
               <el-button size="small" type="text" class="chart-action">
                 <span>{{ currentUser.role === 'admin' ? '查看全部' : '查看详情' }}</span>
                 <el-icon><ArrowRight /></el-icon>
@@ -302,16 +300,21 @@
 </template>
 
 <script>
-import { ref, onMounted, computed, nextTick, markRaw } from 'vue'
-import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
-import { getAdminStats, getMaterialInventoryStats, getInventoryWarnings, getMaterialCategoryStats } from '@/api/dashboard'
-import { getWeeklyReport } from '@/api/dailyReport'
+import { ref, onMounted, computed, nextTick, markRaw } from 'vue';
+import { useRouter } from 'vue-router';
+import { ElMessage } from 'element-plus';
+import {
+  getAdminStats,
+  getMaterialInventoryStats,
+  getInventoryWarnings,
+  getMaterialCategoryStats,
+} from '@/api/dashboard';
+import { getWeeklyReport } from '@/api/dailyReport';
 // 导入Element Plus图标组件
-import * as ElIcons from '@element-plus/icons-vue'
+import * as ElIcons from '@element-plus/icons-vue';
 
 // 打印所有可用的图标名称
-console.log('Element Plus Icons:', Object.keys(ElIcons))
+console.log('Element Plus Icons:', Object.keys(ElIcons));
 
 // 从ElIcons中解构需要的图标
 const {
@@ -337,32 +340,32 @@ const {
   User,
   Tickets,
   // eslint-disable-next-line no-unused-vars
-  Key
-} = ElIcons
-import * as echarts from 'echarts'
+  Key,
+} = ElIcons;
+import * as echarts from 'echarts';
 
 // 直接使用导入的图标组件
-const DataAnalysisIcon = DataAnalysis ? markRaw(DataAnalysis) : null
-const TrendingUpIcon = TrendingUp ? markRaw(TrendingUp) : null
-const TrendingDownIcon = TrendingDown ? markRaw(TrendingDown) : null
-const CalendarIcon = Calendar ? markRaw(Calendar) : null
-const RefreshIcon = Refresh ? markRaw(Refresh) : null
-const DocumentIcon = Document ? markRaw(Document) : null
-const ArrowUpIcon = ArrowUp ? markRaw(ArrowUp) : null
-const ArrowDownIcon = ArrowDown ? markRaw(ArrowDown) : null
-const OperationIcon = Operation ? markRaw(Operation) : null
-const TimerIcon = Timer ? markRaw(Timer) : null
-const CheckCircleIcon = CheckCircle ? markRaw(CheckCircle) : null
-const DownloadIcon = Download ? markRaw(Download) : null
-const ArrowRightIcon = ArrowRight ? markRaw(ArrowRight) : null
-const WarningIcon = Warning ? markRaw(Warning) : null
-const CheckIcon = Check ? markRaw(Check) : null
-const PlusIcon = Plus ? markRaw(Plus) : null
-const DeleteIcon = Delete ? markRaw(Delete) : null
-const EditIcon = Edit ? markRaw(Edit) : null
-const TrendChartsIcon = TrendCharts ? markRaw(TrendCharts) : null
-const UserIcon = User ? markRaw(User) : null
-const TicketsIcon = Tickets ? markRaw(Tickets) : null
+const DataAnalysisIcon = DataAnalysis ? markRaw(DataAnalysis) : null;
+const TrendingUpIcon = TrendingUp ? markRaw(TrendingUp) : null;
+const TrendingDownIcon = TrendingDown ? markRaw(TrendingDown) : null;
+const CalendarIcon = Calendar ? markRaw(Calendar) : null;
+const RefreshIcon = Refresh ? markRaw(Refresh) : null;
+const DocumentIcon = Document ? markRaw(Document) : null;
+const ArrowUpIcon = ArrowUp ? markRaw(ArrowUp) : null;
+const ArrowDownIcon = ArrowDown ? markRaw(ArrowDown) : null;
+const OperationIcon = Operation ? markRaw(Operation) : null;
+const TimerIcon = Timer ? markRaw(Timer) : null;
+const CheckCircleIcon = CheckCircle ? markRaw(CheckCircle) : null;
+const DownloadIcon = Download ? markRaw(Download) : null;
+const ArrowRightIcon = ArrowRight ? markRaw(ArrowRight) : null;
+const WarningIcon = Warning ? markRaw(Warning) : null;
+const CheckIcon = Check ? markRaw(Check) : null;
+const PlusIcon = Plus ? markRaw(Plus) : null;
+const DeleteIcon = Delete ? markRaw(Delete) : null;
+const EditIcon = Edit ? markRaw(Edit) : null;
+const TrendChartsIcon = TrendCharts ? markRaw(TrendCharts) : null;
+const UserIcon = User ? markRaw(User) : null;
+const TicketsIcon = Tickets ? markRaw(Tickets) : null;
 
 export default {
   name: 'DashboardView',
@@ -386,31 +389,31 @@ export default {
     ...(TrendingDownIcon && { TrendingDown: TrendingDownIcon }),
     ...(TrendChartsIcon && { TrendCharts: TrendChartsIcon }),
     ...(UserIcon && { User: UserIcon }),
-    ...(TicketsIcon && { Tickets: TicketsIcon })
+    ...(TicketsIcon && { Tickets: TicketsIcon }),
   },
   setup() {
-    const router = useRouter()
-    const currentUser = JSON.parse(localStorage.getItem('user') || '{}')
-    const loading = ref(false)
-    const selectedDate = ref(new Date().toISOString().split('T')[0])
-    
+    const router = useRouter();
+    const currentUser = JSON.parse(localStorage.getItem('user') || '{}');
+    const loading = ref(false);
+    const selectedDate = ref(new Date().toISOString().split('T')[0]);
+
     // 图表引用
-    const chartRef = ref(null)
-    const categoryChartRef = ref(null)
-    let chart = null
-    let categoryChart = null
-    
+    const chartRef = ref(null);
+    const categoryChartRef = ref(null);
+    let chart = null;
+    let categoryChart = null;
+
     // 数据
-    const dashboardStats = ref({})
-    const materialInventoryStats = ref({})
-    const weeklyReportData = ref({})
-    const materialCategoryStats = ref([])
-    
+    const dashboardStats = ref({});
+    const materialInventoryStats = ref({});
+    const weeklyReportData = ref({});
+    const materialCategoryStats = ref([]);
+
     // 图表标题
     const chartTitle = computed(() => {
-      return currentUser.role === 'admin' ? 'AI预测库存变化趋势' : 'AI预测出库数量统计'
-    })
-    
+      return currentUser.role === 'admin' ? 'AI预测库存变化趋势' : 'AI预测出库数量统计';
+    });
+
     // 概览卡片数据
     const overviewCards = ref([
       {
@@ -421,7 +424,7 @@ export default {
         description: '总材料种类数',
         icon: DataAnalysisIcon,
         type: 'primary',
-        hover: false
+        hover: false,
       },
       {
         key: 'totalInventory',
@@ -431,7 +434,7 @@ export default {
         description: '当前库存总量',
         icon: TrendingUpIcon,
         type: 'success',
-        hover: false
+        hover: false,
       },
       {
         key: 'pendingApplications',
@@ -441,7 +444,7 @@ export default {
         description: '待处理申请数',
         icon: TimerIcon,
         type: 'warning',
-        hover: false
+        hover: false,
       },
       {
         key: 'expiredMaterials',
@@ -451,10 +454,10 @@ export default {
         description: '已过期材料数',
         icon: WarningIcon,
         type: 'danger',
-        hover: false
-      }
-    ])
-    
+        hover: false,
+      },
+    ]);
+
     // 最近活动数据
     const recentActivities = ref([
       {
@@ -465,7 +468,7 @@ export default {
         type: 'success',
         icon: 'Check',
         status: '已完成',
-        statusType: 'success'
+        statusType: 'success',
       },
       {
         id: 2,
@@ -475,7 +478,7 @@ export default {
         type: 'info',
         icon: 'Plus',
         status: '待审批',
-        statusType: 'warning'
+        statusType: 'warning',
       },
       {
         id: 3,
@@ -485,7 +488,7 @@ export default {
         type: 'info',
         icon: 'Delete',
         status: '已完成',
-        statusType: 'success'
+        statusType: 'success',
       },
       {
         id: 4,
@@ -495,24 +498,24 @@ export default {
         type: 'warning',
         icon: 'Warning',
         status: '待处理',
-        statusType: 'warning'
-      }
-    ])
-    
+        statusType: 'warning',
+      },
+    ]);
+
     // 根据用户角色计算活动信息
     const userActivities = computed(() => {
       if (currentUser.role === 'admin') {
-        return recentActivities.value
+        return recentActivities.value;
       } else {
         // 普通用户只看到与自己相关的活动
-        return recentActivities.value.filter(activity => {
+        return recentActivities.value.filter((activity) => {
           // 这里可以根据实际业务逻辑过滤，比如只显示用户申请相关的活动
           // 例如，普通用户只看到申请和出库活动
-          return activity.title === '申请提交' || activity.title === '材料出库'
-        })
+          return activity.title === '申请提交' || activity.title === '材料出库';
+        });
       }
-    })
-    
+    });
+
     // 预警信息
     const warnings = ref([
       {
@@ -521,7 +524,7 @@ export default {
         description: 'PLA 材料库存低于预警阈值',
         level: 'warning',
         type: 'inventory',
-        icon: 'Warning'
+        icon: 'Warning',
       },
       {
         id: 2,
@@ -529,68 +532,68 @@ export default {
         description: 'ABS 材料已过期，请注意检查',
         level: 'danger',
         type: 'expiry',
-        icon: 'Warning'
-      }
-    ])
-    
+        icon: 'Warning',
+      },
+    ]);
+
     // 根据用户角色计算预警信息
     const userWarnings = computed(() => {
       if (currentUser.role === 'admin') {
-        return warnings.value
+        return warnings.value;
       } else {
         // 普通用户只看到与自己相关的预警
-        return warnings.value.filter(warning => {
+        return warnings.value.filter((warning) => {
           // 这里可以根据实际业务逻辑过滤，比如只显示用户申请相关的预警
           // 例如，普通用户只看到库存不足的预警
-          return warning.level === 'warning'
-        })
+          return warning.level === 'warning';
+        });
       }
-    })
-    
+    });
+
     // 快捷操作
     const quickActions = ref([
       {
         key: 'addMaterial',
         title: '添加材料',
         icon: 'Plus',
-        type: 'primary'
+        type: 'primary',
       },
       {
         key: 'addUser',
         title: '添加用户',
         icon: 'User',
-        type: 'success'
+        type: 'success',
       },
       {
         key: 'addProject',
         title: '添加项目',
         icon: 'Document',
-        type: 'warning'
+        type: 'warning',
       },
       {
         key: 'viewReports',
         title: '查看报表',
         icon: 'TrendCharts',
-        type: 'info'
+        type: 'info',
       },
       {
         key: 'handleWarnings',
         title: '预警处理',
         icon: 'Warning',
-        type: 'danger'
+        type: 'danger',
       },
       {
         key: 'passwordResetApproval',
         title: '密码重置审批',
         icon: 'Key',
-        type: 'primary'
-      }
-    ])
-    
+        type: 'primary',
+      },
+    ]);
+
     // 根据用户角色计算快捷操作
     const userQuickActions = computed(() => {
       if (currentUser.role === 'admin') {
-        return quickActions.value
+        return quickActions.value;
       } else {
         // 普通用户的快捷操作
         return [
@@ -598,34 +601,34 @@ export default {
             key: 'addApplication',
             title: '提交申请',
             icon: 'Plus',
-            type: 'primary'
+            type: 'primary',
           },
           {
             key: 'viewMaterials',
             title: '材料查询',
             icon: 'Check',
-            type: 'success'
+            type: 'success',
           },
           {
             key: 'viewMyApplications',
             title: '我的申请',
             icon: 'Tickets',
-            type: 'warning'
+            type: 'warning',
           },
           {
             key: 'viewReports',
             title: '查看报表',
             icon: 'TrendCharts',
-            type: 'info'
-          }
-        ]
+            type: 'info',
+          },
+        ];
       }
-    })
-    
+    });
+
     // 根据用户角色计算概览卡片
     const userOverviewCards = computed(() => {
       if (currentUser.role === 'admin') {
-        return overviewCards.value
+        return overviewCards.value;
       } else {
         // 普通用户只看到与自己相关的概览
         return [
@@ -637,7 +640,7 @@ export default {
             description: '总材料种类数',
             icon: DataAnalysis,
             type: 'primary',
-            hover: false
+            hover: false,
           },
           {
             key: 'totalInventory',
@@ -647,175 +650,175 @@ export default {
             description: '当前库存总量',
             icon: TrendingUp,
             type: 'success',
-            hover: false
-          }
-        ]
+            hover: false,
+          },
+        ];
       }
-    })
-    
+    });
+
     // 卡片悬停效果
     const cardHover = (index, hover) => {
-      overviewCards.value[index].hover = hover
-    }
-    
+      overviewCards.value[index].hover = hover;
+    };
+
     // 处理日期变化
     const handleDateChange = () => {
-      fetchData()
-    }
-    
+      fetchData();
+    };
+
     // 刷新数据
     const refreshData = () => {
-      loading.value = true
+      loading.value = true;
       fetchData().finally(() => {
-        loading.value = false
-      })
-    }
-    
+        loading.value = false;
+      });
+    };
+
     // 处理快捷操作
     const handleQuickAction = (action) => {
       switch (action.key) {
         // 管理员操作
         case 'addMaterial':
-          router.push('/materials/add')
-          break
+          router.push('/materials/add');
+          break;
         case 'addUser':
-          router.push('/users/add')
-          break
+          router.push('/users/add');
+          break;
         case 'addProject':
-          router.push('/projects/add')
-          break
+          router.push('/projects/add');
+          break;
         // 普通用户操作
         case 'addApplication':
-          router.push('/application/add')
-          break
+          router.push('/application/add');
+          break;
         case 'viewMaterials':
-          router.push('/user/materials')
-          break
+          router.push('/user/materials');
+          break;
         case 'viewMyApplications':
-          router.push('/my-applications')
-          break
+          router.push('/my-applications');
+          break;
         // 公共操作
         case 'viewReports':
-          router.push('/daily-report')
-          break
+          router.push('/daily-report');
+          break;
         case 'handleWarnings':
-          router.push('/warnings')
-          break
+          router.push('/warnings');
+          break;
         case 'passwordResetApproval':
-          router.push('/approvals')
-          break
+          router.push('/approvals');
+          break;
         default:
-          break
+          break;
       }
-    }
-    
+    };
+
     // 处理预警操作
     const handleWarningAction = (warning) => {
       // 根据预警类型跳转到对应页面
       if (warning.type === 'inventory') {
         // 库存预警跳转到库存预警页面
-        router.push('/inventory/warnings')
+        router.push('/inventory/warnings');
       } else if (warning.type === 'expiry') {
         // 过期预警跳转到过期预警页面
-        router.push('/materials/expiry-warning')
+        router.push('/materials/expiry-warning');
       } else if (warning.level === 'danger') {
         // 危险级别预警默认跳转到过期预警
-        router.push('/materials/expiry-warning')
+        router.push('/materials/expiry-warning');
       } else {
         // 其他预警跳转到库存预警
-        router.push('/inventory/warnings')
+        router.push('/inventory/warnings');
       }
-    }
-    
+    };
+
     // 跳转到每日报告页面
     const goToWeeklyReport = () => {
-      router.push('/daily-report')
-    }
-    
+      router.push('/daily-report');
+    };
+
     // 获取一周的开始日期（周一）
     function getWeekStart(date) {
-      const d = new Date(date)
-      const day = d.getDay()
-      const diff = d.getDate() - day + (day === 0 ? -6 : 1)
-      return new Date(d.setDate(diff)).toISOString().split('T')[0]
+      const d = new Date(date);
+      const day = d.getDay();
+      const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+      return new Date(d.setDate(diff)).toISOString().split('T')[0];
     }
-    
+
     // 初始化AI预测图表
     const initChart = () => {
       if (chartRef.value) {
-        chart = echarts.init(chartRef.value)
-        updateChart()
-        
+        chart = echarts.init(chartRef.value);
+        updateChart();
+
         window.addEventListener('resize', () => {
-          chart.resize()
-        })
+          chart.resize();
+        });
       }
-    }
-    
+    };
+
     // 初始化材料分类图表
     const initCategoryChart = () => {
       if (categoryChartRef.value) {
-        categoryChart = echarts.init(categoryChartRef.value)
-        updateCategoryChart()
-        
+        categoryChart = echarts.init(categoryChartRef.value);
+        updateCategoryChart();
+
         window.addEventListener('resize', () => {
-          categoryChart.resize()
-        })
+          categoryChart.resize();
+        });
       }
-    }
-    
+    };
+
     // 更新AI预测图表
     const updateChart = () => {
-      if (!chart) return
-      
+      if (!chart) return;
+
       // 准备图表数据（按时间分组的库存变化）
-      let rawDates = Object.keys(materialInventoryStats.value)
-      let inventoryData = rawDates.map(date => 
-        materialInventoryStats.value[date] || 0
-      )
-      
+      let rawDates = Object.keys(materialInventoryStats.value);
+      let inventoryData = rawDates.map((date) => materialInventoryStats.value[date] || 0);
+
       // 将 MM-dd 格式的日期转换为完整的日期格式
       const today = new Date();
       const currentYear = today.getFullYear();
       const currentMonth = today.getMonth(); // 0-based
-      
+
       // 将 MM-dd 转换为 YYYY-MM-dd 格式，智能处理跨年情况
-      let dates = rawDates.map(rawDate => {
+      let dates = rawDates.map((rawDate) => {
         const [month, day] = rawDate.split('-').map(Number);
         let year = currentYear;
-        
+
         // 如果当前是1月份且数据是12月份的，则认为是去年的数据
         if (currentMonth === 0 && month === 12) {
           year = currentYear - 1;
         }
-        
+
         const fullDate = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         return fullDate;
       });
-      
+
       // 确保日期按升序排列
-      const dateValuePairs = dates.map((date, index) => ({
-        date,
-        value: inventoryData[index]
-      })).sort((a, b) => new Date(a.date) - new Date(b.date));
-      
-      dates = dateValuePairs.map(item => item.date);
-      inventoryData = dateValuePairs.map(item => item.value);
-      
+      const dateValuePairs = dates
+        .map((date, index) => ({
+          date,
+          value: inventoryData[index],
+        }))
+        .sort((a, b) => new Date(a.date) - new Date(b.date));
+
+      dates = dateValuePairs.map((item) => item.date);
+      inventoryData = dateValuePairs.map((item) => item.value);
+
       // 计算线性回归预测
       const calculateLinearRegression = (values) => {
         if (values.length < 2) return [];
-        
+
         // 使用索引作为x值
-        const xValues = Array.from({length: values.length}, (_, i) => i);
+        const xValues = Array.from({ length: values.length }, (_, i) => i);
         const yValues = values;
 
         const n = xValues.length;
-        
+
         // 计算平均值
         const xMean = xValues.reduce((a, b) => a + b, 0) / n;
         const yMean = yValues.reduce((a, b) => a + b, 0) / n;
-        
+
         // 计算斜率和截距
         let numerator = 0;
         let denominator = 0;
@@ -823,12 +826,12 @@ export default {
           numerator += (xValues[i] - xMean) * (yValues[i] - yMean);
           denominator += Math.pow(xValues[i] - xMean, 2);
         }
-        
+
         if (denominator === 0) return [];
-        
+
         const slope = numerator / denominator;
         const intercept = yMean - slope * xMean;
-        
+
         // 预测未来3个时间点
         const futurePoints = [];
         for (let i = 1; i <= 3; i++) {
@@ -838,10 +841,10 @@ export default {
           // 确保非负值
           futurePoints.push(Math.max(0, Math.round(predictedY)));
         }
-        
+
         return futurePoints;
       };
-      
+
       // 计算线性回归预测
       const prediction = calculateLinearRegression(inventoryData);
       const predictedDates = [];
@@ -853,49 +856,49 @@ export default {
         predictedDates.push(nextDate.toISOString().split('T')[0]);
       }
       const extendedDates = [...dates, ...predictedDates];
-      
+
       const option = {
         tooltip: {
           trigger: 'axis',
           axisPointer: {
-            type: 'cross'
-          }
+            type: 'cross',
+          },
         },
         legend: {
-          data: [currentUser.role === 'admin' ? '库存总量' : '出库数量', 'AI预测']
+          data: [currentUser.role === 'admin' ? '库存总量' : '出库数量', 'AI预测'],
         },
         grid: {
           left: '3%',
           right: '4%',
           bottom: '3%',
-          containLabel: true
+          containLabel: true,
         },
         xAxis: [
           {
             type: 'category',
             data: extendedDates,
             axisTick: {
-              alignWithLabel: true
-            }
-          }
+              alignWithLabel: true,
+            },
+          },
         ],
         yAxis: [
           {
             type: 'value',
             // 设置Y轴最小值为数据最小值
             min: 'dataMin',
-            max: function(value) {
+            max: function (value) {
               // 避免浮点数精度问题，对计算结果进行四舍五入
               return Math.ceil(value.max * 1.1);
             },
             axisLabel: {
               // 格式化Y轴标签，避免显示过多小数位
-              formatter: function(value) {
+              formatter: function (value) {
                 // 保留两位小数
                 return Math.round(value * 100) / 100;
-              }
-            }
-          }
+              },
+            },
+          },
         ],
         series: [
           {
@@ -905,12 +908,12 @@ export default {
             // 填充null使预测数据不会连接到历史数据
             data: [...inventoryData, ...Array(3).fill(null)],
             itemStyle: {
-              color: '#0D9488'
+              color: '#0D9488',
             },
             lineStyle: {
-              color: '#0D9488'
+              color: '#0D9488',
             },
-            showSymbol: true
+            showSymbol: true,
           },
           {
             name: 'AI预测',
@@ -919,29 +922,29 @@ export default {
             // 在历史数据位置填充null
             data: [...Array(dates.length).fill(null), ...prediction],
             itemStyle: {
-              color: '#F97316'
+              color: '#F97316',
             },
             lineStyle: {
               color: '#F97316',
-              type: 'dashed'
+              type: 'dashed',
             },
             showSymbol: true,
             symbol: 'circle',
-            symbolSize: 6
-          }
-        ]
-      }
-      
-      chart.setOption(option)
-    }
-    
+            symbolSize: 6,
+          },
+        ],
+      };
+
+      chart.setOption(option);
+    };
+
     // 更新材料分类图表
     const updateCategoryChart = () => {
-      if (!categoryChart) return
-      
+      if (!categoryChart) return;
+
       // 使用真实数据
-      const chartData = materialCategoryStats.value || []
-      
+      const chartData = materialCategoryStats.value || [];
+
       const option = {
         tooltip: {
           trigger: 'item',
@@ -950,146 +953,139 @@ export default {
           borderWidth: 1,
           textStyle: {
             color: '#1E293B',
-            fontSize: 14,
-            fontWeight: 'bold'
+            fontSize: 13,
           },
-          formatter: '{b}: {c} ({d}%)'
+          formatter: '{b}: {c}kg ({d}%)',
         },
         legend: {
           orient: 'vertical',
-          right: 10,
-          top: 'center',
+          right: 5,
+          top: 'middle',
+          itemGap: 12,
+          itemWidth: 12,
+          itemHeight: 12,
           textStyle: {
             color: '#64748B',
-            fontSize: 14,
-            fontWeight: 'bold'
+            fontSize: 12,
+            lineHeight: 16,
           },
           // 禁用图例的点击筛选功能
           selectedMode: false,
-          // 自定义图例显示格式：材料类型（库存量 kg，占比%）
-          formatter: function(name) {
-            const item = chartData.find(item => item.name === name)
+          // 自定义图例显示格式
+          formatter: function (name) {
+            const item = chartData.find((item) => item.name === name);
             if (item) {
-              return `${name} (${item.value}kg, ${item.percent}%)`
+              // 限制名称长度，避免过长
+              const maxNameLength = 6;
+              const displayName =
+                name.length > maxNameLength ? name.substring(0, maxNameLength) + '...' : name;
+              return `${displayName}  ${item.value}kg  ${item.percent}%`;
             }
-            return name
-          }
+            return name;
+          },
         },
         series: [
           {
             name: '材料分类',
             type: 'pie',
-            radius: ['30%', '80%'],
-            center: ['40%', '50%'],
-            avoidLabelOverlap: false,
+            radius: ['35%', '65%'],
+            center: ['32%', '50%'],
+            avoidLabelOverlap: true,
             itemStyle: {
-              borderRadius: 10,
+              borderRadius: 8,
               borderColor: '#fff',
               borderWidth: 2,
-              shadowBlur: 10,
-              shadowOffsetX: 0,
-              shadowColor: 'rgba(0, 0, 0, 0.1)'
             },
             label: {
-              show: true,
-              position: 'outside',
-              formatter: '{b}: {d}%',
-              fontSize: 14,
-              color: '#64748B',
-              fontWeight: 'bold'
+              show: false, // 隐藏外部标签，避免与图例重叠
             },
             emphasis: {
               label: {
                 show: true,
-                fontSize: '18',
+                position: 'center',
+                formatter: '{b}\n{d}%',
+                fontSize: 14,
                 fontWeight: 'bold',
-                color: '#1E293B'
+                color: '#1E293B',
               },
               itemStyle: {
-                shadowBlur: 20,
+                shadowBlur: 10,
                 shadowOffsetX: 0,
-                shadowColor: 'rgba(0, 0, 0, 0.2)'
-              }
+                shadowColor: 'rgba(0, 0, 0, 0.2)',
+              },
             },
             labelLine: {
-              show: true,
-              length: 20,
-              length2: 25,
-              lineStyle: {
-                color: '#CBD5E1',
-                width: 1.5
-              }
+              show: false,
             },
-            data: chartData
-          }
-        ]
-      }
-      
-      categoryChart.setOption(option)
-    }
-    
+            data: chartData,
+          },
+        ],
+      };
+
+      categoryChart.setOption(option);
+    };
+
     // 获取数据
     const fetchData = async () => {
       try {
         // 获取统计数据（管理员和普通用户都需要）
-        const statsResponse = await getAdminStats()
+        const statsResponse = await getAdminStats();
         if (statsResponse.code === 200) {
-          const data = statsResponse.data
-          dashboardStats.value = data
-          overviewCards.value[0].value = data.totalMaterials || 0
-          overviewCards.value[1].value = data.totalInventory || 0
-          overviewCards.value[2].value = data.pendingApplications || 0
-          overviewCards.value[3].value = data.expiredMaterials || 0
+          const data = statsResponse.data;
+          dashboardStats.value = data;
+          overviewCards.value[0].value = data.totalMaterials || 0;
+          overviewCards.value[1].value = data.totalInventory || 0;
+          overviewCards.value[2].value = data.pendingApplications || 0;
+          overviewCards.value[3].value = data.expiredMaterials || 0;
         }
-        
+
         // 获取库存统计数据
-        const inventoryResponse = await getMaterialInventoryStats()
+        const inventoryResponse = await getMaterialInventoryStats();
         if (inventoryResponse.code === 200) {
-          materialInventoryStats.value = inventoryResponse.data
+          materialInventoryStats.value = inventoryResponse.data;
         }
-        
+
         // 获取预警数据
-        const warningsResponse = await getInventoryWarnings()
+        const warningsResponse = await getInventoryWarnings();
         if (warningsResponse.code === 200) {
           // 处理预警数据
         }
-        
+
         // 获取周报数据（本周一到今天）
-        const weekStart = getWeekStart(new Date())
-        const today = new Date().toISOString().split('T')[0]
-        const reportResponse = await getWeeklyReport(weekStart, today)
+        const weekStart = getWeekStart(new Date());
+        const today = new Date().toISOString().split('T')[0];
+        const reportResponse = await getWeeklyReport(weekStart, today);
         if (reportResponse.code === 200) {
-          weeklyReportData.value = reportResponse.data
+          weeklyReportData.value = reportResponse.data;
         }
-        
+
         // 获取材料分类数据
-        const categoryResponse = await getMaterialCategoryStats()
+        const categoryResponse = await getMaterialCategoryStats();
         if (categoryResponse.code === 200) {
-          materialCategoryStats.value = categoryResponse.data
+          materialCategoryStats.value = categoryResponse.data;
         }
-        
+
         // 更新图表
         nextTick(() => {
-          updateChart()
-          updateCategoryChart()
-          if (categoryChart) categoryChart.resize()
-        })
-        
+          updateChart();
+          updateCategoryChart();
+          if (categoryChart) categoryChart.resize();
+        });
       } catch (error) {
-        console.error('获取数据失败:', error)
-        ElMessage.error('获取数据失败')
+        console.error('获取数据失败:', error);
+        ElMessage.error('获取数据失败');
       }
-    }
-    
+    };
+
     // 组件挂载时初始化
     onMounted(() => {
       nextTick(() => {
-        fetchData()
-        initChart()
-        initCategoryChart()
-      })
-    })
-    
+        fetchData();
+        initChart();
+        initCategoryChart();
+      });
+    });
+
     return {
       currentUser,
       loading,
@@ -1113,10 +1109,10 @@ export default {
       handleWarningAction,
       goToWeeklyReport,
       TrendingUpIcon,
-      TrendingDownIcon
-    }
-  }
-}
+      TrendingDownIcon,
+    };
+  },
+};
 </script>
 
 <style scoped>
@@ -1137,7 +1133,7 @@ export default {
 .page-title {
   font-size: 24px;
   font-weight: 700;
-  color: #1E293B;
+  color: #1e293b;
   margin: 0;
 }
 
@@ -1176,7 +1172,7 @@ export default {
 
 /* 固定高度卡片 */
 .fixed-height-card {
-  height: 480px;
+  height: 420px;
   display: flex;
   flex-direction: column;
 }
@@ -1200,18 +1196,20 @@ export default {
   gap: 16px;
 }
 
-/* 增大图表容器尺寸 */
+/* 图表容器尺寸 */
 .chart-container {
   height: 100%;
-  min-height: 360px;
+  min-height: 320px;
   width: 100%;
-  margin-top: 50px;
+  margin-top: 20px;
 }
 
 .modern-card {
   border-radius: 12px;
   border: none;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -1px rgba(0, 0, 0, 0.06);
 }
 
 .card-header {
@@ -1227,7 +1225,20 @@ export default {
   gap: 12px;
   font-size: 16px;
   font-weight: 600;
-  color: #1E293B;
+  color: #1e293b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 概览卡片特定样式 - 防止文本换行 */
+.overview-card .card-header {
+  min-width: 0;
+}
+
+.overview-card .card-title {
+  flex: 1;
+  min-width: 0;
 }
 
 .header-actions {
@@ -1243,20 +1254,22 @@ export default {
 
 .modern-stat-card {
   border-radius: 8px;
-  border: 1px solid #E7E5E4;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.08), 0 0 6px rgba(0,0,0,0.04);
+  border: 1px solid #e7e5e4;
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.08),
+    0 0 6px rgba(0, 0, 0, 0.04);
   transition: all 0.3s;
   text-align: center;
 }
 
 .modern-stat-card:hover {
-  box-shadow: 0 2px 12px 0 rgba(0,0,0,0.1);
-  background: #F0FDFA;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+  background: #f0fdfa;
 }
 
 .stat-icon {
   margin-bottom: 12px;
-  color: #0D9488;
+  color: #0d9488;
 }
 
 .icon-lg {
@@ -1265,26 +1278,26 @@ export default {
 
 .stat-title {
   font-size: 14px;
-  color: #78716C;
+  color: #78716c;
   margin-bottom: 5px;
 }
 
 .stat-value {
   font-size: 24px;
   font-weight: bold;
-  color: #0D9488;
+  color: #0d9488;
   margin-bottom: 5px;
 }
 
 .stat-desc {
   font-size: 12px;
-  color: #A8A29E;
+  color: #a8a29e;
 }
 
 /* 概览卡片 */
 .overview-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 20px;
   margin-bottom: 32px;
 }
@@ -1292,7 +1305,9 @@ export default {
 .overview-card {
   border-radius: 12px;
   border: none;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -1px rgba(0, 0, 0, 0.06);
   transition: all 0.3s ease;
   overflow: hidden;
   position: relative;
@@ -1300,7 +1315,9 @@ export default {
 
 .overview-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  box-shadow:
+    0 10px 15px -3px rgba(0, 0, 0, 0.1),
+    0 4px 6px -2px rgba(0, 0, 0, 0.05);
 }
 
 .overview-card::before {
@@ -1314,7 +1331,7 @@ export default {
 }
 
 .overview-card.card-primary::before {
-  background-color: #0D9488;
+  background-color: #0d9488;
 }
 
 .overview-card.card-success::before {
@@ -1322,15 +1339,15 @@ export default {
 }
 
 .overview-card.card-warning::before {
-  background-color: #F97316;
+  background-color: #f97316;
 }
 
 .overview-card.card-danger::before {
-  background-color: #E11D48;
+  background-color: #e11d48;
 }
 
 .card-icon {
-  color: #94A3B8;
+  color: #94a3b8;
 }
 
 .card-trend {
@@ -1346,7 +1363,7 @@ export default {
 }
 
 .trend-down {
-  color: #E11D48;
+  color: #e11d48;
 }
 
 .card-value {
@@ -1356,13 +1373,16 @@ export default {
 .card-value .value {
   font-size: 32px;
   font-weight: 700;
-  color: #1E293B;
+  color: #1e293b;
   line-height: 1;
 }
 
 .card-desc {
   font-size: 12px;
-  color: #94A3B8;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* 图表网格 */
@@ -1376,7 +1396,9 @@ export default {
 .chart-card {
   border-radius: 12px;
   border: none;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -1px rgba(0, 0, 0, 0.06);
 }
 
 /* 快捷操作和活动同行布局 */
@@ -1390,13 +1412,17 @@ export default {
 .activity-card {
   border-radius: 12px;
   border: none;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -1px rgba(0, 0, 0, 0.06);
 }
 
 .warning-card {
   border-radius: 12px;
   border: none;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -1px rgba(0, 0, 0, 0.06);
 }
 
 .full-width-card {
@@ -1413,7 +1439,7 @@ export default {
 .chart-title {
   font-size: 16px;
   font-weight: 600;
-  color: #1E293B;
+  color: #1e293b;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1423,7 +1449,7 @@ export default {
   display: flex;
   align-items: center;
   gap: 4px;
-  color: #0D9488;
+  color: #0d9488;
 }
 
 .chart-wrapper {
@@ -1456,14 +1482,14 @@ export default {
   gap: 12px;
   padding: 16px;
   border-radius: 8px;
-  border: 1px solid #E7E5E4;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+  border: 1px solid #e7e5e4;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
   transition: all 0.3s;
   cursor: pointer;
 }
 
 .quick-action-item:hover {
-  box-shadow: 0 2px 12px 0 rgba(0,0,0,0.1);
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
   transform: translateY(-2px);
 }
 
@@ -1478,28 +1504,28 @@ export default {
 }
 
 .action-primary .quick-action-icon {
-  background-color: #EFF6FF;
-  color: #3B82F6;
+  background-color: #eff6ff;
+  color: #3b82f6;
 }
 
 .action-success .quick-action-icon {
-  background-color: #ECFDF5;
+  background-color: #ecfdf5;
   color: #059669;
 }
 
 .action-warning .quick-action-icon {
-  background-color: #FFFBEB;
-  color: #F97316;
+  background-color: #fffbeb;
+  color: #f97316;
 }
 
 .action-info .quick-action-icon {
-  background-color: #F8FAFC;
-  color: #64748B;
+  background-color: #f8fafc;
+  color: #64748b;
 }
 
 .action-danger .quick-action-icon {
-  background-color: #FEF2F2;
-  color: #EF4444;
+  background-color: #fef2f2;
+  color: #ef4444;
 }
 
 .quick-action-content {
@@ -1509,7 +1535,7 @@ export default {
 .quick-action-title {
   font-size: 14px;
   font-weight: 500;
-  color: #1E293B;
+  color: #1e293b;
 }
 
 /* 活动列表 */
@@ -1522,7 +1548,7 @@ export default {
   display: flex;
   gap: 16px;
   padding: 16px 0;
-  border-bottom: 1px solid #F1F5F9;
+  border-bottom: 1px solid #f1f5f9;
 }
 
 .activity-item:last-child {
@@ -1540,18 +1566,18 @@ export default {
 }
 
 .activity-success .activity-icon {
-  background-color: #ECFDF5;
+  background-color: #ecfdf5;
   color: #059669;
 }
 
 .activity-info .activity-icon {
-  background-color: #EFF6FF;
-  color: #3B82F6;
+  background-color: #eff6ff;
+  color: #3b82f6;
 }
 
 .activity-warning .activity-icon {
-  background-color: #FFFBEB;
-  color: #F97316;
+  background-color: #fffbeb;
+  color: #f97316;
 }
 
 .activity-content {
@@ -1561,19 +1587,19 @@ export default {
 .activity-title {
   font-size: 14px;
   font-weight: 600;
-  color: #1E293B;
+  color: #1e293b;
   margin-bottom: 4px;
 }
 
 .activity-desc {
   font-size: 13px;
-  color: #64748B;
+  color: #64748b;
   margin-bottom: 8px;
 }
 
 .activity-time {
   font-size: 12px;
-  color: #94A3B8;
+  color: #94a3b8;
 }
 
 .activity-status {
@@ -1590,7 +1616,7 @@ export default {
   display: flex;
   gap: 16px;
   padding: 16px 0;
-  border-bottom: 1px solid #F1F5F9;
+  border-bottom: 1px solid #f1f5f9;
 }
 
 .warning-item:last-child {
@@ -1608,13 +1634,13 @@ export default {
 }
 
 .warning-warning .warning-icon {
-  background-color: #FFFBEB;
-  color: #F97316;
+  background-color: #fffbeb;
+  color: #f97316;
 }
 
 .warning-danger .warning-icon {
-  background-color: #FEF2F2;
-  color: #E11D48;
+  background-color: #fef2f2;
+  color: #e11d48;
 }
 
 .warning-content {
@@ -1624,13 +1650,13 @@ export default {
 .warning-title {
   font-size: 14px;
   font-weight: 600;
-  color: #1E293B;
+  color: #1e293b;
   margin-bottom: 4px;
 }
 
 .warning-desc {
   font-size: 13px;
-  color: #64748B;
+  color: #64748b;
 }
 
 .warning-actions {
@@ -1640,8 +1666,6 @@ export default {
 .empty-warnings {
   padding: 40px 0;
 }
-
-
 
 /* 动画 */
 .count-up-enter-active,

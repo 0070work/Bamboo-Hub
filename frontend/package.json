@@ -2,10 +2,49 @@
   "name": "bamboo-hub",
   "version": "0.1.0",
   "private": true,
+  "homepage": "https://github.com/0070work/Bamboo-Hub#readme",
+  "bugs": {
+    "url": "https://github.com/0070work/Bamboo-Hub/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0070work/Bamboo-Hub.git"
+  },
+  "funding": "https://github.com/sponsors/0070work",
+  "author": {
+    "name": "Admin",
+    "email": "admin@example.com"
+  },
   "scripts": {
-    "serve": "vue-cli-service serve",
     "build": "vue-cli-service build",
-    "lint": "vue-cli-service lint"
+    "ci:eslint": "eslint -f json src -o ./.ci/eslint.json",
+    "lint": "eslint . && stylelint --allow-empty-input \"**/*.{css,less,scss}\"",
+    "lint:fix": "prettier --write . && eslint --fix . && stylelint --allow-empty-input --fix \"**/*.{css,less,scss}\"",
+    "serve": "vue-cli-service serve",
+    "prepare": "husky"
+  },
+  "browserslist": [
+    "> 1%",
+    "last 2 versions",
+    "not dead",
+    "not ie 11"
+  ],
+  "lint-staged": {
+    "*.{js,mjs,vue}": [
+      "prettier --write",
+      "eslint --fix"
+    ],
+    "*.{css,less,scss}": [
+      "prettier --write",
+      "stylelint --fix"
+    ]
+  },
+  "prettier": "prettier-config-ali",
+  "stylelint": {
+    "extends": [
+      "stylelint-config-ali",
+      "stylelint-prettier/recommended"
+    ]
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.2",
@@ -20,31 +59,24 @@
   "devDependencies": {
     "@babel/core": "^7.12.16",
     "@babel/eslint-parser": "^7.12.16",
+    "@eslint/js": "^9.22.0",
     "@vue/cli-plugin-babel": "~5.0.0",
     "@vue/cli-plugin-eslint": "~5.0.0",
     "@vue/cli-plugin-router": "~5.0.0",
     "@vue/cli-service": "~5.0.0",
-    "eslint": "^7.32.0",
-    "eslint-plugin-vue": "^8.0.3"
-  },
-  "eslintConfig": {
-    "root": true,
-    "env": {
-      "node": true
-    },
-    "extends": [
-      "plugin:vue/vue3-essential",
-      "eslint:recommended"
-    ],
-    "parserOptions": {
-      "parser": "@babel/eslint-parser"
-    },
-    "rules": {}
-  },
-  "browserslist": [
-    "> 1%",
-    "last 2 versions",
-    "not dead",
-    "not ie 11"
-  ]
+    "eslint": "^9.39.4",
+    "eslint-config-ali": "^16.6.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-prettier": "^5.5.5",
+    "eslint-plugin-vue": "^10.8.0",
+    "globals": "^17.4.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.3.3",
+    "prettier": "^3.8.1",
+    "prettier-config-ali": "^1.5.0",
+    "stylelint": "^16.26.1",
+    "stylelint-config-ali": "^2.3.0",
+    "stylelint-prettier": "^5.0.3",
+    "vue-eslint-parser": "^10.4.0"
+  }
 }

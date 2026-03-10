@@ -4,53 +4,48 @@
       <el-icon><Plus /></el-icon>
       <span>添加材料</span>
     </div>
-    
+
     <el-card class="material-card">
-      <el-form 
-        ref="formRef" 
-        :model="form" 
-        :rules="rules" 
-        class="material-form"
-      >
+      <el-form ref="formRef" :model="form" :rules="rules" class="material-form">
         <div class="form-grid">
           <el-form-item label="材料名称" prop="name" class="form-item">
             <el-input v-model="form.name" placeholder="请输入材料名称" size="large" />
           </el-form-item>
-          
+
           <el-form-item label="材料类型" prop="type" class="form-item">
             <el-input v-model="form.type" placeholder="请输入材料类型" size="large" />
           </el-form-item>
-          
+
           <el-form-item label="品牌" prop="brand" class="form-item">
             <el-input v-model="form.brand" placeholder="请输入品牌" size="large" />
           </el-form-item>
-          
+
           <el-form-item label="颜色" prop="color" class="form-item">
             <el-input v-model="form.color" placeholder="请输入颜色" size="large" />
           </el-form-item>
-          
+
           <el-form-item label="重量(kg)" prop="weight" class="form-item">
-            <el-input-number 
-              v-model="form.weight" 
-              :min="0" 
-              :precision="2" 
-              controls-position="right" 
+            <el-input-number
+              v-model="form.weight"
+              :min="0"
+              :precision="2"
+              controls-position="right"
               size="large"
               style="width: 100%"
             />
           </el-form-item>
-          
+
           <el-form-item label="熔点(°C)" prop="meltingPoint" class="form-item">
-            <el-input-number 
-              v-model="form.meltingPoint" 
-              :min="0" 
-              :precision="2" 
-              controls-position="right" 
+            <el-input-number
+              v-model="form.meltingPoint"
+              :min="0"
+              :precision="2"
+              controls-position="right"
               size="large"
               style="width: 100%"
             />
           </el-form-item>
-          
+
           <el-form-item label="直径(mm)" prop="diameter" class="form-item">
             <el-input-number
               v-model="form.diameter"
@@ -63,29 +58,29 @@
           </el-form-item>
 
           <el-form-item label="单价" prop="unitPrice" class="form-item">
-            <el-input-number 
-              v-model="form.unitPrice" 
-              :min="0" 
-              :precision="2" 
-              controls-position="right" 
+            <el-input-number
+              v-model="form.unitPrice"
+              :min="0"
+              :precision="2"
+              controls-position="right"
               size="large"
               style="width: 100%"
             />
           </el-form-item>
-          
+
           <el-form-item label="供应商 ID" prop="supplierId" class="form-item">
-            <el-input-number 
-              v-model="form.supplierId" 
-              :min="0" 
-              controls-position="right" 
+            <el-input-number
+              v-model="form.supplierId"
+              :min="0"
+              controls-position="right"
               size="large"
               style="width: 100%"
             />
           </el-form-item>
-          
+
           <el-form-item label="描述" prop="description" class="form-item full-width">
-            <el-input 
-              v-model="form.description" 
+            <el-input
+              v-model="form.description"
               type="textarea"
               :rows="4"
               placeholder="请输入材料描述"
@@ -93,24 +88,19 @@
             />
           </el-form-item>
         </div>
-        
+
         <div class="form-actions gap-16">
-          <el-button 
-            type="primary" 
-            size="large" 
-            @click="onSubmit" 
+          <el-button
+            type="primary"
+            size="large"
+            @click="onSubmit"
             :loading="loading"
             class="submit-button"
           >
             <el-icon><Check /></el-icon>
             <span>提交</span>
           </el-button>
-          <el-button 
-            type="danger" 
-            size="large" 
-            @click="onCancel"
-            class="cancel-button"
-          >
+          <el-button type="danger" size="large" @click="onCancel" class="cancel-button">
             <el-icon><ArrowLeft /></el-icon>
             <span>取消</span>
           </el-button>
@@ -121,19 +111,19 @@
 </template>
 
 <script>
-import { ref, reactive } from 'vue'
-import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { ref, reactive } from 'vue';
+import { useRouter } from 'vue-router';
+import { ElMessage } from 'element-plus';
 
-import { addMaterial } from '@/api/material'
+import { addMaterial } from '@/api/material';
 
 export default {
   name: 'MaterialAddView',
   setup() {
-    const router = useRouter()
-    const formRef = ref(null)
-    const loading = ref(false)
-    
+    const router = useRouter();
+    const formRef = ref(null);
+    const loading = ref(false);
+
     const form = reactive({
       name: '',
       type: '',
@@ -144,73 +134,63 @@ export default {
       diameter: null,
       unitPrice: 0,
       supplierId: null,
-      description: ''
-    })
+      description: '',
+    });
 
     const rules = {
-      name: [
-        { required: true, message: '请输入材料名称', trigger: 'blur' }
-      ],
-      type: [
-        { required: true, message: '请输入材料类型', trigger: 'blur' }
-      ],
-      meltingPoint: [
-        { required: false, message: '请输入熔点', trigger: 'blur' }
-      ],
-      diameter: [
-        { required: false, message: '请输入直径', trigger: 'blur' }
-      ],
-      unitPrice: [
-        { required: true, message: '请输入单价', trigger: 'blur' }
-      ]
-    }
-    
+      name: [{ required: true, message: '请输入材料名称', trigger: 'blur' }],
+      type: [{ required: true, message: '请输入材料类型', trigger: 'blur' }],
+      meltingPoint: [{ required: false, message: '请输入熔点', trigger: 'blur' }],
+      diameter: [{ required: false, message: '请输入直径', trigger: 'blur' }],
+      unitPrice: [{ required: true, message: '请输入单价', trigger: 'blur' }],
+    };
+
     const onSubmit = () => {
       formRef.value.validate((valid) => {
         if (valid) {
-          loading.value = true
+          loading.value = true;
           // 转换数值类型为字符串，以匹配后端BigDecimal类型
           const submitData = {
             ...form,
             weight: form.weight.toString(),
             meltingPoint: form.meltingPoint ? form.meltingPoint.toString() : null,
             diameter: form.diameter ? form.diameter.toString() : null,
-            unitPrice: form.unitPrice.toString()
-          }
+            unitPrice: form.unitPrice.toString(),
+          };
           addMaterial(submitData)
-            .then(response => {
+            .then((response) => {
               if (response.code === 200) {
-                ElMessage.success('添加成功')
-                router.push('/materials')
+                ElMessage.success('添加成功');
+                router.push('/materials');
               } else {
-                ElMessage.error(response.msg || '添加失败')
+                ElMessage.error(response.msg || '添加失败');
               }
             })
             .catch((error) => {
-              console.error('添加失败:', error)
-              ElMessage.error('添加失败')
+              console.error('添加失败:', error);
+              ElMessage.error('添加失败');
             })
             .finally(() => {
-              loading.value = false
-            })
+              loading.value = false;
+            });
         }
-      })
-    }
-    
+      });
+    };
+
     const onCancel = () => {
-      router.push('/materials')
-    }
-    
+      router.push('/materials');
+    };
+
     return {
       formRef,
       form,
       rules,
       loading,
       onSubmit,
-      onCancel
-    }
-  }
-}
+      onCancel,
+    };
+  },
+};
 </script>
 
 <style scoped>
@@ -300,23 +280,23 @@ export default {
     padding: 16px;
     min-height: calc(100vh - 100px);
   }
-  
+
   .material-form {
     padding: 0 16px;
   }
-  
+
   .form-grid {
     grid-template-columns: 1fr;
     gap: 16px;
   }
-  
+
   .form-actions {
     flex-direction: column;
     align-items: stretch;
     gap: 12px;
     padding: 16px;
   }
-  
+
   .submit-button,
   .cancel-button {
     width: 100%;

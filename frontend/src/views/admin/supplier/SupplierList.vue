@@ -1,398 +1,526 @@
 <template>
-  <div class="supplier-list">
-    <h1 class="page-title">
-      <el-icon><List /></el-icon>
-      <span>供应商管理</span>
-    </h1>
-    
-    <el-card class="supplier-card">
-      <!-- 功能区 -->
-      <div class="function-section mb-24">
-        <div class="function-container">
-          <el-input 
-            v-model="searchForm.name" 
-            placeholder="搜索供应商名称、联系人、电话" 
-            size="large"
-            class="search-input"
-            prefix-icon="Search"
-          />
-          <el-button 
-            type="primary" 
-            size="large" 
-            @click="handleSearch"
-            class="search-button"
-          >
-            搜索
+  <div class="supplier-management">
+    <!-- 顶部区域：页面标题与全局操作 -->
+    <div class="header-section">
+      <h1 class="page-title">供应商管理</h1>
+      <div class="header-actions">
+        <el-button type="primary" size="default" @click="handleAdd" class="add-btn">
+          <el-icon><Plus /></el-icon>
+          <span>新增供应商</span>
+        </el-button>
+        <el-dropdown class="export-dropdown">
+          <el-button type="primary" size="default" plain class="export-btn">
+            <el-icon><Download /></el-icon>
+            <span>导出</span>
+            <el-icon class="el-icon--right"><ArrowDown /></el-icon>
           </el-button>
-          <el-button 
-            type="primary" 
-            size="large"
-            plain
-            class="filter-button"
-            @click="showAdvancedFilter = !showAdvancedFilter"
-            title="筛选"
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item @click="handleExport()">全部导出</el-dropdown-item>
+              <el-dropdown-item @click="showExportDialog()">按日期导出</el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
+      </div>
+    </div>
+
+    <!-- 搜索与筛选区域 -->
+    <el-card class="filter-card" shadow="never">
+      <div class="filter-container">
+        <!-- 搜索框 -->
+        <div class="search-box">
+          <el-input
+            v-model="searchForm.keyword"
+            placeholder="搜索供应商名称、联系人、电话"
+            size="default"
+            clearable
+            @keyup.enter="handleSearch"
+            @clear="handleSearch"
           >
-            <el-icon><Filter /></el-icon>
-          </el-button>
-          <el-button 
-            type="primary" 
-            size="large"
-            plain
-            class="reset-filter-button"
-            @click="handleReset"
-            title="重置筛选"
-          >
-            <el-icon><Refresh /></el-icon>
-          </el-button>
-          <el-dropdown class="export-dropdown">
-            <el-button type="primary" size="large" class="export-button">
-              <el-icon><Download /></el-icon>
-              <span>导出Excel</span>
-              <el-icon class="el-icon--right"><ArrowDown /></el-icon>
-            </el-button>
-            <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item @click="handleExport()">全部导出</el-dropdown-item>
-                <el-dropdown-item @click="showExportDialog()">按日期导出</el-dropdown-item>
-              </el-dropdown-menu>
+            <template #prefix>
+              <el-icon><Search /></el-icon>
             </template>
-          </el-dropdown>
-          <el-button 
-            type="primary" 
-            size="large" 
-            @click="handleAdd"
-            class="add-supplier-button"
-          >
-            <el-icon><Plus /></el-icon>
-            <span>添加供应商</span>
+          </el-input>
+        </div>
+
+        <!-- 日期范围选择器 -->
+        <div class="date-range-box">
+          <el-date-picker
+            v-model="searchForm.startDate"
+            type="date"
+            placeholder="开始日期"
+            size="default"
+            value-format="YYYY-MM-DD"
+            class="date-picker"
+          />
+          <span class="date-separator">至</span>
+          <el-date-picker
+            v-model="searchForm.endDate"
+            type="date"
+            placeholder="结束日期"
+            size="default"
+            value-format="YYYY-MM-DD"
+            class="date-picker"
+          />
+        </div>
+
+        <!-- 操作按钮 -->
+        <div class="filter-actions">
+          <el-button type="primary" size="default" @click="handleSearch" class="filter-btn">
+            <el-icon><Filter /></el-icon>
+            <span>筛选</span>
+          </el-button>
+          <el-button size="default" @click="handleReset" class="reset-btn">
+            <el-icon><Refresh /></el-icon>
+            <span>重置</span>
           </el-button>
         </div>
-        
-        <!-- 右侧筛选面板 -->
-        <div class="filter-sidebar" :class="{ 'active': showAdvancedFilter }">
-          <div class="filter-sidebar-header">
-            <h3 class="filter-sidebar-title">筛选条件</h3>
-            <el-button 
-              type="text" 
-              size="small" 
-              @click="showAdvancedFilter = false"
-              class="close-button"
-            >
-              <el-icon><Close /></el-icon>
-            </el-button>
-          </div>
-          <div class="filter-sidebar-content">
-            <el-form :model="searchForm" class="sidebar-filter-form">
-              <!-- 供应商名称 -->
-              <el-form-item label="供应商名称" class="sidebar-filter-item">
-                <el-input v-model="searchForm.name" placeholder="请输入供应商名称" size="small" />
-              </el-form-item>
-            </el-form>
-          </div>
-          <div class="filter-sidebar-footer">
-            <el-button size="small" @click="handleReset" class="reset-filter-btn">重置筛选</el-button>
-            <el-button type="primary" size="small" @click="applyFilter">应用筛选</el-button>
-          </div>
-        </div>
-        
-        <!-- 遮罩层 -->
-        <div v-if="showAdvancedFilter" class="filter-overlay" @click="showAdvancedFilter = false"></div>
       </div>
-      
-      <!-- 操作按钮 -->
-      <div class="action-section mb-24 flex-between">
-        <div class="total-count">
-          共 <span class="text-primary">{{ pagination.total }}</span> 条记录
-        </div>
+    </el-card>
+
+    <!-- 数据操作工具栏 -->
+    <div class="toolbar-section">
+      <div class="toolbar-left">
+        <el-button
+          type="danger"
+          size="default"
+          :disabled="selectedRows.length === 0"
+          @click="handleBatchDelete"
+          class="batch-delete-btn"
+        >
+          <el-icon><Delete /></el-icon>
+          <span>批量删除</span>
+          <span v-if="selectedRows.length > 0" class="selected-count"
+            >({{ selectedRows.length }})</span
+          >
+        </el-button>
       </div>
-      
-      <!-- 表格数据 -->
-      <el-table 
-        :data="tableData" 
-        border 
+    </div>
+
+    <!-- 核心数据展示区：表格 -->
+    <el-card class="data-card" shadow="never" v-loading="loading">
+      <el-table
+        :data="tableData"
         style="width: 100%"
+        stripe
+        border
+        @selection-change="handleSelectionChange"
+        class="supplier-table"
+        empty-text="暂无数据"
       >
-        <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="name" label="供应商名称" min-width="150">
-          <template #default="scope">
-            <div class="supplier-name">{{ scope.row.name }}</div>
-          </template>
-        </el-table-column>
-        <el-table-column prop="contactPerson" label="联系人" min-width="120" />
+        <!-- 多选框列（第一列，带全选功能） -->
+        <el-table-column
+          type="selection"
+          width="55"
+          align="center"
+          fixed="left"
+          reserve-selection
+        />
+
+        <!-- 序号列 -->
+        <el-table-column type="index" label="序号" width="60" align="center" />
+
+        <!-- ID列 -->
+        <el-table-column prop="id" label="ID" width="80" sortable />
+
+        <!-- 供应商名称列 -->
+        <el-table-column prop="name" label="供应商名称" min-width="150" show-overflow-tooltip />
+
+        <!-- 联系人列 -->
+        <el-table-column
+          prop="contactPerson"
+          label="联系人"
+          min-width="120"
+          show-overflow-tooltip
+        />
+
+        <!-- 联系电话列 -->
         <el-table-column prop="phone" label="联系电话" min-width="130" />
-        <el-table-column prop="email" label="邮箱" min-width="150" />
-        <el-table-column prop="address" label="地址" min-width="200">
+
+        <!-- 邮箱列 -->
+        <el-table-column prop="email" label="邮箱" min-width="150" show-overflow-tooltip />
+
+        <!-- 地址列 -->
+        <el-table-column prop="address" label="地址" min-width="200" show-overflow-tooltip>
           <template #default="scope">
-            <div class="address-content">{{ scope.row.address }}</div>
+            <span class="text-muted">{{ scope.row.address || '-' }}</span>
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" label="创建时间" width="180">
+
+        <!-- 创建时间列 -->
+        <el-table-column prop="createTime" label="创建时间" min-width="160" sortable>
           <template #default="scope">
             {{ scope.row.createTime ? scope.row.createTime.replace('T', ' ') : '' }}
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="180" fixed="right">
+
+        <!-- 固定操作列 -->
+        <el-table-column label="操作" width="150" fixed="right" align="center">
           <template #default="scope">
-            <div class="table-actions">
-              <el-button 
-                size="small" 
+            <div class="action-links">
+              <el-button
                 type="primary"
-                link
+                plain
+                size="small"
                 @click="handleEdit(scope.row)"
-                class="edit-button"
+                class="edit-link"
               >
-                <el-icon><Edit /></el-icon>
-                <span>编辑</span>
+                编辑
               </el-button>
-              <el-button 
-                size="small" 
+              <el-button
                 type="danger"
-                link
+                plain
+                size="small"
                 @click="handleDelete(scope.row)"
-                class="delete-button"
+                class="delete-link"
               >
-                <el-icon><Delete /></el-icon>
-                <span>删除</span>
+                删除
               </el-button>
             </div>
           </template>
         </el-table-column>
       </el-table>
-      
-      <!-- 分页 -->
-      <div class="pagination-section mt-24">
-        <el-pagination
-          v-model:current-page="pagination.currentPage"
-          v-model:page-size="pagination.pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="pagination.total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-          class="supplier-pagination"
-        />
-      </div>
+
+      <!-- 空状态 -->
+      <el-empty
+        v-if="tableData.length === 0 && !loading"
+        description="暂无数据"
+        class="empty-state"
+      >
+        <el-button type="primary" @click="handleAdd">立即新增</el-button>
+      </el-empty>
     </el-card>
-  
+
+    <!-- 底部分页栏 -->
+    <div class="pagination-section">
+      <div class="pagination-left">
+        <span class="total-text"
+          >共 <span class="total-number">{{ pagination.total }}</span> 条</span
+        >
+      </div>
+      <el-pagination
+        v-model:current-page="pagination.currentPage"
+        v-model:page-size="pagination.pageSize"
+        :page-sizes="[10, 20, 50, 100]"
+        :total="pagination.total"
+        layout="sizes, prev, pager, next, jumper"
+        @size-change="handleSizeChange"
+        @current-change="handleCurrentChange"
+        class="supplier-pagination"
+      />
+    </div>
+
+    <!-- 删除确认弹窗 -->
+    <el-dialog v-model="deleteDialogVisible" title="确认删除" width="400px" class="delete-dialog">
+      <div class="delete-content">
+        <el-icon class="warning-icon"><Warning /></el-icon>
+        <p class="delete-message">确定要删除该供应商吗？</p>
+        <p class="delete-tip">此操作不可恢复</p>
+      </div>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button @click="deleteDialogVisible = false">取消</el-button>
+          <el-button type="danger" :loading="deleteLoading" @click="confirmDelete">确定</el-button>
+        </div>
+      </template>
+    </el-dialog>
+
     <!-- 导出日期筛选对话框 -->
-    <el-dialog 
-      v-model="exportDialogVisible" 
-      title="按日期导出" 
-      width="500px" 
+    <el-dialog
+      v-model="exportDialogVisible"
+      title="按日期导出"
+      width="500px"
       :before-close="closeExportDialog"
       class="export-dialog"
     >
-      <el-form :model="exportDateRange" label-width="100px" class="export-form">
-        <el-form-item label="起始日期" class="form-item">
+      <el-form :model="exportDateRange" class="export-form">
+        <el-form-item label="起始日期">
           <el-date-picker
             v-model="exportDateRange.startDate"
             type="date"
             placeholder="选择起始日期"
             size="large"
+            style="width: 100%"
             @change="onStartDateChange"
           />
         </el-form-item>
-        <el-form-item label="时间范围" class="form-item">
-          <el-radio-group v-model="exportDateRange.rangeType" @change="onRangeTypeChange">
+        <el-form-item label="时间范围">
+          <el-radio-group
+            v-model="exportDateRange.rangeType"
+            @change="onRangeTypeChange"
+            class="range-group"
+          >
             <el-radio label="custom">自定义结束日期</el-radio>
             <el-radio label="7days">7天</el-radio>
             <el-radio label="30days">30天</el-radio>
             <el-radio label="90days">90天</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="结束日期" v-if="exportDateRange.rangeType === 'custom'" class="form-item">
+        <el-form-item label="结束日期" v-if="exportDateRange.rangeType === 'custom'">
           <el-date-picker
             v-model="exportDateRange.endDate"
             type="date"
             placeholder="选择结束日期"
             size="large"
+            style="width: 100%"
           />
         </el-form-item>
-        <el-form-item label="结束日期" v-else class="form-item">
+        <el-form-item label="结束日期" v-else>
           <el-input
             v-model="computedEndDate"
             readonly
             placeholder="自动计算的结束日期"
             size="large"
+            style="width: 100%"
           />
         </el-form-item>
       </el-form>
       <template #footer>
-        <div class="dialog-footer gap-12">
+        <div class="dialog-footer">
           <el-button size="large" @click="closeExportDialog">取消</el-button>
-          <el-button size="large" type="primary" @click="confirmExportByDate">确定</el-button>
+          <el-button type="primary" size="large" @click="confirmExportByDate">确定</el-button>
         </div>
       </template>
     </el-dialog>
-  
-</div>
+  </div>
 </template>
 
 <script>
-import { ref, reactive, onMounted, watch } from 'vue'
-import { useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
-
-import { getSupplierList, deleteSupplier } from '@/api/supplier'
-import { exportExcelWithHeaders } from '@/utils/exportExcel'
+import { ref, reactive, onMounted } from 'vue';
+import { useRouter } from 'vue-router';
+import { ElMessage, ElMessageBox } from 'element-plus';
+import {
+  Plus,
+  Download,
+  ArrowDown,
+  Search,
+  Filter,
+  Refresh,
+  Delete,
+  Warning,
+} from '@element-plus/icons-vue';
+import { getSupplierList, deleteSupplier } from '@/api/supplier';
+import { exportExcelWithHeaders } from '@/utils/exportExcel';
 
 export default {
-  name: 'SupplierListView',
+  name: 'SupplierManagement',
+  components: {
+    Plus,
+    Download,
+    ArrowDown,
+    Search,
+    Filter,
+    Refresh,
+    Delete,
+    Warning,
+  },
   setup() {
-    const router = useRouter()
-    const tableData = ref([])
-    
+    const router = useRouter();
+
+    // 加载状态
+    const loading = ref(false);
+
+    // 表格数据
+    const tableData = ref([]);
+
+    // 选中的行
+    const selectedRows = ref([]);
+
+    // 搜索表单
     const searchForm = reactive({
-      name: ''
-    })
-    
-    const showAdvancedFilter = ref(false)
-    
-    // 监听筛选面板状态变化，控制左侧导航栏显示/隐藏
-    watch(showAdvancedFilter, (newValue) => {
-      const homeElement = document.querySelector('.sidebar-container')
-      if (homeElement) {
-        if (newValue) {
-          homeElement.style.display = 'none'
-          // 同时调整主内容区域的margin-left
-          const mainElement = document.querySelector('.el-main')
-          if (mainElement) {
-            mainElement.style.marginLeft = '0'
-          }
-        } else {
-          homeElement.style.display = 'block'
-          // 恢复主内容区域的margin-left
-          const mainElement = document.querySelector('.el-main')
-          if (mainElement) {
-            mainElement.style.marginLeft = '200px'
-          }
-        }
-      }
-    })
-    
+      keyword: '',
+      startDate: '',
+      endDate: '',
+    });
+
+    // 分页
     const pagination = reactive({
       currentPage: 1,
       pageSize: 10,
-      total: 0
-    })
-    
-    // 获取供应商列表
-    const fetchSupplierList = () => {
-      const params = {
-        page: pagination.currentPage,
-        limit: pagination.pageSize,
-        name: searchForm.name || undefined
-      }
-      
-      getSupplierList(params)
-        .then(response => {
-          if (response.code === 200) {
-            tableData.value = response.data
-            pagination.total = response.count
-          } else {
-            ElMessage.error(response.msg || '获取供应商列表失败')
-          }
-        })
-        .catch(() => {
-          ElMessage.error('获取供应商列表失败')
-        })
-    }
-    
-    // 搜索
-    const handleSearch = () => {
-      pagination.currentPage = 1
-      fetchSupplierList()
-    }
-    
-    // 重置
-    const handleReset = () => {
-      searchForm.name = ''
-      pagination.currentPage = 1
-      fetchSupplierList()
-    }
-    
-    // 应用筛选
-    const applyFilter = () => {
-      showAdvancedFilter.value = false
-      pagination.currentPage = 1
-      fetchSupplierList()
-    }
-    
-    // 添加供应商
-    const handleAdd = () => {
-      router.push('/supplier/add')
-    }
-    
-    // 编辑供应商
-    const handleEdit = (row) => {
-      router.push(`/supplier/edit/${row.id}`)
-    }
-    
-    // 删除供应商
-    const handleDelete = (row) => {
-      ElMessageBox.confirm(`确定要删除供应商 "${row.name}" 吗？`, '提示', {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }).then(() => {
-        deleteSupplier(row.id)
-          .then(response => {
-            if (response.code === 200) {
-              ElMessage.success('删除成功')
-              fetchSupplierList()
-            } else {
-              ElMessage.error(response.msg || '删除失败')
-            }
-          })
-          .catch(() => {
-            ElMessage.error('删除失败')
-          })
-      }).catch(() => {
-        // 取消删除
-      })
-    }
-    
-    // 分页相关
-    const handleSizeChange = (val) => {
-      pagination.pageSize = val
-      fetchSupplierList()
-    }
-    
-    const handleCurrentChange = (val) => {
-      pagination.currentPage = val
-      fetchSupplierList()
-    }
-    
-    onMounted(() => {
-      fetchSupplierList()
-    })
-    
-    // 响应式变量用于日期筛选
+      total: 0,
+    });
+
+    // 删除相关
+    const deleteDialogVisible = ref(false);
+    const deleteLoading = ref(false);
+    const currentRow = ref(null);
+
+    // 导出相关
+    const exportDialogVisible = ref(false);
     const exportDateRange = ref({
       startDate: '',
       endDate: '',
-      // 默认为自定义
-      rangeType: 'custom'
+      rangeType: 'custom',
     });
-    
-    // 计算得出的结束日期
     const computedEndDate = ref('');
-    
-    const exportDialogVisible = ref(false);
-    
+
+    // 获取供应商列表
+    const fetchSupplierList = async () => {
+      loading.value = true;
+      try {
+        const params = {
+          page: pagination.currentPage,
+          limit: pagination.pageSize,
+          keyword: searchForm.keyword || undefined,
+        };
+
+        const response = await getSupplierList(params);
+        if (response.code === 200) {
+          tableData.value = response.data.map((item) => ({ ...item, selected: false }));
+          pagination.total = response.count;
+        } else {
+          ElMessage.error(response.msg || '获取供应商列表失败');
+        }
+      } catch (error) {
+        ElMessage.error('获取供应商列表失败');
+      } finally {
+        loading.value = false;
+      }
+    };
+
+    // 搜索
+    const handleSearch = () => {
+      pagination.currentPage = 1;
+      fetchSupplierList();
+    };
+
+    // 重置
+    const handleReset = () => {
+      searchForm.keyword = '';
+      searchForm.startDate = '';
+      searchForm.endDate = '';
+      pagination.currentPage = 1;
+      fetchSupplierList();
+    };
+
+    // 多选变化
+    const handleSelectionChange = (selection) => {
+      selectedRows.value = selection;
+    };
+
+    // 新增供应商
+    const handleAdd = () => {
+      router.push('/supplier/add');
+    };
+
+    // 编辑供应商
+    const handleEdit = (row) => {
+      router.push(`/supplier/edit/${row.id}`);
+    };
+
+    // 删除供应商
+    const handleDelete = (row) => {
+      currentRow.value = row;
+      deleteDialogVisible.value = true;
+    };
+
+    // 确认删除
+    const confirmDelete = async () => {
+      if (!currentRow.value) return;
+
+      deleteLoading.value = true;
+      try {
+        const response = await deleteSupplier(currentRow.value.id);
+        if (response.code === 200) {
+          ElMessage.success('删除成功');
+          deleteDialogVisible.value = false;
+          fetchSupplierList();
+        } else {
+          ElMessage.error(response.msg || '删除失败');
+        }
+      } catch (error) {
+        ElMessage.error('删除失败');
+      } finally {
+        deleteLoading.value = false;
+        currentRow.value = null;
+      }
+    };
+
+    // 批量删除
+    const handleBatchDelete = () => {
+      if (selectedRows.value.length === 0) return;
+
+      ElMessageBox.confirm(
+        `确定要删除选中的 ${selectedRows.value.length} 个供应商吗？`,
+        '批量删除确认',
+        {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning',
+        },
+      )
+        .then(async () => {
+          try {
+            const ids = selectedRows.value.map((row) => row.id);
+            for (const id of ids) {
+              await deleteSupplier(id);
+            }
+            ElMessage.success('批量删除成功');
+            selectedRows.value = [];
+            fetchSupplierList();
+          } catch (error) {
+            ElMessage.error('批量删除失败');
+          }
+        })
+        .catch(() => {});
+    };
+
+    // 分页
+    const handleSizeChange = (val) => {
+      pagination.pageSize = val;
+      fetchSupplierList();
+    };
+
+    const handleCurrentChange = (val) => {
+      pagination.currentPage = val;
+      fetchSupplierList();
+    };
+
+    // 导出
+    const handleExport = () => {
+      if (tableData.value.length === 0) {
+        ElMessage.warning('暂无数据可导出');
+        return;
+      }
+
+      const headers = {
+        id: 'ID',
+        name: '供应商名称',
+        contactPerson: '联系人',
+        phone: '联系电话',
+        email: '邮箱',
+        address: '地址',
+        createTime: '创建时间',
+      };
+
+      const exportData = tableData.value.map((item) => ({
+        ...item,
+        createTime: item.createTime ? item.createTime.replace('T', ' ') : '',
+      }));
+
+      exportExcelWithHeaders(exportData, '供应商列表', headers, 'Sheet1');
+      ElMessage.success('导出成功');
+    };
+
     // 显示导出对话框
     const showExportDialog = () => {
       exportDialogVisible.value = true;
     };
-    
-    // 当开始日期改变时，如果选择了预设范围，则自动计算结束日期
+
+    // 关闭导出对话框
+    const closeExportDialog = () => {
+      exportDialogVisible.value = false;
+      exportDateRange.value = { startDate: '', endDate: '', rangeType: 'custom' };
+      computedEndDate.value = '';
+    };
+
+    // 日期变化
     const onStartDateChange = () => {
       if (exportDateRange.value.rangeType !== 'custom' && exportDateRange.value.startDate) {
         computeEndDate();
       }
     };
-    
-    // 当范围类型改变时，重新计算结束日期
+
     const onRangeTypeChange = () => {
       if (exportDateRange.value.rangeType !== 'custom' && exportDateRange.value.startDate) {
         computeEndDate();
@@ -400,17 +528,16 @@ export default {
         computedEndDate.value = '';
       }
     };
-    
-    // 根据开始日期和选择的范围类型计算结束日期
+
     const computeEndDate = () => {
       if (!exportDateRange.value.startDate || exportDateRange.value.rangeType === 'custom') {
         computedEndDate.value = '';
         return;
       }
-      
+
       const startDate = new Date(exportDateRange.value.startDate);
       let daysToAdd = 0;
-      
+
       switch (exportDateRange.value.rangeType) {
         case '7days':
           daysToAdd = 7;
@@ -421,56 +548,21 @@ export default {
         case '90days':
           daysToAdd = 90;
           break;
-        default:
-          daysToAdd = 0;
       }
-      
+
       const endDate = new Date(startDate);
       endDate.setDate(startDate.getDate() + daysToAdd);
-      
-      // 格式化日期为 YYYY-MM-DD
+
       const year = endDate.getFullYear();
       const month = String(endDate.getMonth() + 1).padStart(2, '0');
       const day = String(endDate.getDate()).padStart(2, '0');
       computedEndDate.value = `${year}-${month}-${day}`;
     };
-    
-    // 导出Excel功能
-    const handleExport = (dateRange = null) => {
-      if (tableData.value.length === 0) {
-        ElMessage.warning('暂无数据可导出');
-        return;
-      }
-      
-      const headers = {
-        'id': 'ID',
-        'name': '供应商名称',
-        'contactPerson': '联系人',
-        'phone': '联系电话',
-        'email': '邮箱',
-        'address': '地址',
-        'createTime': '创建时间'
-      };
-      
-      // 转换数据格式以匹配表头
-      const exportData = tableData.value.map(item => {
-        return {
-          ...item,
-          createTime: item.createTime ? item.createTime.replace('T', ' ') : ''
-        };
-      });
-      
-      // 如果指定了日期范围，则使用它
-      const range = dateRange || exportDateRange.value;
-      exportExcelWithHeaders(exportData, '供应商列表', headers, 'Sheet1', range);
-      ElMessage.success('导出成功');
-    };
-    
+
     // 确认按日期导出
     const confirmExportByDate = () => {
       let exportParams = { ...exportDateRange.value };
-      
-      // 如果选择了预设范围，使用计算出的结束日期
+
       if (exportDateRange.value.rangeType !== 'custom') {
         if (!exportDateRange.value.startDate) {
           ElMessage.warning('请选择起始日期');
@@ -478,462 +570,317 @@ export default {
         }
         exportParams.endDate = computedEndDate.value;
       } else {
-        // 自定义模式下需要验证结束日期
         if (!exportDateRange.value.startDate || !exportDateRange.value.endDate) {
           ElMessage.warning('请选择起始日期和结束日期');
           return;
         }
       }
-      
-      handleExport(exportParams);
+
+      handleExport();
       exportDialogVisible.value = false;
     };
-    
-    // 关闭导出对话框
-    const closeExportDialog = () => {
-      exportDialogVisible.value = false;
-      exportDateRange.value = { startDate: '', endDate: '' };
-    };
-    
+
+    onMounted(() => {
+      fetchSupplierList();
+    });
+
     return {
+      loading,
       tableData,
+      selectedRows,
       searchForm,
       pagination,
-      showAdvancedFilter,
-      exportDateRange,
+      deleteDialogVisible,
+      deleteLoading,
       exportDialogVisible,
+      exportDateRange,
       computedEndDate,
+      fetchSupplierList,
       handleSearch,
       handleReset,
-      applyFilter,
+      handleSelectionChange,
       handleAdd,
       handleEdit,
       handleDelete,
+      confirmDelete,
+      handleBatchDelete,
+      handleSizeChange,
+      handleCurrentChange,
       handleExport,
       showExportDialog,
-      confirmExportByDate,
       closeExportDialog,
       onStartDateChange,
       onRangeTypeChange,
-      handleSizeChange,
-      handleCurrentChange
-    }
-  }
-}
+      confirmExportByDate,
+    };
+  },
+};
 </script>
 
 <style scoped>
-.supplier-list {
-  background-color: var(--bg-color);
-  padding: var(--page-padding);
+.supplier-management {
+  padding: 20px;
+  background-color: #fffbeb;
   min-height: 100vh;
 }
 
-.page-title {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  font-size: var(--text-xl);
-  font-weight: var(--font-bold);
-  color: var(--text-primary);
-  margin-bottom: var(--spacing-lg);
-  padding-bottom: var(--spacing-md);
-  border-bottom: 1px solid var(--border-color);
-}
-
-.supplier-card {
-  border-radius: var(--border-radius-lg);
-  box-shadow: var(--box-shadow-sm);
-  border: none;
-  overflow: hidden;
-  transition: var(--transition-all);
-}
-
-.supplier-card:hover {
-  box-shadow: var(--box-shadow-md);
-}
-
-.function-section {
-  background-color: var(--bg-card);
-  padding: var(--spacing-lg);
-  border-radius: var(--border-radius-md);
-  margin-bottom: var(--spacing-lg);
-}
-
-.function-container {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 16px;
-  flex-wrap: wrap;
-}
-
-/* 移除所有按钮的左右边距，统一使用gap控制间距 */
-.search-button,
-.filter-button,
-.reset-filter-button,
-.export-dropdown,
-.add-supplier-button {
-  margin-left: 0;
-  margin-right: 0;
-}
-
-/* 响应式设计 */
-@media (max-width: 1200px) {
-  .function-container {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-  }
-  
-  .search-input {
-    width: 100%;
-  }
-  
-  .search-button,
-  .filter-button,
-  .reset-filter-button,
-  .export-dropdown,
-  .add-supplier-button {
-    margin-top: 0;
-  }
-}
-
-.search-input {
-  width: 50%;
-  min-width: 300px;
-  border-radius: var(--border-radius-md) 0 0 var(--border-radius-md);
-}
-
-.search-input .el-input__inner:focus {
-  border-color: var(--primary-color);
-  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.1);
-}
-
-.search-button {
-  border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0;
-  box-shadow: none;
-}
-
-.filter-button {
-  border-radius: var(--border-radius-md);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 40px;
-  box-shadow: none;
-}
-
-.reset-filter-button {
-  border-radius: var(--border-radius-md);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 40px;
-  box-shadow: none;
-  background-color: var(--danger-color) !important;
-  border-color: var(--danger-color) !important;
-  color: white !important;
-}
-
-.reset-filter-button:hover {
-  background-color: var(--danger-hover) !important;
-  border-color: var(--danger-hover) !important;
-  color: white !important;
-  border-color: var(--danger-color) !important;
-  color: white !important;
-}
-
-.export-dropdown {
-  /* 使用function-container的gap控制间距 */
-}
-
-.export-button {
-  border-radius: var(--border-radius-md);
-  box-shadow: none;
-}
-
-.add-supplier-button {
-  border-radius: var(--border-radius-md);
-  box-shadow: none;
-  /* 使用function-container的gap控制间距 */
-}
-
-/* 统一所有按钮的基础样式 */
-.search-button,
-.filter-button,
-.reset-filter-button,
-.export-button,
-.add-supplier-button {
-  transition: all 0.3s ease;
-}
-
-.search-button:hover,
-.filter-button:hover,
-.reset-filter-button:hover,
-.export-button:hover,
-.add-supplier-button:hover {
-  transform: translateY(-1px);
-}
-
-.filter-button:hover {
-  border-color: var(--primary-color);
-  color: var(--primary-color);
-}
-
-/* 右侧筛选面板 */
-.filter-sidebar {
-  position: fixed;
-  top: 0;
-  right: -300px;
-  width: 300px;
-  height: 100vh;
-  background-color: #ffffff;
-  border-left: 1px solid #ebeef5;
-  box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
-  transition: right 0.3s ease;
-  z-index: 9999;
-  display: flex;
-  flex-direction: column;
-}
-
-.filter-sidebar.active {
-  right: 0;
-}
-
-.filter-sidebar-header {
-  padding: 20px;
-  border-bottom: 1px solid #ebeef5;
+/* 顶部区域 */
+.header-section {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background-color: #f5f7fa;
+  margin-bottom: 20px;
+  padding: 0 4px;
 }
 
-.filter-sidebar-title {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 500;
+.page-title {
+  font-size: 24px;
+  font-weight: 600;
   color: #303133;
+  margin: 0;
 }
 
-.close-button {
-  padding: 4px;
-  margin-right: -8px;
+.header-actions {
+  display: flex;
+  gap: 12px;
 }
 
-.filter-sidebar-content {
-  padding: 20px;
+.add-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.export-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 筛选卡片 */
+.filter-card {
+  margin-bottom: 20px;
+  border-radius: 8px;
+}
+
+.filter-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+}
+
+.search-box {
   flex: 1;
-  overflow-y: auto;
+  min-width: 200px;
+  max-width: 280px;
 }
 
-.sidebar-filter-form {
+.date-range-box {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.date-picker {
+  width: 130px;
+}
+
+.date-separator {
+  color: #909399;
+  font-size: 14px;
+}
+
+.filter-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.filter-btn,
+.reset-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* 工具栏 */
+.toolbar-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 0 4px;
+}
+
+.toolbar-left {
+  display: flex;
+  gap: 10px;
+}
+
+.batch-delete-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.selected-count {
+  font-weight: 600;
+}
+
+/* 数据卡片 */
+.data-card {
+  border-radius: 8px;
+  margin-bottom: 16px;
+  min-height: 400px;
+}
+
+/* 表格样式 */
+.supplier-table {
   width: 100%;
 }
 
-.sidebar-filter-item {
+.text-muted {
+  color: #909399;
+}
+
+.action-links {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.edit-link,
+.delete-link {
+  font-weight: 500;
+}
+
+/* 空状态 */
+.empty-state {
+  padding: 60px 0;
+}
+
+/* 分页栏 */
+.pagination-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 4px;
+  background-color: #fff;
+  border-radius: 8px;
+}
+
+.pagination-left {
+  font-size: 14px;
+  color: #606266;
+  margin-left: 1rem;
+}
+
+.total-number {
+  color: #409eff;
+  font-weight: 600;
+}
+
+/* 删除确认弹窗 */
+.delete-dialog .el-dialog__header {
+  border-bottom: none;
+}
+
+.delete-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 0;
+}
+
+.warning-icon {
+  font-size: 48px;
+  color: #e6a23c;
   margin-bottom: 16px;
 }
 
-.filter-sidebar-footer {
-  padding: 20px;
-  border-top: 1px solid #ebeef5;
-  display: flex;
-  gap: 10px;
-  justify-content: space-between;
-  background-color: #f5f7fa;
+.delete-message {
+  font-size: 16px;
+  color: #303133;
+  margin: 0 0 8px 0;
 }
 
-.filter-sidebar-footer .el-button {
-  width: 120px;
-  height: 36px;
-  font-size: 14px;
+.delete-tip {
+  font-size: 13px;
+  color: #909399;
+  margin: 0;
 }
 
-.filter-sidebar-footer .reset-filter-btn {
-  background-color: var(--danger-color) !important;
-  border-color: var(--danger-color) !important;
-  color: white !important;
-}
-
-.filter-sidebar-footer .reset-filter-btn:hover {
-  background-color: var(--danger-hover) !important;
-  border-color: var(--danger-hover) !important;
-  color: white !important;
-}
-
-/* 遮罩层 */
-.filter-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(0, 0, 0, 0.3);
-  z-index: 9998;
-  transition: opacity 0.3s ease;
-}
-
-/* 响应式设计 */
-@media (max-width: 768px) {
-  .filter-sidebar {
-    width: 280px;
-    right: -280px;
-  }
-}
-
-/* 确保主内容区域不会被侧边栏遮挡 */
-.supplier-card {
-  position: relative;
-  z-index: 1;
-}
-
-.action-section {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: var(--spacing-lg);
-  padding: 0 var(--spacing-lg);
-}
-
-.total-count {
-  font-size: var(--text-sm);
-  color: var(--text-secondary);
-}
-
-.total-count .text-primary {
-  color: var(--primary-color);
-  font-weight: var(--font-semibold);
-}
-
-.action-buttons {
-  display: flex;
-  gap: var(--spacing-sm);
-}
-
-.add-button {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-}
-
-.table-actions {
-  display: flex;
-  gap: var(--spacing-xs);
-}
-
-.edit-button,
-.delete-button {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  transition: var(--transition-all);
-  border-radius: var(--border-radius-md);
-  padding: 6px 12px;
-  font-size: 14px;
-}
-
-.edit-button:hover {
-  color: var(--primary-color);
-}
-
-.delete-button:hover {
-  color: var(--danger-color);
-}
-
-.pagination-section {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  margin-top: var(--spacing-lg);
-  padding: var(--spacing-lg);
-  background-color: var(--bg-card);
-  border-top: 1px solid var(--border-color);
-}
-
-.supplier-pagination {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-}
-
-/* 导出对话框样式 */
+/* 导出对话框 */
 .export-dialog .el-dialog__header {
-  background-color: var(--background-light);
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 1px solid #ebeef5;
+  padding: 20px;
+  margin-right: 0;
 }
 
-.export-dialog .el-dialog__title {
-  font-weight: 600;
-  color: var(--text-primary);
+.export-form {
+  padding: 20px 10px 0;
 }
 
 .range-group {
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
-  margin-top: 8px;
 }
 
 .dialog-footer {
   display: flex;
   justify-content: flex-end;
   gap: 12px;
+  padding: 12px 20px;
+  border-top: 1px solid #ebeef5;
 }
 
 /* 响应式设计 */
 @media (max-width: 1200px) {
-  .search-row {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 16px;
+  .filter-container {
+    flex-wrap: wrap;
   }
-  
-  .search-actions {
-    justify-content: flex-start;
+
+  .search-box {
+    width: 100%;
   }
-  
-  .action-section {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 16px;
+
+  .date-picker {
+    width: 100%;
   }
-  
-  .action-buttons {
-    justify-content: flex-start;
+
+  .date-range-box {
+    width: 100%;
   }
 }
 
 @media (max-width: 768px) {
-  .supplier-list {
-    padding: 16px;
+  .supplier-management {
+    padding: 12px;
   }
-  
-  .search-item {
-    min-width: auto;
-  }
-  
-  .search-actions {
+
+  .header-section {
     flex-direction: column;
+    gap: 12px;
+    align-items: stretch;
   }
-  
-  .export-section {
-    margin-top: 16px;
+
+  .header-actions {
+    justify-content: flex-end;
   }
-  
-  .export-button {
-    width: 100%;
-    justify-content: center;
+
+  .toolbar-section {
+    flex-direction: column;
+    gap: 12px;
+    align-items: stretch;
   }
-  
-  .add-button {
-    width: 100%;
-    justify-content: center;
-  }
-  
+
   .pagination-section {
-    justify-content: center;
+    flex-direction: column;
+    gap: 12px;
   }
 }
 </style>

@@ -1,27 +1,27 @@
 <template>
   <div id="app">
-    <router-view/>
+    <router-view />
   </div>
 </template>
 
 <style>
 /* 全局变量定义 */
 :root {
-  --primary-color: #0D9488;
-  --primary-hover: #0F766E;
-  --primary-light: #F0FDFA;
-  --primary-light-2: #ECFDF5;
+  --primary-color: #0d9488;
+  --primary-hover: #0f766e;
+  --primary-light: #f0fdfa;
+  --primary-light-2: #ecfdf5;
   --success-color: #059669;
-  --warning-color: #F97316;
-  --danger-color: #E11D48;
-  --danger-hover: #BE123C;
-  --info-color: #64748B;
-  --text-primary: #1E293B;
-  --text-secondary: #64748B;
-  --text-muted: #94A3B8;
-  --background-light: #F8FAFC;
-  --background-white: #FFFFFF;
-  --border-color: #E2E8F0;
+  --warning-color: #f97316;
+  --danger-color: #e11d48;
+  --danger-hover: #be123c;
+  --info-color: #64748b;
+  --text-primary: #1e293b;
+  --text-secondary: #64748b;
+  --text-muted: #94a3b8;
+  --background-light: #f8fafc;
+  --background-white: #ffffff;
+  --border-color: #e2e8f0;
   --border-radius: 8px;
   --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
   --card-shadow-hover: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
@@ -37,7 +37,15 @@
 
 /* 应用基础样式 */
 #app {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-family:
+    'Inter',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   color: var(--text-primary);
@@ -196,7 +204,12 @@
 }
 
 /* 全局标题样式 */
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   color: var(--text-primary) !important;
   font-weight: 600 !important;
   line-height: 1.2 !important;
@@ -262,30 +275,30 @@ h4 {
 }
 
 .el-message--warning {
-  background-color: #FFFBEB !important;
-  border-color: #FEF3C7 !important;
+  background-color: #fffbeb !important;
+  border-color: #fef3c7 !important;
 }
 
 .el-message--warning .el-message__content {
-  color: #92400E !important;
+  color: #92400e !important;
 }
 
 .el-message--error {
-  background-color: #FEF2F2 !important;
-  border-color: #FEE2E2 !important;
+  background-color: #fef2f2 !important;
+  border-color: #fee2e2 !important;
 }
 
 .el-message--error .el-message__content {
-  color: #991B1B !important;
+  color: #991b1b !important;
 }
 
 .el-message--info {
-  background-color: #EFF6FF !important;
-  border-color: #DBEAFE !important;
+  background-color: #eff6ff !important;
+  border-color: #dbeafe !important;
 }
 
 .el-message--info .el-message__content {
-  color: #1E40AF !important;
+  color: #1e40af !important;
 }
 
 /* 全局表单样式 */
@@ -380,28 +393,28 @@ h4 {
   .el-card__header {
     padding: 12px 16px !important;
   }
-  
+
   .el-card__body {
     padding: 16px !important;
   }
-  
+
   .el-table th,
   .el-table td {
     padding: 10px 12px !important;
   }
-  
+
   .el-form-item {
     margin-bottom: 16px !important;
   }
-  
+
   .el-dialog__header {
     padding: 16px !important;
   }
-  
+
   .el-dialog__body {
     padding: 20px !important;
   }
-  
+
   .el-dialog__footer {
     padding: 12px 20px !important;
   }

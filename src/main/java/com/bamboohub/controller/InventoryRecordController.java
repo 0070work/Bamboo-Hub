@@ -19,6 +19,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.stream.Collectors;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -80,6 +81,32 @@ public class InventoryRecordController {
             dto.setOperatorName("用户-" + record.getOperatorId());
         }
 
+        // 获取仓库位置 - 通过批次ID关联
+        if (record.getBatchId() != null) {
+            InventoryBatch batch = inventoryBatchService.getById(record.getBatchId());
+            if (batch != null && batch.getWarehouseLocation() != null) {
+                dto.setWarehouseLocation(batch.getWarehouseLocation());
+            } else {
+                dto.setWarehouseLocation("-");
+            }
+        } else {
+            // 如果没有批次ID，尝试获取该材料的第一个批次的库位
+            if (record.getMaterialId() != null) {
+                List<InventoryBatch> batches = inventoryBatchService.lambdaQuery()
+                        .eq(InventoryBatch::getMaterialId, record.getMaterialId())
+                        .eq(InventoryBatch::getDeleted, 0)
+                        .orderByDesc(InventoryBatch::getCreateTime)
+                        .list();
+                if (!batches.isEmpty() && batches.get(0).getWarehouseLocation() != null) {
+                    dto.setWarehouseLocation(batches.get(0).getWarehouseLocation());
+                } else {
+                    dto.setWarehouseLocation("-");
+                }
+            } else {
+                dto.setWarehouseLocation("-");
+            }
+        }
+
         return dto;
     }
 
@@ -89,7 +116,9 @@ public class InventoryRecordController {
     @GetMapping("/list")
     public Map<String, Object> list(@RequestParam(defaultValue = "1") Integer page,
                                    @RequestParam(defaultValue = "10") Integer limit,
-                                   @RequestParam(required = false) String type) {
+                                   @RequestParam(required = false) String type,
+                                   @RequestParam(required = false) String materialName,
+                                   @RequestParam(required = false) String projectName) {
         Page<InventoryRecord> pageParam = new Page<>(page, limit);
         QueryWrapper<InventoryRecord> queryWrapper = new QueryWrapper<>();
 
@@ -106,6 +135,21 @@ public class InventoryRecordController {
         List<InventoryRecordDTO> dtoList = new ArrayList<>();
         for (InventoryRecord record : result.getRecords()) {
             dtoList.add(convertToDTO(record));
+        }
+
+        // 在内存中过滤材料名称和项目名称（因为这两个字段在关联表中）
+        if (materialName != null && !materialName.isEmpty()) {
+            dtoList = dtoList.stream()
+                .filter(dto -> dto.getMaterialName() != null && 
+                       dto.getMaterialName().toLowerCase().contains(materialName.toLowerCase()))
+                .collect(Collectors.toList());
+        }
+        
+        if (projectName != null && !projectName.isEmpty()) {
+            dtoList = dtoList.stream()
+                .filter(dto -> dto.getProjectName() != null && 
+                       dto.getProjectName().toLowerCase().contains(projectName.toLowerCase()))
+                .collect(Collectors.toList());
         }
 
         Map<String, Object> response = new HashMap<>();

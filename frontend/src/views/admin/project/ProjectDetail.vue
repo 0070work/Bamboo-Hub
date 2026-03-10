@@ -6,94 +6,97 @@
         {{ projectDetail.name || '项目详情' }}
       </h2>
       <p class="page-description">查看项目的详细信息和统计数据</p>
-      <el-button 
-        @click="handleBack"
-        class="back-button modern-button"
-      >
+      <el-button @click="handleBack" class="back-button modern-button">
         <el-icon><ArrowLeft /></el-icon>
         返回列表
       </el-button>
     </div>
-    
+
     <!-- 项目基本信息 -->
     <el-card class="modern-card">
       <template #header>
         <div class="card-header">
           <span class="card-title">基本信息</span>
-          <el-tag 
-            :type="getStatusType(projectDetail.status)"
-            class="status-tag"
-          >
+          <el-tag :type="getStatusType(projectDetail.status)" class="status-tag">
             {{ getStatusText(projectDetail.status) }}
           </el-tag>
         </div>
       </template>
-      
+
       <div class="form-grid">
         <div class="form-item">
           <div class="form-label">项目ID</div>
           <div class="form-value">{{ projectDetail.id }}</div>
         </div>
-        
+
         <div class="form-item">
           <div class="form-label">项目名称</div>
           <div class="form-value">{{ projectDetail.name }}</div>
         </div>
-        
+
         <div class="form-item">
           <div class="form-label">状态</div>
           <div class="form-value">
-            <el-tag 
-              :type="getStatusType(projectDetail.status)"
-              class="status-tag"
-            >
+            <el-tag :type="getStatusType(projectDetail.status)" class="status-tag">
               {{ getStatusText(projectDetail.status) }}
             </el-tag>
           </div>
         </div>
-        
+
         <div class="form-item">
           <div class="form-label">负责人</div>
           <div class="form-value">{{ projectDetail.manager }}</div>
         </div>
-        
+
         <div class="form-item">
           <div class="form-label">开始日期</div>
           <div class="form-value">{{ projectDetail.startDate }}</div>
         </div>
-        
+
         <div class="form-item">
           <div class="form-label">预计完成日期</div>
           <div class="form-value">{{ projectDetail.endDate }}</div>
         </div>
-        
+
         <div class="form-item">
           <div class="form-label">项目预算</div>
           <div class="form-value">{{ projectDetail.budget || 0 }} kg</div>
         </div>
-        
+
         <div class="form-item">
           <div class="form-label">实际消耗</div>
           <div class="form-value">{{ projectDetail.actualCost || 0 }} kg</div>
         </div>
-        
+
         <div class="form-item">
           <div class="form-label">预算状态</div>
           <div class="form-value">
             <el-tag
-              :type="projectDetail.actualCost && projectDetail.budget ? (projectDetail.actualCost > projectDetail.budget ? 'danger' : 'success') : 'info'"
+              :type="
+                projectDetail.actualCost && projectDetail.budget
+                  ? projectDetail.actualCost > projectDetail.budget
+                    ? 'danger'
+                    : 'success'
+                  : 'info'
+              "
               class="budget-status-tag"
             >
-              {{ projectDetail.actualCost && projectDetail.budget ? (projectDetail.actualCost > projectDetail.budget ? '超预算' : '预算内') : '未设置预算' }}
+              {{
+                projectDetail.actualCost && projectDetail.budget
+                  ? projectDetail.actualCost > projectDetail.budget
+                    ? '超预算'
+                    : '预算内'
+                  : '未设置预算'
+              }}
             </el-tag>
           </div>
         </div>
-        
+
         <div class="form-item">
           <div class="form-label">创建时间</div>
           <div class="form-value">{{ projectDetail.createTime }}</div>
         </div>
-        
+
         <div class="form-item full-width">
           <div class="form-label">项目描述</div>
           <div class="form-value description">{{ projectDetail.description || '无描述' }}</div>
@@ -149,19 +152,19 @@
 </template>
 
 <script>
-import { ref, reactive, onMounted } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { ref, reactive, onMounted } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { ElMessage } from 'element-plus';
 
-import { getProjectById } from '@/api/project'
-import { getProjectStatistics } from '@/api/project'
+import { getProjectById } from '@/api/project';
+import { getProjectStatistics } from '@/api/project';
 
 export default {
   name: 'ProjectDetailView',
   setup() {
-    const route = useRoute()
-    const router = useRouter()
-    const loading = ref(false)
+    const route = useRoute();
+    const router = useRouter();
+    const loading = ref(false);
 
     // 项目详情数据
     const projectDetail = reactive({
@@ -172,86 +175,86 @@ export default {
       manager: '',
       startDate: '',
       endDate: '',
-      createTime: ''
-    })
+      createTime: '',
+    });
 
     // 项目统计信息
     const statistics = reactive({
       totalApplications: 0,
       pendingApplications: 0,
       approvedApplications: 0,
-      totalConsumption: 0
-    })
+      totalConsumption: 0,
+    });
 
     // 获取项目详情
     const fetchProjectDetail = async () => {
-      const projectId = route.params.id
+      const projectId = route.params.id;
       if (!projectId) {
-        ElMessage.error('参数错误')
-        router.push('/projects')
-        return
+        ElMessage.error('参数错误');
+        router.push('/projects');
+        return;
       }
 
       try {
-        loading.value = true
+        loading.value = true;
         // 获取项目基本信息
-        const projectResponse = await getProjectById(projectId)
+        const projectResponse = await getProjectById(projectId);
         if (projectResponse.code === 200) {
-          Object.assign(projectDetail, projectResponse.data)
+          Object.assign(projectDetail, projectResponse.data);
         } else {
-          ElMessage.error(projectResponse.msg || '获取项目详情失败')
-          router.push('/projects')
-          return
+          ElMessage.error(projectResponse.msg || '获取项目详情失败');
+          router.push('/projects');
+          return;
         }
 
         // 获取项目统计信息
-        const statisticsResponse = await getProjectStatistics(projectId)
+        const statisticsResponse = await getProjectStatistics(projectId);
         if (statisticsResponse.code === 200) {
-          Object.assign(statistics, statisticsResponse.data)
+          Object.assign(statistics, statisticsResponse.data);
         } else {
-          ElMessage.error(statisticsResponse.msg || '获取项目统计信息失败')
+          ElMessage.error(statisticsResponse.msg || '获取项目统计信息失败');
         }
       } catch (error) {
-        ElMessage.error('获取项目信息失败')
+        ElMessage.error('获取项目信息失败');
       } finally {
-        loading.value = false
+        loading.value = false;
       }
-    }
+    };
 
     // 返回上一页
     const handleBack = () => {
-      router.go(-1)
-    }
+      router.go(-1);
+    };
 
     onMounted(() => {
-      fetchProjectDetail()
-    })
+      fetchProjectDetail();
+    });
 
     // 状态中英文映射
     const statusMap = {
-      'in_progress': '进行中',
-      'completed': '已完成',
-      'paused': '已暂停'
-    }
-    
+      in_progress: '进行中',
+      completed: '已完成',
+      paused: '已暂停',
+    };
+
     // 获取状态中文文本
     const getStatusText = (status) => {
-      return statusMap[status] || status
-    }
-    
+      return statusMap[status] || status;
+    };
+
     // 获取状态类型
     const getStatusType = (status) => {
       switch (status) {
         case 'in_progress':
-          return 'primary'
+          return 'primary';
         case 'completed':
-          return 'success'
+          return 'success';
         case 'paused':
-          return 'warning'
+          return 'warning';
         default:
-          return 'info'
+          return 'info';
       }
-    }
+    };
 
     return {
       projectDetail,
@@ -259,10 +262,10 @@ export default {
       loading,
       handleBack,
       getStatusType,
-      getStatusText
-    }
-  }
-}
+      getStatusText,
+    };
+  },
+};
 </script>
 
 <style scoped>
@@ -413,7 +416,7 @@ export default {
   .form-grid {
     grid-template-columns: 1fr;
   }
-  
+
   .form-label {
     min-width: auto;
   }
@@ -483,15 +486,15 @@ export default {
   .info-grid {
     grid-template-columns: 1fr;
   }
-  
+
   .statistic-grid {
     grid-template-columns: 1fr;
   }
-  
+
   .page-header {
     align-items: flex-start;
   }
-  
+
   .back-button {
     align-self: stretch;
   }

@@ -7,11 +7,15 @@
           <h1><span class="brand-title">竹笋(Bamboo Hub)</span></h1>
           <p class="subtitle">3D打印耗材管理系统</p>
           <div class="image-placeholder">
-            <img src="@/assets/images/login-illustration.png" alt="3D Printing" class="illustration-image" />
+            <img
+              src="@/assets/images/login-illustration.png"
+              alt="3D Printing"
+              class="illustration-image"
+            />
           </div>
         </div>
       </div>
-      
+
       <!-- 右侧登录表单 -->
       <div class="login-right">
         <div class="login-box">
@@ -19,11 +23,11 @@
             <h2>欢迎回来</h2>
             <p class="subtitle">请登录您的账户</p>
           </div>
-          
+
           <el-form ref="loginFormRef" :model="loginForm" :rules="loginRules" class="login-form">
             <el-form-item prop="username">
-              <el-input 
-                v-model="loginForm.username" 
+              <el-input
+                v-model="loginForm.username"
                 placeholder="请输入用户名"
                 size="large"
                 class="login-input"
@@ -33,10 +37,10 @@
                 </template>
               </el-input>
             </el-form-item>
-            
+
             <el-form-item prop="password">
-              <el-input 
-                v-model="loginForm.password" 
+              <el-input
+                v-model="loginForm.password"
                 type="password"
                 placeholder="请输入密码"
                 show-password
@@ -49,7 +53,7 @@
                 </template>
               </el-input>
             </el-form-item>
-            
+
             <!-- 验证码输入框（已禁用） -->
             <!--
             <el-form-item prop="captcha" class="captcha-item">
@@ -79,10 +83,10 @@
               </div>
             </el-form-item>
             -->
-            
+
             <el-form-item>
-              <el-button 
-                type="primary" 
+              <el-button
+                type="primary"
                 size="large"
                 class="login-button"
                 @click="handleLogin"
@@ -91,19 +95,11 @@
                 登录
               </el-button>
             </el-form-item>
-            
+
             <el-form-item class="action-links">
               <div class="links-container">
-                <el-button 
-                  class="register-button"
-                  @click="goToRegister"
-                >
-                  立即注册
-                </el-button>
-                <el-button 
-                  class="forgot-password-button"
-                  @click="showForgotPasswordDialog"
-                >
+                <el-button class="register-button" @click="goToRegister"> 立即注册 </el-button>
+                <el-button class="forgot-password-button" @click="goToForgotPassword">
                   忘记密码？
                 </el-button>
               </div>
@@ -112,184 +108,105 @@
         </div>
       </div>
     </div>
-    
-    <!-- 忘记密码对话框 -->
-    <el-dialog v-model="forgotPasswordDialogVisible" title="忘记密码" width="400px">
-      <el-form ref="forgotPasswordFormRef" :model="forgotPasswordForm" :rules="forgotPasswordRules">
-        <el-form-item label="用户名" prop="username">
-          <el-input v-model="forgotPasswordForm.username" placeholder="请输入用户名" />
-        </el-form-item>
-        <el-form-item label="邮箱" prop="email">
-          <el-input v-model="forgotPasswordForm.email" placeholder="请输入注册时使用的邮箱" />
-        </el-form-item>
-        <el-form-item label="手机号" prop="phone">
-          <el-input v-model="forgotPasswordForm.phone" placeholder="请输入注册时使用的手机号" />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <span class="dialog-footer">
-          <el-button @click="forgotPasswordDialogVisible = false">取消</el-button>
-          <el-button type="primary" @click="submitForgotPasswordRequest">提交申请</el-button>
-        </span>
-      </template>
-    </el-dialog>
   </div>
 </template>
 
 <script>
-import { ref, reactive, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { login, requestPasswordReset } from '@/api/user'
+import { ref, reactive, onMounted } from 'vue';
+import { useRouter } from 'vue-router';
+import { ElMessage } from 'element-plus';
+import { login } from '@/api/user';
 
 export default {
   name: 'LoginView',
   setup() {
-    const router = useRouter()
-    const loginFormRef = ref(null)
-    const forgotPasswordFormRef = ref(null)
-    const loading = ref(false)
-    const forgotPasswordDialogVisible = ref(false)
-    
+    const router = useRouter();
+    const loginFormRef = ref(null);
+    const loading = ref(false);
+
     // 验证码URL
-    const captchaUrl = ref('/api/auth/captcha?' + Date.now())
-    
+    const captchaUrl = ref('/api/auth/captcha?' + Date.now());
+
     const loginForm = reactive({
       username: '',
       password: '',
       // 添加验证码字段
-      captcha: ''
-    })
-    
-    const forgotPasswordForm = reactive({
-      username: '',
-      email: '',
-      phone: ''
-    })
-    
+      captcha: '',
+    });
+
     const loginRules = {
-      username: [
-        { required: true, message: '请输入用户名', trigger: 'blur' }
-      ],
-      password: [
-        { required: true, message: '请输入密码', trigger: 'blur' }
-      ]
+      username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
+      password: [{ required: true, message: '请输入密码', trigger: 'blur' }],
       // 验证码校验已禁用
       // captcha: [
       //   { required: true, message: '请输入验证码', trigger: 'blur' },
       //   { len: 4, message: '验证码为4位数字', trigger: 'blur' }
       // ]
-    }
-    
-    const forgotPasswordRules = {
-      username: [
-        { required: true, message: '请输入用户名', trigger: 'blur' }
-      ],
-      email: [
-        { required: true, message: '请输入邮箱', trigger: 'blur' },
-        { type: 'email', message: '请输入正确的邮箱地址', trigger: ['blur', 'change'] }
-      ],
-      phone: [
-        { required: true, message: '请输入手机号', trigger: 'blur' }
-      ]
-    }
-    
+    };
+
     // 刷新验证码
     const refreshCaptcha = () => {
       // 添加时间戳确保图片重新加载
-      captchaUrl.value = '/api/auth/captcha?' + Date.now()
-    }
-    
+      captchaUrl.value = '/api/auth/captcha?' + Date.now();
+    };
+
     const handleLogin = () => {
       loginFormRef.value.validate((valid) => {
         if (valid) {
-          loading.value = true
+          loading.value = true;
           login(loginForm)
-            .then(response => {
+            .then((response) => {
               if (response.code === 200) {
-                ElMessage.success('登录成功')
+                ElMessage.success('登录成功');
                 // 保存用户信息到本地存储
-                localStorage.setItem('user', JSON.stringify(response.data))
+                localStorage.setItem('user', JSON.stringify(response.data));
                 router.push('/dashboard');
               } else {
-                ElMessage.error(response.msg || '登录失败')
+                ElMessage.error(response.msg || '登录失败');
                 // 登录失败时刷新验证码
-                refreshCaptcha()
+                refreshCaptcha();
               }
             })
             .catch(() => {
-              ElMessage.error('登录失败')
+              ElMessage.error('登录失败');
               // 登录失败时刷新验证码
-              refreshCaptcha()
+              refreshCaptcha();
             })
             .finally(() => {
-              loading.value = false
-            })
+              loading.value = false;
+            });
         }
-      })
-    }
-    
+      });
+    };
+
     const goToRegister = () => {
-      router.push('/register')
-    }
-    
-    const showForgotPasswordDialog = () => {
-      forgotPasswordDialogVisible.value = true
-    }
-    
-    const submitForgotPasswordRequest = () => {
-      forgotPasswordFormRef.value.validate((valid) => {
-        if (valid) {
-          // 调用后端API提交密码重置申请
-          requestPasswordReset(forgotPasswordForm)
-            .then(response => {
-              if (response.code === 200) {
-                ElMessageBox.alert(
-                  '您的密码重置申请已提交，请等待管理员审批。审批通过后，您的密码将重置为123456。',
-                  '申请已提交',
-                  {
-                    confirmButtonText: '确定',
-                    type: 'success'
-                  }
-                ).then(() => {
-                  forgotPasswordDialogVisible.value = false
-                })
-              } else {
-                ElMessage.error(response.msg || '提交失败')
-              }
-            })
-            .catch(() => {
-              ElMessage.error('提交失败')
-            })
-        }
-      })
-    }
-    
+      router.push('/register');
+    };
+
+    const goToForgotPassword = () => {
+      router.push('/forgot-password');
+    };
+
     // 页面加载时获取验证码
     onMounted(() => {
-      refreshCaptcha()
-    })
-    
+      refreshCaptcha();
+    });
+
     return {
       loginFormRef,
-      forgotPasswordFormRef,
       loginForm,
-      forgotPasswordForm,
       loginRules,
-      forgotPasswordRules,
       loading,
-      forgotPasswordDialogVisible,
       // 返回验证码URL
       captchaUrl,
       handleLogin,
       goToRegister,
-      showForgotPasswordDialog,
-      submitForgotPasswordRequest,
+      goToForgotPassword,
       // 返回刷新验证码方法
-      refreshCaptcha
-    }
-  }
-}
+      refreshCaptcha,
+    };
+  },
+};
 </script>
 
 <style scoped>
@@ -540,25 +457,25 @@ export default {
     border: none;
     border-radius: 0;
   }
-  
+
   .login-left {
     display: none;
   }
-  
+
   .login-right {
     padding: 60px 24px;
     min-height: 100vh;
   }
-  
+
   .login-box {
     max-width: 400px;
   }
-  
+
   .links-container {
     flex-direction: column;
     gap: 12px;
   }
-  
+
   .register-button,
   .forgot-password-button {
     width: 100%;
@@ -569,11 +486,11 @@ export default {
   .login-right {
     padding: 40px 16px;
   }
-  
+
   .login-header h2 {
     font-size: 24px;
   }
-  
+
   .login-header .subtitle {
     font-size: 14px;
   }

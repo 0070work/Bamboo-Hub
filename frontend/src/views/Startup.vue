@@ -15,27 +15,27 @@
 </template>
 
 <script>
-import { ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, onMounted } from 'vue';
+import { useRouter } from 'vue-router';
 
 export default {
   name: 'StartupView',
   setup() {
-    const router = useRouter()
-    const loadingText = ref('系统启动中...')
-    
+    const router = useRouter();
+    const loadingText = ref('系统启动中...');
+
     onMounted(() => {
       // 缩短总时间到1秒
       setTimeout(() => {
-        router.push('/login')
-      }, 1000)
-    })
-    
+        router.push('/login');
+      }, 1000);
+    });
+
     return {
-      loadingText
-    }
-  }
-}
+      loadingText,
+    };
+  },
+};
 </script>
 
 <style scoped>
@@ -79,14 +79,18 @@ export default {
   width: 100%;
   height: 100%;
   border: 4px solid #f3f3f3;
-  border-top: 4px solid #00AE42;
+  border-top: 4px solid #00ae42;
   border-radius: 50%;
-  animation: spin 0.3s linear infinite; /* 保持0.3秒的旋转速度 */
+  animation: spin 0.3s linear infinite;
 }
 
 @keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 .loading-text {

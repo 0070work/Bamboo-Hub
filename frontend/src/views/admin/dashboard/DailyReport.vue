@@ -7,13 +7,10 @@
       </h2>
       <p class="page-description">查看指定周期的库存和申请统计数据</p>
     </div>
-    
+
     <el-card class="modern-card">
       <!-- 搜索条件 -->
-      <el-form 
-        :model="searchForm" 
-        class="search-form"
-      >
+      <el-form :model="searchForm" class="search-form">
         <div class="search-row">
           <el-form-item label="选择周期开始" class="search-item">
             <el-date-picker
@@ -38,27 +35,18 @@
             />
           </el-form-item>
           <div class="search-actions">
-            <el-button 
-              @click="fetchWeeklyReport"
-              size="large"
-              type="primary"
-              class="modern-button"
-            >
+            <el-button @click="fetchWeeklyReport" size="large" type="primary" class="modern-button">
               <el-icon><Search /></el-icon>
               查询
             </el-button>
-            <el-button 
-              @click="resetToThisWeek"
-              size="large"
-              class="modern-button"
-            >
+            <el-button @click="resetToThisWeek" size="large" class="modern-button">
               <el-icon><Calendar /></el-icon>
               本周
             </el-button>
           </div>
         </div>
       </el-form>
-      
+
       <!-- 内容区域 -->
       <div class="content-section">
         <div v-if="report" class="report-content">
@@ -74,7 +62,7 @@
                 <div class="stat-desc">周期内入库总量</div>
               </div>
             </div>
-            
+
             <div class="stat-card">
               <div class="stat-icon">
                 <el-icon class="icon-lg"><ArrowDown /></el-icon>
@@ -85,7 +73,7 @@
                 <div class="stat-desc">周期内出库总量</div>
               </div>
             </div>
-            
+
             <div class="stat-card">
               <div class="stat-icon">
                 <el-icon class="icon-lg"><TrendCharts /></el-icon>
@@ -96,7 +84,7 @@
                 <div class="stat-desc">入库-出库</div>
               </div>
             </div>
-            
+
             <div class="stat-card">
               <div class="stat-icon">
                 <el-icon class="icon-lg"><Money /></el-icon>
@@ -108,7 +96,7 @@
               </div>
             </div>
           </div>
-          
+
           <!-- 第二行统计卡片 -->
           <div class="stat-grid">
             <div class="stat-card">
@@ -121,7 +109,7 @@
                 <div class="stat-desc">周期末待处理</div>
               </div>
             </div>
-            
+
             <div class="stat-card">
               <div class="stat-icon">
                 <el-icon class="icon-lg"><CheckCircle /></el-icon>
@@ -132,7 +120,7 @@
                 <div class="stat-desc">周期内批准数</div>
               </div>
             </div>
-            
+
             <div class="stat-card">
               <div class="stat-icon">
                 <el-icon class="icon-lg"><Operation /></el-icon>
@@ -143,7 +131,7 @@
                 <div class="stat-desc">进行中项目</div>
               </div>
             </div>
-            
+
             <div class="stat-card">
               <div class="stat-icon">
                 <el-icon class="icon-lg"><Plus /></el-icon>
@@ -155,7 +143,7 @@
               </div>
             </div>
           </div>
-          
+
           <!-- 表格部分 -->
           <div class="table-grid">
             <div class="table-section">
@@ -163,33 +151,25 @@
                 <el-icon><Goods /></el-icon>
                 <span>材料使用情况</span>
               </div>
-              <el-table 
-                :data="materialUsageList" 
-                style="width: 100%"
-                class="modern-table"
-              >
+              <el-table :data="materialUsageList" style="width: 100%" class="modern-table">
                 <el-table-column prop="name" label="材料名称" min-width="180" />
                 <el-table-column prop="usage" label="使用量" width="120" />
               </el-table>
             </div>
-            
+
             <div class="table-section">
               <div class="table-header">
                 <el-icon><Briefcase /></el-icon>
                 <span>项目使用情况</span>
               </div>
-              <el-table 
-                :data="projectUsageList" 
-                style="width: 100%"
-                class="modern-table"
-              >
+              <el-table :data="projectUsageList" style="width: 100%" class="modern-table">
                 <el-table-column prop="name" label="项目名称" min-width="180" />
                 <el-table-column prop="usage" label="使用量" width="120" />
               </el-table>
             </div>
           </div>
         </div>
-        
+
         <div v-else class="no-data">
           <el-empty description="暂无报告数据，请选择日期查询" />
         </div>
@@ -199,10 +179,10 @@
 </template>
 
 <script>
-import { ref, reactive, computed } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ref, reactive, computed } from 'vue';
+import { ElMessage } from 'element-plus';
 
-import { getWeeklyReport } from '@/api/dailyReport'
+import { getWeeklyReport } from '@/api/dailyReport';
 import {
   DataAnalysis,
   Search,
@@ -216,8 +196,8 @@ import {
   Operation,
   Plus,
   Goods,
-  Briefcase
-} from '@element-plus/icons-vue'
+  Briefcase,
+} from '@element-plus/icons-vue';
 
 export default {
   name: 'WeeklyReport',
@@ -234,71 +214,71 @@ export default {
     Operation,
     Plus,
     Goods,
-    Briefcase
+    Briefcase,
   },
   setup() {
-    const report = ref(null)
-    const loading = ref(false)
-    
+    const report = ref(null);
+    const loading = ref(false);
+
     const searchForm = reactive({
       // 默认本周
       startDate: getWeekStart(new Date()).toISOString().split('T')[0],
-      endDate: new Date().toISOString().split('T')[0]
-    })
-    
+      endDate: new Date().toISOString().split('T')[0],
+    });
+
     // 获取一周的开始日期（周一）
     function getWeekStart(date) {
-      const d = new Date(date)
-      const day = d.getDay()
-      const diff = d.getDate() - day + (day === 0 ? -6 : 1)
-      return new Date(d.setDate(diff))
+      const d = new Date(date);
+      const day = d.getDay();
+      const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+      return new Date(d.setDate(diff));
     }
-    
+
     const fetchWeeklyReport = async () => {
-      loading.value = true
+      loading.value = true;
       try {
-        const response = await getWeeklyReport(searchForm.startDate, searchForm.endDate)
+        const response = await getWeeklyReport(searchForm.startDate, searchForm.endDate);
         if (response.code === 200) {
-          report.value = response.data
-          ElMessage.success('获取周报成功')
+          report.value = response.data;
+          ElMessage.success('获取周报成功');
         } else {
-          ElMessage.error(response.msg || '获取周报失败')
+          ElMessage.error(response.msg || '获取周报失败');
         }
       } catch (error) {
-        ElMessage.error('获取周报失败')
-        console.error(error)
+        ElMessage.error('获取周报失败');
+        console.error(error);
       } finally {
-        loading.value = false
+        loading.value = false;
       }
-    }
-    
+    };
+
     const resetToThisWeek = () => {
-      searchForm.startDate = getWeekStart(new Date()).toISOString().split('T')[0]
-      searchForm.endDate = new Date().toISOString().split('T')[0]
-      fetchWeeklyReport()
-    }
-    
+      searchForm.startDate = getWeekStart(new Date()).toISOString().split('T')[0];
+      searchForm.endDate = new Date().toISOString().split('T')[0];
+      fetchWeeklyReport();
+    };
+
     // 将材料使用情况转换为表格格式
     const materialUsageList = computed(() => {
-      if (!report.value || !report.value.materialUsage) return []
+      if (!report.value || !report.value.materialUsage) return [];
       return Object.entries(report.value.materialUsage).map(([name, usage]) => ({
         name,
-        usage
-      }))
-    })
-    
+        usage,
+      }));
+    });
+
     // 将项目使用情况转换为表格格式
     const projectUsageList = computed(() => {
-      if (!report.value || !report.value.projectUsage) return []
+      if (!report.value || !report.value.projectUsage) return [];
       return Object.entries(report.value.projectUsage).map(([name, usage]) => ({
         name,
-        usage
-      }))
-    })
-    
+        usage,
+      }));
+    });
+
     // 初始化加载本周的数据
-    fetchWeeklyReport()
-    
+    fetchWeeklyReport();
+
     return {
       report,
       loading,
@@ -306,10 +286,10 @@ export default {
       materialUsageList,
       projectUsageList,
       fetchWeeklyReport,
-      resetToThisWeek
-    }
-  }
-}
+      resetToThisWeek,
+    };
+  },
+};
 </script>
 
 <style scoped>
@@ -512,7 +492,7 @@ export default {
     grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
     gap: 16px;
   }
-  
+
   .table-grid {
     grid-template-columns: 1fr;
     gap: 20px;
@@ -523,58 +503,58 @@ export default {
   .daily-report {
     padding: 16px;
   }
-  
+
   .page-title {
     font-size: 18px;
   }
-  
+
   .search-row {
     flex-direction: column;
     align-items: stretch;
   }
-  
+
   .search-item {
     min-width: 100%;
   }
-  
+
   .modern-datepicker {
     width: 100%;
   }
-  
+
   .search-actions {
     display: flex;
     gap: 12px;
     width: 100%;
   }
-  
+
   .modern-button {
     flex: 1;
     justify-content: center;
   }
-  
+
   .stat-grid {
     grid-template-columns: 1fr;
     gap: 12px;
   }
-  
+
   .stat-card {
     padding: 20px;
     gap: 16px;
   }
-  
+
   .stat-icon {
     width: 50px;
     height: 50px;
   }
-  
+
   .stat-icon .icon-lg {
     font-size: 24px;
   }
-  
+
   .stat-value {
     font-size: 24px;
   }
-  
+
   .table-section {
     padding: 20px;
   }
