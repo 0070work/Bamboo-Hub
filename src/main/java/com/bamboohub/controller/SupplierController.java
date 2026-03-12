@@ -23,12 +23,33 @@ public class SupplierController {
     @GetMapping("/list")
     public Map<String, Object> list(@RequestParam(defaultValue = "1") Integer page,
                                    @RequestParam(defaultValue = "10") Integer limit,
-                                   @RequestParam(required = false) String name) {
+                                   @RequestParam(required = false) String name,
+                                   @RequestParam(required = false) String keyword,
+                                   @RequestParam(required = false) String startDate,
+                                   @RequestParam(required = false) String endDate) {
         Page<Supplier> pageParam = new Page<>(page, limit);
         QueryWrapper<Supplier> queryWrapper = new QueryWrapper<>();
         
-        if (name != null && !name.isEmpty()) {
-            queryWrapper.like("name", name);
+        // 优先使用 keyword 参数，兼容 name 参数
+        String searchKeyword = (keyword != null && !keyword.isEmpty()) ? keyword : name;
+        
+        if (searchKeyword != null && !searchKeyword.isEmpty()) {
+            // 支持多字段搜索：供应商名称、联系人、电话
+            queryWrapper.and(qw -> {
+                qw.like("name", searchKeyword)
+                  .or()
+                  .like("contact_person", searchKeyword)
+                  .or()
+                  .like("phone", searchKeyword);
+            });
+        }
+        
+        // 日期范围筛选
+        if (startDate != null && !startDate.isEmpty()) {
+            queryWrapper.ge("create_time", startDate + " 00:00:00");
+        }
+        if (endDate != null && !endDate.isEmpty()) {
+            queryWrapper.le("create_time", endDate + " 23:59:59");
         }
         
         queryWrapper.eq("is_deleted", 0);

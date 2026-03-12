@@ -1,12 +1,12 @@
 package com.bamboohub.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.bamboohub.entity.InventoryBatch;
 import com.bamboohub.entity.InventoryRecord;
 import com.bamboohub.entity.Material;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -19,9 +19,6 @@ public class InventoryPredictionService {
 
     @Autowired
     private MaterialService materialService;
-
-    @Autowired
-    private InventoryBatchService inventoryBatchService;
 
     /**
      * 预测材料未来库存
@@ -65,8 +62,9 @@ public class InventoryPredictionService {
             // 计算平均每日消耗量
             double avgDailyConsumption = calculateAverageDailyConsumption(dailyChanges);
 
-            // 获取当前库存（从批次表汇总）
-            int currentStock = getCurrentStock(materialId);
+            // 获取当前库存
+            BigDecimal currentStockDecimal = inventoryRecordService.getCurrentStock(materialId);
+            int currentStock = currentStockDecimal != null ? currentStockDecimal.intValue() : 0;
 
             // 预测未来库存
             List<Map<String, Object>> predictions = new ArrayList<>();
@@ -79,7 +77,7 @@ public class InventoryPredictionService {
 
                 Map<String, Object> prediction = new HashMap<>();
                 prediction.put("date", futureDate.toString());
-                prediction.put("predictedStock", predictedStock);
+                prediction.put("predictedStock", Math.max(0, predictedStock));
                 predictions.add(prediction);
             }
 
@@ -112,9 +110,15 @@ public class InventoryPredictionService {
 
         for (InventoryRecord record : records) {
             LocalDate date = record.getCreateTime().toLocalDate();
-            int quantity = record.getQuantity();
+            int quantity = record.getQuantity().intValue();
             // 入库为正，出库为负
-            int change = "入库".equals(record.getType()) ? quantity : -quantity;
+            int change = 0;
+            String type = record.getType();
+            if ("purchase".equals(type) || "return_in".equals(type)) {
+                change = quantity;
+            } else if ("consume".equals(type) || "scrap".equals(type)) {
+                change = -quantity;
+            }
 
             dailyChanges.put(date, dailyChanges.getOrDefault(date, 0) + change);
         }
@@ -142,21 +146,6 @@ public class InventoryPredictionService {
         }
 
         return daysWithConsumption > 0 ? (double) totalConsumption / daysWithConsumption : 0;
-    }
-
-    /**
-     * 获取当前库存（从批次表汇总）
-     */
-    private int getCurrentStock(Long materialId) {
-        // 从 inventory_batch 表汇总该材料的所有批次库存
-        QueryWrapper<InventoryBatch> batchQuery = new QueryWrapper<>();
-        batchQuery.eq("material_id", materialId);
-        batchQuery.eq("is_deleted", 0);
-
-        List<InventoryBatch> batches = inventoryBatchService.list(batchQuery);
-        return batches.stream()
-            .mapToInt(InventoryBatch::getQuantity)
-            .sum();
     }
 
     /**

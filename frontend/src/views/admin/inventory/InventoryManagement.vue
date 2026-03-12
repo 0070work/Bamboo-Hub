@@ -2,12 +2,37 @@
   <div class="inventory-management">
     <!-- 顶部区域：页面标题与全局操作 -->
     <div class="header-section">
-      <h1 class="page-title">库存管理</h1>
+      <div class="header-left">
+        <h1 class="page-title">库存管理</h1>
+      </div>
       <div class="header-actions">
-        <el-button type="primary" size="default" @click="handleAdd" class="add-btn">
-          <el-icon><Plus /></el-icon>
-          <span>新增库存</span>
-        </el-button>
+        <el-dropdown class="operation-dropdown" @command="handleOperation">
+          <el-button type="primary" size="default" class="add-btn">
+            <el-icon><Plus /></el-icon>
+            <span>库存操作</span>
+            <el-icon class="el-icon--right"><ArrowDown /></el-icon>
+          </el-button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item command="purchase">
+                <el-icon><Download /></el-icon>
+                <span>采购入库</span>
+              </el-dropdown-item>
+              <el-dropdown-item command="return_in">
+                <el-icon><RefreshLeft /></el-icon>
+                <span>归还入库</span>
+              </el-dropdown-item>
+              <el-dropdown-item command="consume">
+                <el-icon><Upload /></el-icon>
+                <span>领用出库</span>
+              </el-dropdown-item>
+              <el-dropdown-item command="scrap">
+                <el-icon><Delete /></el-icon>
+                <span>报废处理</span>
+              </el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
         <el-dropdown class="export-dropdown">
           <el-button type="primary" size="default" plain class="export-btn">
             <el-icon><Download /></el-icon>
@@ -67,8 +92,11 @@
           clearable
           class="filter-select"
         >
-          <el-option label="入库" value="入库" />
-          <el-option label="出库" value="出库" />
+          <el-option label="采购入库" value="purchase" />
+          <el-option label="归还入库" value="return_in" />
+          <el-option label="领用出库" value="consume" />
+          <el-option label="项目归还" value="return_out" />
+          <el-option label="报废" value="scrap" />
         </el-select>
 
         <!-- 日期范围选择器 -->
@@ -106,25 +134,6 @@
       </div>
     </el-card>
 
-    <!-- 数据操作工具栏 -->
-    <div class="toolbar-section">
-      <div class="toolbar-left">
-        <el-button
-          type="danger"
-          size="default"
-          :disabled="selectedRows.length === 0"
-          @click="handleBatchDelete"
-          class="batch-delete-btn"
-        >
-          <el-icon><Delete /></el-icon>
-          <span>批量删除</span>
-          <span v-if="selectedRows.length > 0" class="selected-count"
-            >({{ selectedRows.length }})</span
-          >
-        </el-button>
-      </div>
-    </div>
-
     <!-- 核心数据展示区：表格 -->
     <el-card class="data-card" shadow="never" v-loading="loading">
       <el-table
@@ -132,25 +141,10 @@
         style="width: 100%"
         stripe
         border
-        @selection-change="handleSelectionChange"
+        row-key="id"
         class="inventory-table"
         empty-text="暂无数据"
       >
-        <!-- 多选框列（第一列，带全选功能） -->
-        <el-table-column
-          type="selection"
-          width="55"
-          align="center"
-          fixed="left"
-          reserve-selection
-        />
-
-        <!-- 序号列 -->
-        <el-table-column type="index" label="序号" width="60" align="center" />
-
-        <!-- ID列 -->
-        <el-table-column prop="id" label="ID" width="80" sortable />
-
         <!-- 材料名称列 -->
         <el-table-column
           prop="materialName"
@@ -159,13 +153,15 @@
           show-overflow-tooltip
         />
 
-        <!-- 项目名称列 -->
-        <el-table-column
-          prop="projectName"
-          label="项目名称"
-          min-width="150"
-          show-overflow-tooltip
-        />
+        <!-- 批次号列 -->
+        <el-table-column prop="batchNumber" label="批次号" min-width="120">
+          <template #default="scope">
+            <el-tag v-if="scope.row.batchNumber" type="info" size="small">{{
+              scope.row.batchNumber
+            }}</el-tag>
+            <span v-else class="text-muted">-</span>
+          </template>
+        </el-table-column>
 
         <!-- 数量列 -->
         <el-table-column prop="quantity" label="数量" min-width="100" sortable>
@@ -177,24 +173,66 @@
         <!-- 单位列 -->
         <el-table-column prop="unit" label="单位" min-width="80" />
 
+        <!-- 单价列 -->
+        <el-table-column prop="unitPrice" label="单价" min-width="120">
+          <template #default="scope">
+            <span v-if="scope.row.unitPrice && scope.row.unitPrice > 0"
+              >{{ scope.row.unitPrice }} 元/kg</span
+            >
+            <span v-else class="text-muted">-</span>
+          </template>
+        </el-table-column>
+
         <!-- 操作类型列 -->
         <el-table-column prop="type" label="操作类型" min-width="100">
           <template #default="scope">
-            <el-tag :type="scope.row.type === '入库' ? 'success' : 'danger'" size="small">
-              {{ scope.row.type }}
+            <el-tag :type="getTypeTagType(scope.row.type)" size="small">
+              {{ getTypeText(scope.row.type) }}
             </el-tag>
           </template>
         </el-table-column>
 
-        <!-- 仓库位置列 -->
-        <el-table-column prop="warehouseLocation" label="仓库位置" min-width="120">
+        <!-- 生命周期状态列 -->
+        <el-table-column prop="status" label="状态" min-width="100">
           <template #default="scope">
             <el-tag
-              v-if="scope.row.warehouseLocation && scope.row.warehouseLocation !== '-'"
-              type="info"
+              v-if="scope.row.type === 'consume'"
+              :type="getStatusTagType(scope.row.status)"
               size="small"
             >
-              {{ scope.row.warehouseLocation }}
+              {{ getStatusText(scope.row.status) }}
+            </el-tag>
+            <span v-else class="text-muted">-</span>
+          </template>
+        </el-table-column>
+
+        <!-- 项目名称列 -->
+        <el-table-column prop="projectName" label="关联项目" min-width="150" show-overflow-tooltip>
+          <template #default="scope">
+            <span v-if="scope.row.projectName">{{ scope.row.projectName }}</span>
+            <span v-else class="text-muted">-</span>
+          </template>
+        </el-table-column>
+
+        <!-- 仓库位置列 -->
+        <el-table-column prop="warehouseLocation" label="库位" min-width="100">
+          <template #default="scope">
+            <el-tag v-if="scope.row.warehouseLocation" type="info" size="small">{{
+              scope.row.warehouseLocation
+            }}</el-tag>
+            <span v-else class="text-muted">-</span>
+          </template>
+        </el-table-column>
+
+        <!-- 有效期列 -->
+        <el-table-column prop="expiryDate" label="有效期" min-width="120">
+          <template #default="scope">
+            <el-tag
+              v-if="scope.row.expiryDate"
+              :type="getExpiryTagType(scope.row.expiryDate)"
+              size="small"
+            >
+              {{ scope.row.expiryDate }}
             </el-tag>
             <span v-else class="text-muted">-</span>
           </template>
@@ -217,18 +255,16 @@
                 size="small"
                 @click="handleEdit(scope.row)"
                 class="edit-link"
+                >编辑</el-button
               >
-                编辑
-              </el-button>
               <el-button
                 type="danger"
                 plain
                 size="small"
                 @click="handleDelete(scope.row)"
                 class="delete-link"
+                >删除</el-button
               >
-                删除
-              </el-button>
             </div>
           </template>
         </el-table-column>
@@ -240,7 +276,7 @@
         description="暂无数据"
         class="empty-state"
       >
-        <el-button type="primary" @click="handleAdd">立即新增</el-button>
+        <el-button type="primary" @click="handleOperation('purchase')">立即新增</el-button>
       </el-empty>
     </el-card>
 
@@ -341,7 +377,7 @@
 <script>
 import { ref, reactive, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
-import { ElMessage, ElMessageBox } from 'element-plus';
+import { ElMessage } from 'element-plus';
 import {
   Plus,
   Download,
@@ -351,6 +387,8 @@ import {
   Refresh,
   Delete,
   Warning,
+  Upload,
+  RefreshLeft,
 } from '@element-plus/icons-vue';
 import { getInventoryList, deleteInventory } from '@/api/inventory';
 import { exportExcelWithHeaders } from '@/utils/exportExcel';
@@ -366,6 +404,8 @@ export default {
     Refresh,
     Delete,
     Warning,
+    Upload,
+    RefreshLeft,
   },
   setup() {
     const router = useRouter();
@@ -377,8 +417,6 @@ export default {
     const tableData = ref([]);
 
     // 选中的行
-    const selectedRows = ref([]);
-
     // 搜索表单
     const searchForm = reactive({
       materialName: '',
@@ -402,12 +440,66 @@ export default {
 
     // 导出相关
     const exportDialogVisible = ref(false);
-    const exportDateRange = ref({
-      startDate: '',
-      endDate: '',
-      rangeType: 'custom',
-    });
+    const exportDateRange = ref({ startDate: '', endDate: '', rangeType: 'custom' });
     const computedEndDate = ref('');
+
+    // 获取操作类型标签样式
+    const getTypeTagType = (type) => {
+      const typeMap = {
+        purchase: 'success',
+        return_in: 'success',
+        consume: 'danger',
+        return_out: 'warning',
+        scrap: 'info',
+      };
+      return typeMap[type] || 'info';
+    };
+
+    // 获取操作类型文本
+    const getTypeText = (type) => {
+      const typeMap = {
+        purchase: '采购入库',
+        return_in: '归还入库',
+        consume: '领用出库',
+        return_out: '项目归还',
+        scrap: '报废',
+      };
+      return typeMap[type] || type;
+    };
+
+    // 获取状态标签样式
+    const getStatusTagType = (status) => {
+      const statusMap = {
+        completed: 'success',
+        in_use: 'primary',
+        partial_returned: 'warning',
+        returned: 'info',
+        scrapped: 'danger',
+      };
+      return statusMap[status] || 'info';
+    };
+
+    // 获取状态文本
+    const getStatusText = (status) => {
+      const statusMap = {
+        completed: '已完成',
+        in_use: '使用中',
+        partial_returned: '部分归还',
+        returned: '已归还',
+        scrapped: '已报废',
+      };
+      return statusMap[status] || status;
+    };
+
+    // 获取过期标签类型
+    const getExpiryTagType = (expiryDate) => {
+      const today = new Date();
+      const expiry = new Date(expiryDate);
+      const sevenDaysLater = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
+      if (expiry < today) return 'danger';
+      if (expiry <= sevenDaysLater) return 'warning';
+      return 'success';
+    };
 
     // 获取库存列表
     const fetchInventoryList = async () => {
@@ -419,6 +511,8 @@ export default {
           materialName: searchForm.materialName || undefined,
           projectName: searchForm.projectName || undefined,
           type: searchForm.type || undefined,
+          startDate: searchForm.startDate || undefined,
+          endDate: searchForm.endDate || undefined,
         };
 
         const response = await getInventoryList(params);
@@ -428,7 +522,7 @@ export default {
         } else {
           ElMessage.error(response.msg || '获取库存列表失败');
         }
-      } catch (error) {
+      } catch {
         ElMessage.error('获取库存列表失败');
       } finally {
         loading.value = false;
@@ -452,14 +546,12 @@ export default {
       fetchInventoryList();
     };
 
-    // 多选变化
-    const handleSelectionChange = (selection) => {
-      selectedRows.value = selection;
-    };
-
-    // 新增库存
-    const handleAdd = () => {
-      router.push('/inventory/add');
+    // 处理库存操作
+    const handleOperation = (command) => {
+      router.push({
+        path: '/inventory/add',
+        query: { type: command },
+      });
     };
 
     // 编辑库存
@@ -487,41 +579,12 @@ export default {
         } else {
           ElMessage.error(response.msg || '删除失败');
         }
-      } catch (error) {
+      } catch {
         ElMessage.error('删除失败');
       } finally {
         deleteLoading.value = false;
         currentRow.value = null;
       }
-    };
-
-    // 批量删除
-    const handleBatchDelete = () => {
-      if (selectedRows.value.length === 0) return;
-
-      ElMessageBox.confirm(
-        `确定要删除选中的 ${selectedRows.value.length} 个库存记录吗？`,
-        '批量删除确认',
-        {
-          confirmButtonText: '确定',
-          cancelButtonText: '取消',
-          type: 'warning',
-        },
-      )
-        .then(async () => {
-          try {
-            const ids = selectedRows.value.map((row) => row.id);
-            for (const id of ids) {
-              await deleteInventory(id);
-            }
-            ElMessage.success('批量删除成功');
-            selectedRows.value = [];
-            fetchInventoryList();
-          } catch (error) {
-            ElMessage.error('批量删除失败');
-          }
-        })
-        .catch(() => {});
     };
 
     // 分页
@@ -537,7 +600,7 @@ export default {
 
     // 获取数量样式类
     const getQuantityClass = (row) => {
-      if (row.quantity < 0) return 'quantity-negative';
+      if (row.type === 'consume' || row.type === 'scrap') return 'quantity-negative';
       return 'quantity-normal';
     };
 
@@ -551,16 +614,22 @@ export default {
       const headers = {
         id: 'ID',
         materialName: '材料名称',
-        projectName: '项目名称',
+        batchNumber: '批次号',
         quantity: '数量',
         unit: '单位',
+        unitPrice: '单价',
         type: '操作类型',
-        warehouseLocation: '仓库位置',
+        status: '状态',
+        projectName: '关联项目',
+        warehouseLocation: '库位',
+        expiryDate: '有效期',
         createTime: '创建时间',
       };
 
       const exportData = tableData.value.map((item) => ({
         ...item,
+        type: getTypeText(item.type),
+        status: getStatusText(item.status),
         createTime: item.createTime ? item.createTime.replace('T', ' ') : '',
       }));
 
@@ -652,7 +721,6 @@ export default {
     return {
       loading,
       tableData,
-      selectedRows,
       searchForm,
       pagination,
       deleteDialogVisible,
@@ -663,12 +731,10 @@ export default {
       fetchInventoryList,
       handleSearch,
       handleReset,
-      handleSelectionChange,
-      handleAdd,
+      handleOperation,
       handleEdit,
       handleDelete,
       confirmDelete,
-      handleBatchDelete,
       handleSizeChange,
       handleCurrentChange,
       getQuantityClass,
@@ -678,6 +744,11 @@ export default {
       onStartDateChange,
       onRangeTypeChange,
       confirmExportByDate,
+      getTypeTagType,
+      getTypeText,
+      getStatusTagType,
+      getStatusText,
+      getExpiryTagType,
     };
   },
 };
@@ -690,13 +761,18 @@ export default {
   min-height: 100vh;
 }
 
-/* 顶部区域 */
 .header-section {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 20px;
   padding: 0 4px;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 
 .page-title {
@@ -711,19 +787,13 @@ export default {
   gap: 12px;
 }
 
-.add-btn {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
+.add-btn,
 .export-btn {
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
-/* 筛选卡片 */
 .filter-card {
   margin-bottom: 20px;
   border-radius: 8px;
@@ -776,7 +846,6 @@ export default {
   gap: 4px;
 }
 
-/* 工具栏 */
 .toolbar-section {
   display: flex;
   justify-content: space-between;
@@ -800,14 +869,12 @@ export default {
   font-weight: 600;
 }
 
-/* 数据卡片 */
 .data-card {
   border-radius: 8px;
   margin-bottom: 16px;
   min-height: 400px;
 }
 
-/* 表格样式 */
 .inventory-table {
   width: 100%;
 }
@@ -832,20 +899,15 @@ export default {
   gap: 8px;
 }
 
-.edit-link {
-  font-weight: 500;
-}
-
+.edit-link,
 .delete-link {
   font-weight: 500;
 }
 
-/* 空状态 */
 .empty-state {
   padding: 60px 0;
 }
 
-/* 分页栏 */
 .pagination-section {
   display: flex;
   justify-content: space-between;
@@ -866,7 +928,6 @@ export default {
   font-weight: 600;
 }
 
-/* 删除确认弹窗 */
 .delete-dialog .el-dialog__header {
   border-bottom: none;
 }
@@ -896,7 +957,6 @@ export default {
   margin: 0;
 }
 
-/* 导出对话框 */
 .export-dialog .el-dialog__header {
   border-bottom: 1px solid #ebeef5;
   padding: 20px;
@@ -921,12 +981,10 @@ export default {
   border-top: 1px solid #ebeef5;
 }
 
-/* 响应式设计 */
 @media (max-width: 1200px) {
   .filter-container {
     flex-wrap: wrap;
   }
-
   .search-box {
     width: 100%;
   }
@@ -936,23 +994,22 @@ export default {
   .inventory-management {
     padding: 12px;
   }
-
   .header-section {
     flex-direction: column;
     gap: 12px;
     align-items: stretch;
   }
-
+  .header-left {
+    justify-content: space-between;
+  }
   .header-actions {
     justify-content: flex-end;
   }
-
   .toolbar-section {
     flex-direction: column;
     gap: 12px;
     align-items: stretch;
   }
-
   .pagination-section {
     flex-direction: column;
     gap: 12px;

@@ -2,13 +2,14 @@ package com.bamboohub.controller;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.bamboohub.entity.InventoryBatch;
 import com.bamboohub.entity.Material;
-import com.bamboohub.service.InventoryBatchService;
+import com.bamboohub.entity.InventoryRecord;
 import com.bamboohub.service.MaterialService;
+import com.bamboohub.service.InventoryRecordService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,7 +23,7 @@ public class MaterialController {
     private MaterialService materialService;
 
     @Autowired
-    private InventoryBatchService inventoryBatchService;
+    private InventoryRecordService inventoryRecordService;
     
     /**
      * 分页查询材料列表
@@ -35,7 +36,8 @@ public class MaterialController {
                                    @RequestParam(required = false) String type,
                                    @RequestParam(required = false) String brand,
                                    @RequestParam(required = false) String color,
-                                   @RequestParam(required = false) String batchNumber) {
+                                   @RequestParam(required = false) String startDate,
+                                   @RequestParam(required = false) String endDate) {
         Page<Material> pageParam = new Page<>(page, limit);
         QueryWrapper<Material> queryWrapper = new QueryWrapper<>();
         
@@ -59,9 +61,14 @@ public class MaterialController {
             if (color != null && !color.isEmpty()) {
                 queryWrapper.like("color", color);
             }
-            if (batchNumber != null && !batchNumber.isEmpty()) {
-                queryWrapper.eq("batch_number", batchNumber);
-            }
+        }
+        
+        // 日期范围筛选
+        if (startDate != null && !startDate.isEmpty()) {
+            queryWrapper.ge("create_time", startDate + " 00:00:00");
+        }
+        if (endDate != null && !endDate.isEmpty()) {
+            queryWrapper.le("create_time", endDate + " 23:59:59");
         }
         
         queryWrapper.eq("is_deleted", 0);
@@ -133,10 +140,9 @@ public class MaterialController {
             map.put("createTime", material.getCreateTime());
             map.put("updateTime", material.getUpdateTime());
 
-            // 从批次表计算库存数量
-            List<InventoryBatch> batches = inventoryBatchService.getBatchesByMaterialId(material.getId());
-            int stockQuantity = batches.stream().mapToInt(InventoryBatch::getQuantity).sum();
-            map.put("stockQuantity", stockQuantity);
+            // 从库存记录表计算库存数量
+            BigDecimal stockQuantity = inventoryRecordService.getCurrentStock(material.getId());
+            map.put("stockQuantity", stockQuantity != null ? stockQuantity.intValue() : 0);
 
             return map;
         }).collect(Collectors.toList());
@@ -155,13 +161,12 @@ public class MaterialController {
      */
     @GetMapping("/stock/{materialId}")
     public Map<String, Object> getMaterialStock(@PathVariable Long materialId) {
-        List<InventoryBatch> batches = inventoryBatchService.getBatchesByMaterialId(materialId);
-        int stockQuantity = batches.stream().mapToInt(InventoryBatch::getQuantity).sum();
+        BigDecimal stockQuantity = inventoryRecordService.getCurrentStock(materialId);
 
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
         response.put("msg", "success");
-        response.put("data", stockQuantity);
+        response.put("data", stockQuantity != null ? stockQuantity.intValue() : 0);
 
         return response;
     }
@@ -249,6 +254,3 @@ public class MaterialController {
         return response;
     }
 }
-
-
-

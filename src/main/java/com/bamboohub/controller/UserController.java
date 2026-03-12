@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -41,12 +42,27 @@ public class UserController {
     @GetMapping("/list")
     public Map<String, Object> list(@RequestParam(defaultValue = "1") Integer page,
                                    @RequestParam(defaultValue = "10") Integer limit,
-                                   @RequestParam(required = false) String username) {
+                                   @RequestParam(required = false) String username,
+                                   @RequestParam(required = false) String role,
+                                   @RequestParam(required = false) String startDate,
+                                   @RequestParam(required = false) String endDate) {
         Page<User> pageParam = new Page<>(page, limit);
         QueryWrapper<User> queryWrapper = new QueryWrapper<>();
         
         if (username != null && !username.isEmpty()) {
             queryWrapper.like("username", username);
+        }
+        
+        if (role != null && !role.isEmpty()) {
+            queryWrapper.eq("role", role);
+        }
+        
+        // 日期范围筛选
+        if (startDate != null && !startDate.isEmpty()) {
+            queryWrapper.ge("create_time", startDate + " 00:00:00");
+        }
+        if (endDate != null && !endDate.isEmpty()) {
+            queryWrapper.le("create_time", endDate + " 23:59:59");
         }
         
         queryWrapper.eq("is_deleted", 0);
@@ -335,15 +351,32 @@ public class UserController {
     }
     
     /**
-     * 获取待审批的密码重置申请列表
+     * 获取密码重置申请列表（支持筛选）
      */
     @GetMapping("/reset-password/pending")
     public Map<String, Object> getPendingResetRequests(@RequestParam(defaultValue = "1") Integer page,
-                                                     @RequestParam(defaultValue = "10") Integer limit) {
+                                                     @RequestParam(defaultValue = "10") Integer limit,
+                                                     @RequestParam(required = false) String username,
+                                                     @RequestParam(required = false) String keyword,
+                                                     @RequestParam(required = false) String status,
+                                                     @RequestParam(required = false) String startDate,
+                                                     @RequestParam(required = false) String endDate) {
         Page<PasswordResetRequest> pageParam = new Page<>(page, limit);
         QueryWrapper<PasswordResetRequest> queryWrapper = new QueryWrapper<>();
-        // 只查询待审批的申请
-        queryWrapper.eq("status", "pending");
+        
+        // 状态筛选 - 如果没有指定状态，默认查询所有
+        if (status != null && !status.isEmpty()) {
+            queryWrapper.eq("status", status);
+        }
+        
+        // 日期范围筛选
+        if (startDate != null && !startDate.isEmpty()) {
+            queryWrapper.ge("create_time", startDate + " 00:00:00");
+        }
+        if (endDate != null && !endDate.isEmpty()) {
+            queryWrapper.le("create_time", endDate + " 23:59:59");
+        }
+        
         queryWrapper.orderByDesc("create_time");
         
         Page<PasswordResetRequest> result = passwordResetRequestService.page(pageParam, queryWrapper);
@@ -370,11 +403,35 @@ public class UserController {
             dtoList.add(dto);
         }
         
+        // 内存筛选（支持关键词搜索）
+        List<PasswordResetRequestDTO> filteredList = dtoList.stream()
+            .filter(dto -> {
+                // 关键词搜索（匹配用户名、邮箱、手机号、单号）
+                if (keyword != null && !keyword.isEmpty()) {
+                    String lowerKeyword = keyword.toLowerCase();
+                    boolean matches = (dto.getUsername() != null && dto.getUsername().toLowerCase().contains(lowerKeyword)) ||
+                            (dto.getEmail() != null && dto.getEmail().toLowerCase().contains(lowerKeyword)) ||
+                            (dto.getPhone() != null && dto.getPhone().contains(keyword)) ||
+                            (dto.getId() != null && dto.getId().toString().contains(keyword));
+                    if (!matches) return false;
+                }
+                
+                // 用户名模糊搜索
+                if (username != null && !username.isEmpty()) {
+                    if (dto.getUsername() == null || !dto.getUsername().toLowerCase().contains(username.toLowerCase())) {
+                        return false;
+                    }
+                }
+                
+                return true;
+            })
+            .collect(Collectors.toList());
+        
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
         response.put("msg", "success");
-        response.put("data", dtoList);
-        response.put("count", result.getTotal());
+        response.put("data", filteredList);
+        response.put("count", filteredList.size());
         
         return response;
     }
@@ -388,6 +445,10 @@ public class UserController {
         // 获取当前审批管理员ID（从approvalData中获取，实际应该从认证信息中获取）
         Long approverId = Long.valueOf(approvalData.getOrDefault("approverId", 1).toString());
         
+        // 获取新密码（如果提供了）
+        String newPassword = approvalData.get("newPassword") != null ? 
+                approvalData.get("newPassword").toString() : "123456";
+        
         // 查询申请记录
         PasswordResetRequest request = passwordResetRequestService.getById(requestId);
         
@@ -396,7 +457,7 @@ public class UserController {
             // 检查申请状态
             if ("approved".equals(request.getStatus())) {
                 response.put("code", 500);
-                response.put("msg", "该申请已被批准，用户密码已重置为123456");
+                response.put("msg", "该申请已被批准");
                 return response;
             } else if ("rejected".equals(request.getStatus())) {
                 response.put("code", 500);
@@ -411,12 +472,12 @@ public class UserController {
                 
                 User user = userService.getById(request.getUserId());
                 if (user != null) {
-                    user.setPassword(passwordService.encode("123456"));
+                    user.setPassword(passwordService.encode(newPassword));
                     boolean result = userService.updateById(user);
                     
                     if (result) {
                         response.put("code", 200);
-                        response.put("msg", "密码重置成功，新密码为 123456");
+                        response.put("msg", "密码重置成功");
                     } else {
                         response.put("code", 500);
                         response.put("msg", "密码重置失败");

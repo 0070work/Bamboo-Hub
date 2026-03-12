@@ -190,7 +190,7 @@ export default {
         } else {
           ElMessage.error(response.msg || '获取项目详情失败');
         }
-      } catch (error) {
+      } catch {
         ElMessage.error('获取项目详情失败');
       }
     };
@@ -208,7 +208,7 @@ export default {
             } else {
               ElMessage.error(response.msg || '更新失败');
             }
-          } catch (error) {
+          } catch {
             ElMessage.error('更新失败');
           } finally {
             submitLoading.value = false;

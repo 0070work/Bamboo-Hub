@@ -4,12 +4,10 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.bamboohub.entity.MaterialApplication;
 import com.bamboohub.entity.InventoryRecord;
-import com.bamboohub.entity.InventoryBatch;
 import com.bamboohub.entity.Material;
 import com.bamboohub.entity.Project;
 import com.bamboohub.service.MaterialApplicationService;
 import com.bamboohub.service.InventoryRecordService;
-import com.bamboohub.service.InventoryBatchService;
 import com.bamboohub.service.MaterialService;
 import com.bamboohub.service.ProjectService;
 import com.bamboohub.dto.ApplicationDTO;
@@ -31,9 +29,6 @@ public class MaterialApplicationController {
 
     @Autowired
     private InventoryRecordService inventoryRecordService;
-
-    @Autowired
-    private InventoryBatchService inventoryBatchService;
 
     @Autowired
     private MaterialService materialService;
@@ -60,6 +55,8 @@ public class MaterialApplicationController {
             dto.setStatus("已批准");
         } else if ("rejected".equals(status)) {
             dto.setStatus("已拒绝");
+        } else if ("completed".equals(status)) {
+            dto.setStatus("已完成");
         } else {
             dto.setStatus(status);
         }
@@ -67,6 +64,24 @@ public class MaterialApplicationController {
         dto.setComment(application.getRemark());
         dto.setCreateTime(application.getCreateTime());
         return dto;
+    }
+
+    /**
+     * 将中文状态转换为英文状态
+     */
+    private String convertStatusToEnglish(String chineseStatus) {
+        switch (chineseStatus) {
+            case "待审批":
+                return "pending";
+            case "已批准":
+                return "approved";
+            case "已拒绝":
+                return "rejected";
+            case "已完成":
+                return "completed";
+            default:
+                return chineseStatus;
+        }
     }
 
     /**
@@ -117,7 +132,13 @@ public class MaterialApplicationController {
     public Map<String, Object> list(@RequestParam(defaultValue = "1") Integer page,
                                    @RequestParam(defaultValue = "10") Integer limit,
                                    @RequestParam(required = false) Long userId,
-                                   @RequestParam(required = false) String status) {
+                                   @RequestParam(required = false) String status,
+                                   @RequestParam(required = false) String materialName,
+                                   @RequestParam(required = false) String projectName,
+                                   @RequestParam(required = false) String applicant,
+                                   @RequestParam(required = false) String keyword,
+                                   @RequestParam(required = false) String startDate,
+                                   @RequestParam(required = false) String endDate) {
         Page<MaterialApplication> pageParam = new Page<>(page, limit);
         QueryWrapper<MaterialApplication> queryWrapper = new QueryWrapper<>();
 
@@ -126,7 +147,17 @@ public class MaterialApplicationController {
         }
 
         if (status != null && !status.isEmpty()) {
-            queryWrapper.eq("status", status);
+            // 将中文状态转换为英文状态进行查询
+            String dbStatus = convertStatusToEnglish(status);
+            queryWrapper.eq("status", dbStatus);
+        }
+        
+        // 日期范围筛选
+        if (startDate != null && !startDate.isEmpty()) {
+            queryWrapper.ge("create_time", startDate + " 00:00:00");
+        }
+        if (endDate != null && !endDate.isEmpty()) {
+            queryWrapper.le("create_time", endDate + " 23:59:59");
         }
 
         queryWrapper.eq("is_deleted", 0);
@@ -134,14 +165,50 @@ public class MaterialApplicationController {
 
         Page<MaterialApplication> result = materialApplicationService.page(pageParam, queryWrapper);
 
-        // 转换为DTO
-        List<ApplicationDTO> dtoList = result.getRecords().stream().map(this::convertToDTO).collect(Collectors.toList());
+        // 转换为DTO并进行内存筛选（支持材料名称、项目名称、申请人模糊搜索）
+        List<ApplicationDTO> dtoList = result.getRecords().stream()
+            .map(this::convertToDTO)
+            .filter(dto -> {
+                // 关键词模糊搜索（匹配材料名称、项目名称、申请人）
+                if (keyword != null && !keyword.isEmpty()) {
+                    String lowerKeyword = keyword.toLowerCase();
+                    boolean matches = (dto.getMaterialName() != null && dto.getMaterialName().toLowerCase().contains(lowerKeyword)) ||
+                            (dto.getProjectName() != null && dto.getProjectName().toLowerCase().contains(lowerKeyword)) ||
+                            (dto.getApplicant() != null && dto.getApplicant().toLowerCase().contains(lowerKeyword)) ||
+                            (dto.getId() != null && dto.getId().toString().contains(keyword));
+                    if (!matches) return false;
+                }
+                
+                // 材料名称模糊搜索
+                if (materialName != null && !materialName.isEmpty()) {
+                    if (dto.getMaterialName() == null || !dto.getMaterialName().toLowerCase().contains(materialName.toLowerCase())) {
+                        return false;
+                    }
+                }
+                
+                // 项目名称模糊搜索
+                if (projectName != null && !projectName.isEmpty()) {
+                    if (dto.getProjectName() == null || !dto.getProjectName().toLowerCase().contains(projectName.toLowerCase())) {
+                        return false;
+                    }
+                }
+                
+                // 申请人模糊搜索
+                if (applicant != null && !applicant.isEmpty()) {
+                    if (dto.getApplicant() == null || !dto.getApplicant().toLowerCase().contains(applicant.toLowerCase())) {
+                        return false;
+                    }
+                }
+                
+                return true;
+            })
+            .collect(Collectors.toList());
 
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
         response.put("msg", "success");
         response.put("data", dtoList);
-        response.put("count", result.getTotal());
+        response.put("count", dtoList.size());
 
         return response;
     }
@@ -211,7 +278,7 @@ public class MaterialApplicationController {
             }
 
             if (requestData.containsKey("quantity")) {
-                application.setQuantity(((Number) requestData.get("quantity")).intValue());
+                application.setQuantity(new BigDecimal(requestData.get("quantity").toString()));
             }
 
             if (requestData.containsKey("unit")) {
@@ -268,35 +335,35 @@ public class MaterialApplicationController {
                 // 1. 创建出库记录
                 InventoryRecord inventoryRecord = new InventoryRecord();
                 inventoryRecord.setMaterialId(existingApplication.getMaterialId());
-                // 出库（使用中文，与入库记录保持一致）
-                inventoryRecord.setType("出库");
+                inventoryRecord.setType("consume");
                 inventoryRecord.setQuantity(existingApplication.getQuantity());
                 inventoryRecord.setUnit(existingApplication.getUnit());
                 inventoryRecord.setProjectId(existingApplication.getProjectId());
-                // 简化处理，实际应从 JWT 获取当前用户ID
                 inventoryRecord.setOperatorId(1L);
+                inventoryRecord.setApplicantId(existingApplication.getUserId());
                 inventoryRecord.setRemark("申请审批通过自动生成");
+                inventoryRecord.setStatus("in_use");
+                inventoryRecord.setConsumedQuantity(BigDecimal.ZERO);
+                inventoryRecord.setReturnedQuantity(BigDecimal.ZERO);
+                inventoryRecord.setScrappedQuantity(BigDecimal.ZERO);
 
                 // 保存库存记录
                 inventoryRecordService.save(inventoryRecord);
 
                 // 2. 更新申请表单的出库相关信息
                 existingApplication.setActualQuantity(existingApplication.getQuantity());
-                existingApplication.setOutboundRecordId(inventoryRecord.getId());
+                existingApplication.setInventoryRecordId(inventoryRecord.getId());
                 existingApplication.setCompleteTime(java.time.LocalDateTime.now());
-                existingApplication.setStatus("completed"); // 状态改为已完成
+                // 保持状态为 approved，不改为 completed
                 materialApplicationService.updateById(existingApplication);
 
-                // 3. 更新库存批次数量（扣减库存）
-                updateBatchQuantity(existingApplication.getMaterialId(), existingApplication.getQuantity());
-
-                // 4. 更新项目的实际消耗
+                // 3. 更新项目的实际消耗
                 if (existingApplication.getProjectId() != null) {
                     Project project = projectService.getById(existingApplication.getProjectId());
                     Material material = materialService.getById(existingApplication.getMaterialId());
                     if (project != null && material != null) {
                         // 计算消耗金额 = 数量 * 单价
-                        BigDecimal consumptionAmount = BigDecimal.valueOf(existingApplication.getQuantity())
+                        BigDecimal consumptionAmount = existingApplication.getQuantity()
                             .multiply(material.getUnitPrice() != null ? material.getUnitPrice() : BigDecimal.ZERO);
 
                         // 累加到项目实际消耗
@@ -323,46 +390,6 @@ public class MaterialApplicationController {
             response.put("code", 404);
             response.put("msg", "申请记录不存在");
             return response;
-        }
-    }
-
-    /**
-     * 更新库存批次数量（扣减库存）
-     * 策略：优先扣减即将过期的批次（FIFO - 先进先出）
-     */
-    private void updateBatchQuantity(Long materialId, int quantity) {
-        // 获取该材料的所有有效批次，按过期日期升序（即将过期的优先）
-        QueryWrapper<InventoryBatch> batchQuery = new QueryWrapper<>();
-        batchQuery.eq("material_id", materialId);
-        batchQuery.eq("is_deleted", 0);
-        batchQuery.gt("quantity", 0);
-        batchQuery.orderByAsc("expiry_date");
-        List<InventoryBatch> batches = inventoryBatchService.list(batchQuery);
-
-        int remainingQuantity = quantity;
-
-        for (InventoryBatch batch : batches) {
-            if (remainingQuantity <= 0) {
-                break;
-            }
-
-            int batchQuantity = batch.getQuantity();
-            if (batchQuantity >= remainingQuantity) {
-                // 当前批次库存足够
-                batch.setQuantity(batchQuantity - remainingQuantity);
-                inventoryBatchService.updateById(batch);
-                remainingQuantity = 0;
-            } else {
-                // 当前批次库存不足，扣减全部
-                remainingQuantity -= batchQuantity;
-                batch.setQuantity(0);
-                inventoryBatchService.updateById(batch);
-            }
-        }
-
-        // 如果还有剩余数量未扣减，说明库存不足
-        if (remainingQuantity > 0) {
-            System.err.println("警告：材料ID " + materialId + " 库存不足，还差 " + remainingQuantity + " 个单位");
         }
     }
 }

@@ -11,6 +11,7 @@ import com.bamboohub.service.InventoryRecordService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.List;
@@ -21,6 +22,24 @@ public class ProjectController {
 
     @Autowired
     private ProjectService projectService;
+
+    /**
+     * 将英文状态转换为中文状态
+     */
+    private String convertStatusToChinese(String status) {
+        switch (status) {
+            case "in_progress":
+                return "进行中";
+            case "completed":
+                return "已完成";
+            case "paused":
+                return "已暂停";
+            case "planning":
+                return "规划中";
+            default:
+                return status;
+        }
+    }
 
     @Autowired
     private MaterialApplicationService materialApplicationService;
@@ -35,7 +54,9 @@ public class ProjectController {
     public Map<String, Object> list(@RequestParam(defaultValue = "1") Integer page,
                                    @RequestParam(defaultValue = "10") Integer limit,
                                    @RequestParam(required = false) String name,
-                                   @RequestParam(required = false) String status) {
+                                   @RequestParam(required = false) String status,
+                                   @RequestParam(required = false) String startDate,
+                                   @RequestParam(required = false) String endDate) {
         Page<Project> pageParam = new Page<>(page, limit);
         QueryWrapper<Project> queryWrapper = new QueryWrapper<>();
 
@@ -44,7 +65,20 @@ public class ProjectController {
         }
 
         if (status != null && !status.isEmpty()) {
-            queryWrapper.eq("status", status);
+            // 状态可能是英文或中文，需要同时匹配
+            queryWrapper.and(qw -> {
+                qw.eq("status", status)
+                  .or()
+                  .eq("status", convertStatusToChinese(status));
+            });
+        }
+
+        // 日期范围筛选
+        if (startDate != null && !startDate.isEmpty()) {
+            queryWrapper.ge("create_time", startDate + " 00:00:00");
+        }
+        if (endDate != null && !endDate.isEmpty()) {
+            queryWrapper.le("create_time", endDate + " 23:59:59");
         }
 
         queryWrapper.eq("is_deleted", 0);
@@ -73,17 +107,17 @@ public class ProjectController {
             QueryWrapper<InventoryRecord> inventoryQueryWrapper = new QueryWrapper<>();
             inventoryQueryWrapper.eq("project_id", id);
             // 只统计出库记录
-            inventoryQueryWrapper.eq("type", "出库");
+            inventoryQueryWrapper.eq("type", "consume");
             inventoryQueryWrapper.eq("is_deleted", 0);
 
-            int totalConsumption = 0;
+            BigDecimal totalConsumption = BigDecimal.ZERO;
             List<InventoryRecord> consumptionRecords = inventoryRecordService.list(inventoryQueryWrapper);
             for (InventoryRecord record : consumptionRecords) {
-                totalConsumption += record.getQuantity();
+                totalConsumption = totalConsumption.add(record.getQuantity());
             }
 
             // 设置实际消耗量
-            project.setActualCost(new java.math.BigDecimal(totalConsumption));
+            project.setActualCost(totalConsumption);
         }
 
         Map<String, Object> response = new HashMap<>();
@@ -134,14 +168,14 @@ public class ProjectController {
         QueryWrapper<InventoryRecord> inventoryQueryWrapper = new QueryWrapper<>();
         inventoryQueryWrapper.eq("project_id", id);
         // 只统计出库记录
-        inventoryQueryWrapper.eq("type", "出库");
+        inventoryQueryWrapper.eq("type", "consume");
         inventoryQueryWrapper.eq("is_deleted", 0);
 
         // 总消耗数量
-        int totalConsumption = 0;
+        BigDecimal totalConsumption = BigDecimal.ZERO;
         List<InventoryRecord> consumptionRecords = inventoryRecordService.list(inventoryQueryWrapper);
         for (InventoryRecord record : consumptionRecords) {
-            totalConsumption += record.getQuantity();
+            totalConsumption = totalConsumption.add(record.getQuantity());
         }
 
         // 构造返回数据
@@ -149,7 +183,7 @@ public class ProjectController {
         statistics.put("totalApplications", totalApplications);
         statistics.put("pendingApplications", pendingApplications);
         statistics.put("approvedApplications", approvedApplications);
-        statistics.put("totalConsumption", totalConsumption);
+        statistics.put("totalConsumption", totalConsumption.intValue());
 
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);

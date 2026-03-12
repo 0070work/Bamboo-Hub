@@ -1,150 +1,193 @@
 <template>
   <div class="project-detail">
+    <!-- 页面标题区域 -->
     <div class="page-header">
-      <h2 class="page-title">
-        <el-icon class="title-icon"><View /></el-icon>
-        {{ projectDetail.name || '项目详情' }}
-      </h2>
-      <p class="page-description">查看项目的详细信息和统计数据</p>
-      <el-button @click="handleBack" class="back-button modern-button">
-        <el-icon><ArrowLeft /></el-icon>
-        返回列表
+      <div class="header-left">
+        <el-button @click="handleBack" class="back-button" circle>
+          <el-icon><ArrowLeft /></el-icon>
+        </el-button>
+        <div class="title-section">
+          <h1 class="page-title">{{ projectDetail.name || '项目详情' }}</h1>
+          <div class="title-meta">
+            <el-tag :type="getStatusType(projectDetail.status)" effect="light" size="small">
+              {{ getStatusText(projectDetail.status) }}
+            </el-tag>
+            <span class="project-id">ID: {{ projectDetail.id }}</span>
+          </div>
+        </div>
+      </div>
+      <el-button type="primary" @click="goToMaterials" class="materials-btn">
+        <el-icon><Box /></el-icon>
+        <span>材料管理</span>
       </el-button>
     </div>
 
-    <!-- 项目基本信息 -->
-    <el-card class="modern-card">
+    <!-- 统计卡片区域 -->
+    <el-row :gutter="16" class="stats-row">
+      <el-col :xs="12" :sm="12" :md="6" :lg="6">
+        <div class="stat-card blue">
+          <div class="stat-icon">
+            <el-icon><Document /></el-icon>
+          </div>
+          <div class="stat-info">
+            <div class="stat-value">{{ statistics.totalApplications }}</div>
+            <div class="stat-label">总申请数</div>
+          </div>
+        </div>
+      </el-col>
+      <el-col :xs="12" :sm="12" :md="6" :lg="6">
+        <div class="stat-card orange">
+          <div class="stat-icon">
+            <el-icon><Timer /></el-icon>
+          </div>
+          <div class="stat-info">
+            <div class="stat-value">{{ statistics.pendingApplications }}</div>
+            <div class="stat-label">待审批</div>
+          </div>
+        </div>
+      </el-col>
+      <el-col :xs="12" :sm="12" :md="6" :lg="6">
+        <div class="stat-card green">
+          <div class="stat-icon">
+            <el-icon><CircleCheck /></el-icon>
+          </div>
+          <div class="stat-info">
+            <div class="stat-value">{{ statistics.approvedApplications }}</div>
+            <div class="stat-label">已批准</div>
+          </div>
+        </div>
+      </el-col>
+      <el-col :xs="12" :sm="12" :md="6" :lg="6">
+        <div class="stat-card purple">
+          <div class="stat-icon">
+            <el-icon><TrendCharts /></el-icon>
+          </div>
+          <div class="stat-info">
+            <div class="stat-value">
+              {{ statistics.totalConsumption }}<span class="unit">kg</span>
+            </div>
+            <div class="stat-label">总消耗</div>
+          </div>
+        </div>
+      </el-col>
+    </el-row>
+
+    <!-- 项目信息卡片 -->
+    <el-card class="info-card" shadow="never">
       <template #header>
         <div class="card-header">
-          <span class="card-title">基本信息</span>
-          <el-tag :type="getStatusType(projectDetail.status)" class="status-tag">
-            {{ getStatusText(projectDetail.status) }}
-          </el-tag>
+          <div class="header-title">
+            <el-icon><InfoFilled /></el-icon>
+            <span>项目信息</span>
+          </div>
         </div>
       </template>
 
-      <div class="form-grid">
-        <div class="form-item">
-          <div class="form-label">项目ID</div>
-          <div class="form-value">{{ projectDetail.id }}</div>
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="info-label">
+            <el-icon><User /></el-icon>
+            <span>负责人</span>
+          </div>
+          <div class="info-value">{{ projectDetail.manager || '-' }}</div>
         </div>
 
-        <div class="form-item">
-          <div class="form-label">项目名称</div>
-          <div class="form-value">{{ projectDetail.name }}</div>
+        <div class="info-item">
+          <div class="info-label">
+            <el-icon><Calendar /></el-icon>
+            <span>开始日期</span>
+          </div>
+          <div class="info-value">{{ projectDetail.startDate || '-' }}</div>
         </div>
 
-        <div class="form-item">
-          <div class="form-label">状态</div>
-          <div class="form-value">
-            <el-tag :type="getStatusType(projectDetail.status)" class="status-tag">
-              {{ getStatusText(projectDetail.status) }}
+        <div class="info-item">
+          <div class="info-label">
+            <el-icon><Calendar /></el-icon>
+            <span>预计完成</span>
+          </div>
+          <div class="info-value">{{ projectDetail.endDate || '-' }}</div>
+        </div>
+
+        <div class="info-item">
+          <div class="info-label">
+            <el-icon><Money /></el-icon>
+            <span>项目预算</span>
+          </div>
+          <div class="info-value">
+            <span class="budget-value">{{ projectDetail.budget || 0 }}</span>
+            <span class="unit">kg</span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <div class="info-label">
+            <el-icon><ShoppingCart /></el-icon>
+            <span>实际消耗</span>
+          </div>
+          <div class="info-value">
+            <span :class="['budget-value', isOverBudget ? 'over-budget' : '']">
+              {{ projectDetail.actualCost || 0 }}
+            </span>
+            <span class="unit">kg</span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <div class="info-label">
+            <el-icon><Warning /></el-icon>
+            <span>预算状态</span>
+          </div>
+          <div class="info-value">
+            <el-tag :type="isOverBudget ? 'danger' : 'success'" effect="light" size="small">
+              {{ budgetStatusText }}
             </el-tag>
           </div>
         </div>
 
-        <div class="form-item">
-          <div class="form-label">负责人</div>
-          <div class="form-value">{{ projectDetail.manager }}</div>
-        </div>
-
-        <div class="form-item">
-          <div class="form-label">开始日期</div>
-          <div class="form-value">{{ projectDetail.startDate }}</div>
-        </div>
-
-        <div class="form-item">
-          <div class="form-label">预计完成日期</div>
-          <div class="form-value">{{ projectDetail.endDate }}</div>
-        </div>
-
-        <div class="form-item">
-          <div class="form-label">项目预算</div>
-          <div class="form-value">{{ projectDetail.budget || 0 }} kg</div>
-        </div>
-
-        <div class="form-item">
-          <div class="form-label">实际消耗</div>
-          <div class="form-value">{{ projectDetail.actualCost || 0 }} kg</div>
-        </div>
-
-        <div class="form-item">
-          <div class="form-label">预算状态</div>
-          <div class="form-value">
-            <el-tag
-              :type="
-                projectDetail.actualCost && projectDetail.budget
-                  ? projectDetail.actualCost > projectDetail.budget
-                    ? 'danger'
-                    : 'success'
-                  : 'info'
-              "
-              class="budget-status-tag"
-            >
-              {{
-                projectDetail.actualCost && projectDetail.budget
-                  ? projectDetail.actualCost > projectDetail.budget
-                    ? '超预算'
-                    : '预算内'
-                  : '未设置预算'
-              }}
-            </el-tag>
+        <div class="info-item">
+          <div class="info-label">
+            <el-icon><Clock /></el-icon>
+            <span>创建时间</span>
           </div>
+          <div class="info-value">{{ projectDetail.createTime || '-' }}</div>
         </div>
 
-        <div class="form-item">
-          <div class="form-label">创建时间</div>
-          <div class="form-value">{{ projectDetail.createTime }}</div>
-        </div>
-
-        <div class="form-item full-width">
-          <div class="form-label">项目描述</div>
-          <div class="form-value description">{{ projectDetail.description || '无描述' }}</div>
+        <div class="info-item full-width">
+          <div class="info-label">
+            <el-icon><Document /></el-icon>
+            <span>项目描述</span>
+          </div>
+          <div class="info-value description">{{ projectDetail.description || '暂无描述' }}</div>
         </div>
       </div>
     </el-card>
 
-    <!-- 项目统计信息 -->
-    <el-card class="modern-card statistic-card">
+    <!-- 预算进度条 -->
+    <el-card class="progress-card" shadow="never" v-if="projectDetail.budget > 0">
       <template #header>
-        <span class="card-title">项目统计</span>
+        <div class="card-header">
+          <div class="header-title">
+            <el-icon><PieChart /></el-icon>
+            <span>预算使用情况</span>
+          </div>
+        </div>
       </template>
-      <div class="statistic-grid">
-        <div class="statistic-item">
-          <div class="statistic-icon">
-            <el-icon class="icon-lg"><Document /></el-icon>
-          </div>
-          <div class="statistic-content">
-            <div class="statistic-value">{{ statistics.totalApplications }}</div>
-            <div class="statistic-label">总申请数</div>
-          </div>
+      <div class="progress-content">
+        <div class="progress-header">
+          <span class="progress-label">已使用 {{ budgetPercentage }}%</span>
+          <span :class="['progress-status', isOverBudget ? 'over' : '']">
+            {{ isOverBudget ? '已超预算' : '预算充足' }}
+          </span>
         </div>
-        <div class="statistic-item">
-          <div class="statistic-icon">
-            <el-icon class="icon-lg"><Timer /></el-icon>
-          </div>
-          <div class="statistic-content">
-            <div class="statistic-value">{{ statistics.pendingApplications }}</div>
-            <div class="statistic-label">未审批申请</div>
-          </div>
-        </div>
-        <div class="statistic-item">
-          <div class="statistic-icon">
-            <el-icon class="icon-lg"><CheckCircle /></el-icon>
-          </div>
-          <div class="statistic-content">
-            <div class="statistic-value">{{ statistics.approvedApplications }}</div>
-            <div class="statistic-label">已批准申请</div>
-          </div>
-        </div>
-        <div class="statistic-item">
-          <div class="statistic-icon">
-            <el-icon class="icon-lg"><TrendCharts /></el-icon>
-          </div>
-          <div class="statistic-content">
-            <div class="statistic-value">{{ statistics.totalConsumption }} kg</div>
-            <div class="statistic-label">总消耗量</div>
-          </div>
+        <el-progress
+          :percentage="Math.min(budgetPercentage, 100)"
+          :status="isOverBudget ? 'exception' : 'success'"
+          :stroke-width="12"
+          :show-text="false"
+        />
+        <div class="progress-detail">
+          <span>已消耗: {{ projectDetail.actualCost || 0 }} kg</span>
+          <span>预算: {{ projectDetail.budget }} kg</span>
         </div>
       </div>
     </el-card>
@@ -152,15 +195,46 @@
 </template>
 
 <script>
-import { ref, reactive, onMounted } from 'vue';
+import { ref, reactive, onMounted, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
+import {
+  ArrowLeft,
+  Box,
+  Document,
+  Timer,
+  CircleCheck,
+  TrendCharts,
+  InfoFilled,
+  User,
+  Calendar,
+  Money,
+  ShoppingCart,
+  Warning,
+  Clock,
+  PieChart,
+} from '@element-plus/icons-vue';
 
-import { getProjectById } from '@/api/project';
-import { getProjectStatistics } from '@/api/project';
+import { getProjectById, getProjectStatistics } from '@/api/project';
 
 export default {
   name: 'ProjectDetailView',
+  components: {
+    ArrowLeft,
+    Box,
+    Document,
+    Timer,
+    CircleCheck,
+    TrendCharts,
+    InfoFilled,
+    User,
+    Calendar,
+    Money,
+    ShoppingCart,
+    Warning,
+    Clock,
+    PieChart,
+  },
   setup() {
     const route = useRoute();
     const router = useRouter();
@@ -175,6 +249,8 @@ export default {
       manager: '',
       startDate: '',
       endDate: '',
+      budget: 0,
+      actualCost: 0,
       createTime: '',
     });
 
@@ -184,6 +260,23 @@ export default {
       pendingApplications: 0,
       approvedApplications: 0,
       totalConsumption: 0,
+    });
+
+    // 计算属性：是否超预算
+    const isOverBudget = computed(() => {
+      return projectDetail.actualCost > projectDetail.budget && projectDetail.budget > 0;
+    });
+
+    // 计算属性：预算状态文本
+    const budgetStatusText = computed(() => {
+      if (!projectDetail.budget) return '未设置预算';
+      return isOverBudget.value ? '超预算' : '预算内';
+    });
+
+    // 计算属性：预算使用百分比
+    const budgetPercentage = computed(() => {
+      if (!projectDetail.budget) return 0;
+      return Math.round((projectDetail.actualCost / projectDetail.budget) * 100);
     });
 
     // 获取项目详情
@@ -211,10 +304,8 @@ export default {
         const statisticsResponse = await getProjectStatistics(projectId);
         if (statisticsResponse.code === 200) {
           Object.assign(statistics, statisticsResponse.data);
-        } else {
-          ElMessage.error(statisticsResponse.msg || '获取项目统计信息失败');
         }
-      } catch (error) {
+      } catch {
         ElMessage.error('获取项目信息失败');
       } finally {
         loading.value = false;
@@ -223,7 +314,12 @@ export default {
 
     // 返回上一页
     const handleBack = () => {
-      router.go(-1);
+      router.push('/projects');
+    };
+
+    // 跳转到材料管理
+    const goToMaterials = () => {
+      router.push(`/projects/${route.params.id}/materials`);
     };
 
     onMounted(() => {
@@ -260,7 +356,11 @@ export default {
       projectDetail,
       statistics,
       loading,
+      isOverBudget,
+      budgetStatusText,
+      budgetPercentage,
       handleBack,
+      goToMaterials,
       getStatusType,
       getStatusText,
     };
@@ -270,233 +370,301 @@ export default {
 
 <style scoped>
 .project-detail {
-  background-color: var(--bg-color);
-  padding: var(--page-padding);
+  padding: 24px;
+  background: #f5f7fa;
   min-height: 100vh;
 }
 
+/* 页面头部 */
 .page-header {
-  margin-bottom: var(--spacing-xl);
   display: flex;
-  flex-direction: column;
-  gap: var(--spacing-md);
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  background: white;
+  padding: 20px 24px;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
-.page-title {
+.header-left {
   display: flex;
   align-items: center;
-  gap: var(--spacing-sm);
-  font-size: var(--text-xl);
-  font-weight: var(--font-bold);
-  color: var(--text-primary);
-  margin-bottom: var(--spacing-md);
-  padding-bottom: var(--spacing-md);
-  border-bottom: 1px solid var(--border-color);
-}
-
-.title-icon {
-  font-size: var(--text-lg);
-  color: var(--primary-color);
-}
-
-.page-description {
-  font-size: var(--text-sm);
-  color: var(--text-secondary);
-  margin-bottom: var(--spacing-lg);
+  gap: 16px;
 }
 
 .back-button {
-  align-self: flex-start;
-  border-radius: var(--border-radius-md);
-  box-shadow: none;
+  width: 36px;
+  height: 36px;
+  font-size: 16px;
+}
+
+.title-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.page-title {
+  font-size: 24px;
+  font-weight: 600;
+  color: #1f2937;
+  margin: 0;
+}
+
+.title-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.project-id {
+  font-size: 13px;
+  color: #9ca3af;
+}
+
+.materials-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 20px;
+  font-size: 14px;
+  border-radius: 8px;
+}
+
+/* 统计卡片 */
+.stats-row {
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  display: flex;
+  align-items: center;
+  padding: 20px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   transition: all 0.3s ease;
 }
 
-.back-button:hover {
-  transform: translateY(-1px);
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  margin-right: 16px;
+}
+
+.stat-card.blue .stat-icon {
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+  color: white;
+}
+
+.stat-card.orange .stat-icon {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: white;
+}
+
+.stat-card.green .stat-icon {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: white;
+}
+
+.stat-card.purple .stat-icon {
+  background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+  color: white;
+}
+
+.stat-info {
+  flex: 1;
+}
+
+.stat-value {
+  font-size: 28px;
+  font-weight: 700;
+  color: #1f2937;
+  line-height: 1.2;
+}
+
+.stat-value .unit {
+  font-size: 14px;
+  font-weight: 400;
+  color: #6b7280;
+  margin-left: 4px;
+}
+
+.stat-label {
+  font-size: 13px;
+  color: #6b7280;
+  margin-top: 4px;
 }
 
 /* 卡片样式 */
-.modern-card {
-  border-radius: var(--border-radius-lg);
-  box-shadow: var(--box-shadow-sm);
-  border: none;
-  overflow: hidden;
-  transition: var(--transition-all);
-  margin-bottom: var(--spacing-lg);
-}
-
-.modern-card:hover {
-  box-shadow: var(--box-shadow-md);
+.info-card,
+.progress-card {
+  border-radius: 12px;
+  margin-bottom: 20px;
 }
 
 .card-header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding: var(--spacing-lg);
-  border-bottom: 1px solid var(--border-color);
-  background-color: var(--bg-card);
+  justify-content: space-between;
 }
 
-.card-title {
-  font-size: var(--text-lg);
-  font-weight: var(--font-semibold);
-  color: var(--text-primary);
-  margin: 0;
+.header-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #1f2937;
 }
 
-.status-tag {
-  font-size: var(--text-sm);
-  padding: 4px 12px;
-  border-radius: var(--border-radius-full);
+.header-title .el-icon {
+  font-size: 18px;
+  color: #3b82f6;
 }
 
-/* 表单网格布局 */
-.form-grid {
+/* 信息网格 */
+.info-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: var(--spacing-lg);
-  padding: var(--spacing-lg);
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
 }
 
-.form-item {
+.info-item {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-xs);
+  gap: 8px;
 }
 
-.form-item.full-width {
+.info-item.full-width {
   grid-column: 1 / -1;
 }
 
-.form-label {
-  font-size: var(--text-sm);
-  color: var(--text-secondary);
-  font-weight: var(--font-medium);
-  margin-bottom: var(--spacing-xs);
-  min-width: 120px;
-}
-
-.form-value {
-  font-size: var(--text-base);
-  color: var(--text-primary);
-  font-weight: var(--font-semibold);
-  padding: var(--spacing-sm);
-  background-color: var(--bg-card);
-  border-radius: var(--border-radius-md);
-  border: 1px solid var(--border-color);
-  min-height: 32px;
+.info-label {
   display: flex;
   align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #6b7280;
 }
 
-.form-value.description {
-  line-height: 1.5;
+.info-label .el-icon {
+  font-size: 14px;
+}
+
+.info-value {
+  font-size: 15px;
+  font-weight: 500;
+  color: #1f2937;
+  padding: 10px 12px;
+  background: #f9fafb;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+}
+
+.info-value.description {
+  min-height: 80px;
+  line-height: 1.6;
   white-space: pre-wrap;
-  padding: var(--spacing-md);
-  min-height: 100px;
-  align-items: flex-start;
 }
 
-.budget-status-tag {
-  font-size: var(--text-sm);
-  padding: 4px 12px;
-  border-radius: var(--border-radius-full);
+.budget-value {
+  font-weight: 600;
+  font-size: 16px;
 }
 
-.status-tag {
-  font-size: var(--text-sm);
-  padding: 4px 12px;
-  border-radius: var(--border-radius-full);
+.budget-value.over-budget {
+  color: #ef4444;
+}
+
+.unit {
+  color: #9ca3af;
+  font-size: 13px;
+  margin-left: 4px;
+}
+
+/* 进度条卡片 */
+.progress-content {
+  padding: 8px 0;
+}
+
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.progress-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1f2937;
+}
+
+.progress-status {
+  font-size: 13px;
+  font-weight: 500;
+  color: #10b981;
+}
+
+.progress-status.over {
+  color: #ef4444;
+}
+
+.progress-detail {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+  font-size: 13px;
+  color: #6b7280;
 }
 
 /* 响应式设计 */
 @media (max-width: 768px) {
-  .form-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .form-label {
-    min-width: auto;
-  }
-}
-
-/* 统计网格布局 */
-.statistic-card {
-  margin-top: var(--spacing-lg);
-}
-
-.statistic-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: var(--spacing-lg);
-  padding: var(--spacing-lg);
-}
-
-.statistic-item {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-md);
-  padding: var(--spacing-lg);
-  background-color: var(--bg-card);
-  border-radius: var(--border-radius-md);
-  transition: all 0.3s ease;
-}
-
-.statistic-item:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--box-shadow-sm);
-}
-
-.statistic-icon {
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  background-color: rgba(13, 148, 136, 0.1);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.statistic-icon .icon-lg {
-  font-size: 24px;
-  color: var(--primary-color);
-}
-
-.statistic-content {
-  flex: 1;
-}
-
-.statistic-value {
-  font-size: var(--text-xl);
-  font-weight: var(--font-bold);
-  color: var(--text-primary);
-  margin-bottom: var(--spacing-xs);
-}
-
-.statistic-label {
-  font-size: var(--text-sm);
-  color: var(--text-secondary);
-}
-
-/* 响应式设计 */
-@media (max-width: 768px) {
-  .info-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .statistic-grid {
-    grid-template-columns: 1fr;
+  .project-detail {
+    padding: 16px;
   }
 
   .page-header {
+    flex-direction: column;
+    gap: 16px;
     align-items: flex-start;
   }
 
-  .back-button {
-    align-self: stretch;
+  .header-left {
+    width: 100%;
+  }
+
+  .materials-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .page-title {
+    font-size: 20px;
+  }
+
+  .stat-card {
+    margin-bottom: 12px;
+  }
+
+  .stat-value {
+    font-size: 22px;
+  }
+
+  .info-grid {
+    grid-template-columns: 1fr;
   }
 }
 </style>

@@ -2,6 +2,7 @@ package com.bamboohub.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Data
@@ -30,7 +31,7 @@ public class MaterialApplication {
     /**
      * 申请数量
      */
-    private Integer quantity;
+    private BigDecimal quantity;
 
     /**
      * 单位
@@ -38,7 +39,7 @@ public class MaterialApplication {
     private String unit;
 
     /**
-     * 状态
+     * 状态: pending(待审批)/approved(已批准)/rejected(已拒绝)/completed(已完成)
      */
     private String status;
 
@@ -51,13 +52,13 @@ public class MaterialApplication {
      * 实际出库数量
      */
     @TableField(value = "actual_quantity")
-    private Integer actualQuantity;
+    private BigDecimal actualQuantity;
 
     /**
-     * 关联出库记录 ID
+     * 关联库存记录 ID
      */
-    @TableField(value = "outbound_record_id")
-    private Long outboundRecordId;
+    @TableField(value = "inventory_record_id")
+    private Long inventoryRecordId;
 
     /**
      * 审批人 ID

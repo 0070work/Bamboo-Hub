@@ -52,6 +52,7 @@
               class="form-datepicker"
             >
             </el-date-picker>
+            <div class="form-tip">默认为当天日期</div>
           </el-form-item>
         </div>
 
@@ -131,7 +132,7 @@
 </template>
 
 <script>
-import { ref, reactive } from 'vue';
+import { ref, reactive, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
 import { addProject } from '@/api/project';
@@ -198,7 +199,7 @@ export default {
             } else {
               ElMessage.error(response.msg || '新增失败');
             }
-          } catch (error) {
+          } catch {
             ElMessage.error('新增失败');
           } finally {
             submitLoading.value = false;
@@ -211,6 +212,15 @@ export default {
     const handleCancel = () => {
       router.push('/projects');
     };
+
+    // 页面加载时设置默认开始日期为当天
+    onMounted(() => {
+      const today = new Date();
+      const year = today.getFullYear();
+      const month = String(today.getMonth() + 1).padStart(2, '0');
+      const day = String(today.getDate()).padStart(2, '0');
+      form.startDate = `${year}-${month}-${day}`;
+    });
 
     return {
       formRef,
@@ -295,6 +305,13 @@ export default {
 .form-input-number:focus,
 .form-textarea:focus {
   box-shadow: 0 0 0 2px rgba(0, 174, 66, 0.2);
+}
+
+.form-tip {
+  font-size: 12px;
+  color: #909399;
+  margin-top: 4px;
+  line-height: 1.4;
 }
 
 .form-actions {

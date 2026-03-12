@@ -30,7 +30,7 @@ public class ProjectBudgetServiceImpl {
         
         // 获取所有未删除的项目
         QueryWrapper<Project> projectQuery = new QueryWrapper<>();
-        projectQuery.eq("deleted", 0);
+        projectQuery.eq("is_deleted", 0);
         List<Project> projects = projectService.list(projectQuery);
         
         for (Project project : projects) {
@@ -38,17 +38,17 @@ public class ProjectBudgetServiceImpl {
             QueryWrapper<InventoryRecord> inventoryQuery = new QueryWrapper<>();
             inventoryQuery.eq("project_id", project.getId());
             // 只统计出库记录
-            inventoryQuery.eq("type", "out");
-            inventoryQuery.eq("deleted", 0);
+            inventoryQuery.eq("type", "consume");
+            inventoryQuery.eq("is_deleted", 0);
             
-            int totalConsumption = 0;
+            BigDecimal totalConsumption = BigDecimal.ZERO;
             List<InventoryRecord> consumptionRecords = inventoryRecordService.list(inventoryQuery);
             for (InventoryRecord record : consumptionRecords) {
-                totalConsumption += record.getQuantity();
+                totalConsumption = totalConsumption.add(record.getQuantity());
             }
             
             // 更新项目的实际消耗量
-            project.setActualCost(new BigDecimal(totalConsumption));
+            project.setActualCost(totalConsumption);
             projectService.updateById(project);
         }
         
@@ -65,21 +65,18 @@ public class ProjectBudgetServiceImpl {
             QueryWrapper<InventoryRecord> inventoryQuery = new QueryWrapper<>();
             inventoryQuery.eq("project_id", projectId);
             // 只统计出库记录
-            inventoryQuery.eq("type", "out");
-            inventoryQuery.eq("deleted", 0);
+            inventoryQuery.eq("type", "consume");
+            inventoryQuery.eq("is_deleted", 0);
             
-            int totalConsumption = 0;
+            BigDecimal totalConsumption = BigDecimal.ZERO;
             List<InventoryRecord> consumptionRecords = inventoryRecordService.list(inventoryQuery);
             for (InventoryRecord record : consumptionRecords) {
-                totalConsumption += record.getQuantity();
+                totalConsumption = totalConsumption.add(record.getQuantity());
             }
             
             // 更新项目的实际消耗量
-            project.setActualCost(new BigDecimal(totalConsumption));
+            project.setActualCost(totalConsumption);
             projectService.updateById(project);
         }
     }
 }
-
-
-

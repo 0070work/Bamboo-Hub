@@ -30,17 +30,37 @@
     <span>供应商管理</span>
   </el-menu-item>
 
-  <!-- 预警信息 -->
-  <el-menu-item index="/warnings">
-    <el-icon><Warning /></el-icon>
-    <span>预警信息</span>
-  </el-menu-item>
+  <!-- 预警 -->
+  <el-sub-menu index="/warning">
+    <template #title>
+      <el-icon><Warning /></el-icon>
+      <span>预警</span>
+    </template>
+    <el-menu-item index="/expiry-warning">
+      <el-icon><Timer /></el-icon>
+      <span>过期预警</span>
+    </el-menu-item>
+    <el-menu-item index="/inventory-warning">
+      <el-icon><Box /></el-icon>
+      <span>库存预警</span>
+    </el-menu-item>
+  </el-sub-menu>
 
-  <!-- 审批管理 -->
-  <el-menu-item index="/approvals">
-    <el-icon><CircleCheck /></el-icon>
-    <span>审批管理</span>
-  </el-menu-item>
+  <!-- 审批 -->
+  <el-sub-menu index="/approval">
+    <template #title>
+      <el-icon><CircleCheck /></el-icon>
+      <span>审批</span>
+    </template>
+    <el-menu-item index="/applications">
+      <el-icon><Tickets /></el-icon>
+      <span>耗材申请审批</span>
+    </el-menu-item>
+    <el-menu-item index="/password-approval">
+      <el-icon><Key /></el-icon>
+      <span>密码重置审批</span>
+    </el-menu-item>
+  </el-sub-menu>
 </template>
 
 <script>
@@ -52,7 +72,10 @@ import {
   Box,
   Document,
   Warning,
+  Timer,
   CircleCheck,
+  Key,
+  Tickets,
 } from '@element-plus/icons-vue';
 
 export default {
@@ -64,7 +87,10 @@ export default {
     Box,
     Document,
     Warning,
+    Timer,
     CircleCheck,
+    Key,
+    Tickets,
   },
 };
 </script>

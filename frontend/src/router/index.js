@@ -12,25 +12,25 @@ import Login from '@/views/Login.vue';
 const MaterialList = () => import('@/views/admin/material/MaterialList.vue');
 const MaterialAdd = () => import('@/views/admin/material/MaterialAdd.vue');
 const MaterialEdit = () => import('@/views/admin/material/MaterialEdit.vue');
-// eslint-disable-next-line no-unused-vars
-const ExpiryWarning = () => import('@/views/admin/material/ExpiryWarning.vue');
+const ExpiryWarning = () => import('@/views/admin/warning/ExpiryWarning.vue');
+const InventoryWarning = () => import('@/views/admin/warning/InventoryWarning.vue');
 const SupplierList = () => import('@/views/admin/supplier/SupplierList.vue');
 const SupplierAdd = () => import('@/views/admin/supplier/SupplierAdd.vue');
 const SupplierEdit = () => import('@/views/admin/supplier/SupplierEdit.vue');
 const UserList = () => import('@/views/admin/user/UserList.vue');
 const UserAdd = () => import('@/views/admin/user/UserAdd.vue');
 const UserEdit = () => import('@/views/admin/user/UserEdit.vue');
-const PasswordResetApproval = () => import('@/views/admin/user/PasswordResetApproval.vue');
 const InventoryManagement = () => import('@/views/admin/inventory/InventoryManagement.vue');
 const InventoryAdd = () => import('@/views/admin/inventory/InventoryAdd.vue');
 const InventoryEdit = () => import('@/views/admin/inventory/InventoryEdit.vue');
-const WarningList = () => import('@/views/admin/warning/WarningList.vue');
+
 const ProjectList = () => import('@/views/admin/project/ProjectList.vue');
 const ProjectAdd = () => import('@/views/admin/project/ProjectAdd.vue');
 const ProjectEdit = () => import('@/views/admin/project/ProjectEdit.vue');
 const ProjectDetail = () => import('@/views/admin/project/ProjectDetail.vue');
+const ProjectMaterialManage = () => import('@/views/admin/project/ProjectMaterialManage.vue');
 const ApplicationList = () => import('@/views/admin/application/ApplicationList.vue');
-const ApprovalManagement = () => import('@/views/admin/approval/ApprovalManagement.vue');
+const PasswordApproval = () => import('@/views/admin/approval/PasswordApproval.vue');
 const DailyReport = () => import('@/views/admin/dashboard/DailyReport.vue');
 
 // 导入用户路由组件
@@ -38,6 +38,7 @@ const UserApplicationAdd = () => import('@/views/user/application/ApplicationAdd
 const UserMyApplicationList = () => import('@/views/user/application/MyApplicationList.vue');
 const UserProfileEdit = () => import('@/views/user/profile/ProfileEdit.vue');
 const UserMaterialQuery = () => import('@/views/user/material/MaterialQuery.vue');
+const UserInventoryQuery = () => import('@/views/user/inventory/InventoryQuery.vue');
 
 const routes = [
   {
@@ -134,24 +135,18 @@ const routes = [
         props: true,
         meta: { requiresRole: 'admin' },
       },
-      // 审批管理路由（整合耗材申请审批和密码重置审批）
-      {
-        path: '/approvals',
-        name: 'ApprovalManagement',
-        component: ApprovalManagement,
-        meta: { requiresRole: 'admin' },
-      },
-      // 保留旧路由用于兼容
+      // 耗材申请审批路由
       {
         path: '/applications',
         name: 'ApplicationList',
         component: ApplicationList,
         meta: { requiresRole: 'admin' },
       },
+      // 密码重置审批路由
       {
-        path: '/user/password-reset-approval',
-        name: 'PasswordResetApproval',
-        component: PasswordResetApproval,
+        path: '/password-approval',
+        name: 'PasswordApproval',
+        component: PasswordApproval,
         meta: { requiresRole: 'admin' },
       },
       // 库存管理路由（整合库存记录和库存统计）
@@ -174,11 +169,19 @@ const routes = [
         props: true,
         meta: { requiresRole: 'admin' },
       },
-      // 预警信息路由（整合过期预警和库存预警）
+
+      // 过期预警路由
       {
-        path: '/warnings',
-        name: 'WarningList',
-        component: WarningList,
+        path: '/expiry-warning',
+        name: 'ExpiryWarning',
+        component: ExpiryWarning,
+        meta: { requiresRole: 'admin' },
+      },
+      // 库存预警路由
+      {
+        path: '/inventory-warning',
+        name: 'InventoryWarning',
+        component: InventoryWarning,
         meta: { requiresRole: 'admin' },
       },
       // 项目管理路由
@@ -209,11 +212,12 @@ const routes = [
         props: true,
         meta: { requiresRole: 'admin' },
       },
-      // 耗材申请管理路由
+      // 项目材料管理路由
       {
-        path: '/applications',
-        name: 'ApplicationList',
-        component: ApplicationList,
+        path: '/projects/:id/materials',
+        name: 'ProjectMaterialManage',
+        component: ProjectMaterialManage,
+        props: true,
         meta: { requiresRole: 'admin' },
       },
       // 每日报告路由
@@ -240,6 +244,12 @@ const routes = [
         path: '/user/materials',
         name: 'UserMaterialQuery',
         component: UserMaterialQuery,
+      },
+      // 库存查询路由 (普通用户)
+      {
+        path: '/user/inventory',
+        name: 'UserInventoryQuery',
+        component: UserInventoryQuery,
       },
       // 个人资料编辑路由 (所有用户都可以访问)
       {

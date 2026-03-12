@@ -26,8 +26,8 @@
             <!-- 普通用户菜单 -->
             <UserMenu v-else></UserMenu>
 
-            <!-- 公共菜单 - 周报 -->
-            <el-menu-item index="/daily-report">
+            <!-- 管理员专属菜单 - 周报 -->
+            <el-menu-item index="/daily-report" v-if="currentUser.role === 'admin'">
               <el-icon><Memo /></el-icon>
               <span>周报</span>
             </el-menu-item>

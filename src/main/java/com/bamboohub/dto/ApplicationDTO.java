@@ -1,6 +1,7 @@
 package com.bamboohub.dto;
 
 import lombok.Data;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Data
@@ -26,7 +27,7 @@ public class ApplicationDTO {
     /**
      * 申请数量
      */
-    private Integer quantity;
+    private BigDecimal quantity;
     
     /**
      * 单位

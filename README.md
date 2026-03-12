@@ -44,7 +44,7 @@ com.bamboohub
 │   ├── MybatisPlusConfig.java              # MyBatis-Plus配置
 │   └── SecurityConfig.java                 # Spring Security安全配置
 ├── controller/                             # 控制器层
-│   ├── ApplicationController.java          # 耗材申请控制器
+│   ├── MaterialApplicationController.java  # 耗材申请控制器
 │   ├── CaptchaController.java              # 验证码控制器
 │   ├── DailyReportController.java          # 每日报告控制器
 │   ├── DashboardController.java            # 仪表盘控制器
@@ -59,7 +59,7 @@ com.bamboohub
 │   ├── DailyReportDTO.java                 # 每日报告DTO
 │   └── InventoryRecordDTO.java             # 库存记录DTO
 ├── entity/                                 # 实体类
-│   ├── Application.java                    # 耗材申请实体
+│   ├── MaterialApplication.java            # 耗材申请实体
 │   ├── InventoryRecord.java                # 库存记录实体
 │   ├── Material.java                       # 材料实体
 │   ├── PasswordResetRequest.java           # 密码重置申请实体
@@ -67,7 +67,7 @@ com.bamboohub
 │   ├── Supplier.java                       # 供应商实体
 │   └── User.java                           # 用户实体
 ├── mapper/                                 # Mapper接口(MyBatis)
-│   ├── ApplicationMapper.java              # 耗材申请Mapper
+│   ├── MaterialApplicationMapper.java      # 耗材申请Mapper
 │   ├── InventoryRecordMapper.java          # 库存记录Mapper
 │   ├── MaterialMapper.java                 # 材料Mapper
 │   ├── PasswordResetRequestMapper.java     # 密码重置申请Mapper
@@ -76,7 +76,7 @@ com.bamboohub
 │   └── UserMapper.java                     # 用户Mapper
 ├── service/                                # 服务层
 │   ├── impl/                               # 服务实现类
-│   │   ├── ApplicationServiceImpl.java
+│   │   ├── MaterialApplicationServiceImpl.java
 │   │   ├── DailyReportServiceImpl.java
 │   │   ├── ExpiryWarningServiceImpl.java
 │   │   ├── InventoryRecordServiceImpl.java
@@ -86,7 +86,7 @@ com.bamboohub
 │   │   ├── ProjectServiceImpl.java
 │   │   ├── SupplierServiceImpl.java
 │   │   └── UserServiceImpl.java
-│   ├── ApplicationService.java             # 耗材申请服务接口
+│   ├── MaterialApplicationService.java     # 耗材申请服务接口
 │   ├── CaptchaService.java                 # 验证码服务
 │   ├── DailyReportService.java             # 每日报告服务接口
 │   ├── InventoryPredictionService.java     # 库存预测服务
@@ -135,10 +135,11 @@ src
 │   │   ├── inventory/                       # 库存管理
 │   │   │   ├── InventoryAdd.vue             # 库存添加页面
 │   │   │   ├── InventoryEdit.vue            # 库存编辑页面
-│   │   │   ├── InventoryList.vue            # 库存列表页面
+│   │   │   └── InventoryManagement.vue      # 库存管理页面
+│   │   ├── warning/                         # 预警管理
+│   │   │   ├── ExpiryWarning.vue            # 过期预警页面
 │   │   │   └── InventoryWarning.vue         # 库存预警页面
 │   │   ├── material/                        # 材料管理
-│   │   │   ├── ExpiryWarning.vue            # 材料过期预警页面
 │   │   │   ├── MaterialAdd.vue              # 材料添加页面
 │   │   │   ├── MaterialEdit.vue             # 材料编辑页面
 │   │   │   └── MaterialList.vue             # 材料列表页面
@@ -146,7 +147,12 @@ src
 │   │   │   ├── ProjectAdd.vue               # 项目添加页面
 │   │   │   ├── ProjectDetail.vue            # 项目详情页面
 │   │   │   ├── ProjectEdit.vue              # 项目编辑页面
-│   │   │   └── ProjectList.vue              # 项目列表页面
+│   │   │   ├── ProjectList.vue              # 项目列表页面
+│   │   │   └── ProjectMaterialManage.vue    # 项目材料管理页面
+│   │   ├── approval/                        # 审批管理
+│   │   │   └── PasswordApproval.vue         # 密码重置审批页面
+│   │   ├── application/                     # 申请管理
+│   │   │   └── ApplicationList.vue          # 耗材申请审批页面
 │   │   ├── supplier/                        # 供应商管理
 │   │   │   ├── SupplierAdd.vue              # 供应商添加页面
 │   │   │   ├── SupplierEdit.vue             # 供应商编辑页面
@@ -160,8 +166,12 @@ src
 │   │   ├── application/                     # 申请相关
 │   │   │   ├── ApplicationAdd.vue           # 申请添加页面
 │   │   │   └── MyApplicationList.vue        # 我的申请列表页面
-│   │   └── profile/                         # 个人资料相关
-│   │       └── ProfileEdit.vue              # 个人资料编辑页面
+│   │   ├── profile/                         # 个人资料相关
+│   │   │   └── ProfileEdit.vue              # 个人资料编辑页面
+│   │   ├── material/                        # 材料查询
+│   │   │   └── MaterialQuery.vue            # 材料查询页面
+│   │   └── inventory/                       # 库存查询
+│   │       └── InventoryQuery.vue           # 库存查询页面
 │   ├── Dashboard.vue                        # 仪表盘页面（角色自适应）
 │   ├── Home.vue                             # 首页
 │   ├── Login.vue                            # 登录页面
@@ -231,9 +241,8 @@ src
 - 管理密码重置申请状态
 
 ### 预警系统
-- 材料过期预警
-- 库存不足预警
-- 项目预算超支预警
+- **过期预警**: 监控材料过期日期，提醒即将过期和已过期的材料
+- **库存预警**: 监控库存水平，提醒库存不足和库存偏低的材料
 
 ### 数据分析与报表
 - 仪表盘数据展示
@@ -245,7 +254,7 @@ src
 
 ### 普通用户（user）
 - 可以查看材料信息和供应商信息
-- 可以查看材料过期预警
+- 可以查看过期预警和库存预警
 - 可以提交耗材申请
 - 可以查看自己的申请状态
 - 可以申请重置密码
@@ -329,9 +338,9 @@ src
 - 材料管理接口: `/api/material/**`
 - 供应商管理接口: `/api/supplier/**`
 - 项目管理接口: `/api/project/**`
-- 库存管理接口: `/api/inventory/**`
-- 耗材申请接口: `/api/application/**`
-- 预警管理接口: `/api/expiry-warning/**`
+- 库存记录接口: `/api/inventory-record/**`
+- 耗材申请接口: `/api/material-application/**`
+- 过期预警接口: `/api/expiry-warning/**`
 - 仪表盘接口: `/api/dashboard/**`
 - 每日报告接口: `/api/daily-report/**`
 
@@ -439,6 +448,12 @@ npm run lint:fix
 - **文字链接**: `type="primary" link` - 表格内操作
 
 ## 最近更新
+
+### 2026-03-12
+1. **预警菜单重构**: 将预警信息页面拆分为独立的过期预警和库存预警页面，并在导航栏中添加"预警"子菜单
+2. **审批菜单添加**: 在导航栏中添加"审批"子菜单，包含耗材申请审批和密码重置审批
+3. **项目材料管理**: 添加项目材料管理页面，支持材料的领用、消耗确认、归还和报废操作
+4. **README文档更新**: 根据实际文件结构更新项目文档
 
 ### 2026-03-04
 1. **数据库表名更新**: 将 `application` 表重命名为 `material_application`，使表名更加清晰明确

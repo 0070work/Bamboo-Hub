@@ -128,7 +128,7 @@ export default {
             .then((response) => {
               if (response.code === 200) {
                 ElMessage.success('更新成功');
-                router.push('/user');
+                router.push('/users');
               } else {
                 ElMessage.error(response.msg || '更新失败');
               }

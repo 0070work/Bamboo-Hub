@@ -94,19 +94,9 @@
     <!-- 数据操作工具栏 -->
     <div class="toolbar-section">
       <div class="toolbar-left">
-        <el-button
-          type="danger"
-          size="default"
-          :disabled="selectedRows.length === 0"
-          @click="handleBatchDelete"
-          class="batch-delete-btn"
+        <span class="total-text"
+          >共 <span class="total-number">{{ pagination.total }}</span> 条记录</span
         >
-          <el-icon><Delete /></el-icon>
-          <span>批量删除</span>
-          <span v-if="selectedRows.length > 0" class="selected-count"
-            >({{ selectedRows.length }})</span
-          >
-        </el-button>
       </div>
     </div>
 
@@ -117,22 +107,9 @@
         style="width: 100%"
         stripe
         border
-        @selection-change="handleSelectionChange"
         class="project-table"
         empty-text="暂无数据"
       >
-        <!-- 多选框列（第一列，带全选功能） -->
-        <el-table-column
-          type="selection"
-          width="55"
-          align="center"
-          fixed="left"
-          reserve-selection
-        />
-
-        <!-- 序号列 -->
-        <el-table-column type="index" label="序号" width="60" align="center" />
-
         <!-- ID列 -->
         <el-table-column prop="id" label="ID" width="80" sortable />
 
@@ -343,7 +320,7 @@
 <script>
 import { ref, reactive, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
-import { ElMessage, ElMessageBox } from 'element-plus';
+import { ElMessage } from 'element-plus';
 import {
   Plus,
   Download,
@@ -377,9 +354,6 @@ export default {
 
     // 表格数据
     const tableData = ref([]);
-
-    // 选中的行
-    const selectedRows = ref([]);
 
     // 搜索表单
     const searchForm = reactive({
@@ -415,6 +389,7 @@ export default {
       in_progress: '进行中',
       completed: '已完成',
       paused: '已暂停',
+      planning: '规划中',
     };
 
     // 获取状态中文文本
@@ -426,11 +401,16 @@ export default {
     const getStatusTagType = (status) => {
       switch (status) {
         case 'in_progress':
+        case '进行中':
           return 'primary';
         case 'completed':
+        case '已完成':
           return 'success';
         case 'paused':
+        case '已暂停':
           return 'warning';
+        case '规划中':
+          return 'info';
         default:
           return 'info';
       }
@@ -445,6 +425,8 @@ export default {
           limit: pagination.pageSize,
           name: searchForm.keyword || undefined,
           status: searchForm.status || undefined,
+          startDate: searchForm.startDate || undefined,
+          endDate: searchForm.endDate || undefined,
         };
 
         const response = await getProjectList(params);
@@ -454,7 +436,7 @@ export default {
         } else {
           ElMessage.error(response.msg || '获取项目列表失败');
         }
-      } catch (error) {
+      } catch {
         ElMessage.error('获取项目列表失败');
       } finally {
         loading.value = false;
@@ -475,11 +457,6 @@ export default {
       searchForm.endDate = '';
       pagination.currentPage = 1;
       fetchProjectList();
-    };
-
-    // 多选变化
-    const handleSelectionChange = (selection) => {
-      selectedRows.value = selection;
     };
 
     // 新增项目
@@ -517,41 +494,12 @@ export default {
         } else {
           ElMessage.error(response.msg || '删除失败');
         }
-      } catch (error) {
+      } catch {
         ElMessage.error('删除失败');
       } finally {
         deleteLoading.value = false;
         currentRow.value = null;
       }
-    };
-
-    // 批量删除
-    const handleBatchDelete = () => {
-      if (selectedRows.value.length === 0) return;
-
-      ElMessageBox.confirm(
-        `确定要删除选中的 ${selectedRows.value.length} 个项目吗？`,
-        '批量删除确认',
-        {
-          confirmButtonText: '确定',
-          cancelButtonText: '取消',
-          type: 'warning',
-        },
-      )
-        .then(async () => {
-          try {
-            const ids = selectedRows.value.map((row) => row.id);
-            for (const id of ids) {
-              await deleteProject(id);
-            }
-            ElMessage.success('批量删除成功');
-            selectedRows.value = [];
-            fetchProjectList();
-          } catch (error) {
-            ElMessage.error('批量删除失败');
-          }
-        })
-        .catch(() => {});
     };
 
     // 分页
@@ -677,7 +625,6 @@ export default {
     return {
       loading,
       tableData,
-      selectedRows,
       searchForm,
       pagination,
       deleteDialogVisible,
@@ -688,13 +635,11 @@ export default {
       fetchProjectList,
       handleSearch,
       handleReset,
-      handleSelectionChange,
       handleAdd,
       handleEdit,
       handleViewDetail,
       handleDelete,
       confirmDelete,
-      handleBatchDelete,
       handleSizeChange,
       handleCurrentChange,
       getStatusText,

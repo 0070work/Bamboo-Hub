@@ -27,84 +27,76 @@
       </div>
     </div>
 
-    <!-- 周报摘要和材料种类智能分析区域（仅管理员可见） -->
-    <div class="report-category-grid" v-if="currentUser.role === 'admin'">
-      <!-- 周报摘要 - 左侧，占二分之一 -->
-      <div class="weekly-report-container">
-        <el-card class="modern-card fixed-height-card">
+    <!-- 快捷操作和材料智能分析（同一行） -->
+    <el-row :gutter="20" class="top-section">
+      <!-- 快捷操作区域（所有用户可见） -->
+      <el-col :xs="24" :sm="24" :md="12" :lg="12">
+        <el-card class="modern-card quick-actions-card">
           <template #header>
             <div class="card-header">
               <span class="card-title">
-                <el-icon><DataAnalysis /></el-icon>
-                周报摘要
+                <el-icon><Operation /></el-icon>
+                快捷操作
               </span>
-              <div class="header-actions">
-                <el-button @click="goToWeeklyReport" class="modern-button primary">
-                  <el-icon><Document /></el-icon>
-                  查看完整报告
-                </el-button>
-              </div>
             </div>
           </template>
-          <div class="weekly-report-content">
-            <div class="stat-grid">
-              <el-card class="modern-stat-card">
-                <div class="stat-icon">
-                  <el-icon class="icon-lg"><ArrowUp /></el-icon>
-                </div>
-                <div class="stat-content">
-                  <div class="stat-title">入库数量</div>
-                  <div class="stat-value">{{ weeklyReportData.totalInbound || 0 }}</div>
-                  <div class="stat-desc">本周入库</div>
-                </div>
-              </el-card>
-              <el-card class="modern-stat-card">
-                <div class="stat-icon">
-                  <el-icon class="icon-lg"><ArrowDown /></el-icon>
-                </div>
-                <div class="stat-content">
-                  <div class="stat-title">出库数量</div>
-                  <div class="stat-value">{{ weeklyReportData.totalOutbound || 0 }}</div>
-                  <div class="stat-desc">本周出库</div>
-                </div>
-              </el-card>
-              <el-card class="modern-stat-card">
-                <div class="stat-icon">
-                  <el-icon class="icon-lg"><TrendCharts /></el-icon>
-                </div>
-                <div class="stat-content">
-                  <div class="stat-title">库存净变</div>
-                  <div class="stat-value">{{ weeklyReportData.totalStockChange || 0 }}</div>
-                  <div class="stat-desc">入库 - 出库</div>
-                </div>
-              </el-card>
-              <el-card class="modern-stat-card">
-                <div class="stat-icon">
-                  <el-icon class="icon-lg"><Timer /></el-icon>
-                </div>
-                <div class="stat-content">
-                  <div class="stat-title">待审批</div>
-                  <div class="stat-value">{{ weeklyReportData.pendingApplications || 0 }}</div>
-                  <div class="stat-desc">待处理申请</div>
-                </div>
-              </el-card>
+          <div class="quick-actions-grid-compact">
+            <div
+              v-for="action in userQuickActions"
+              :key="action.key"
+              class="quick-action-item-compact"
+              :class="`action-${action.type}`"
+              @click="handleQuickAction(action)"
+            >
+              <div class="quick-action-icon">
+                <el-icon v-if="action.icon === 'Plus'">
+                  <Plus />
+                </el-icon>
+                <el-icon v-else-if="action.icon === 'Check'">
+                  <Check />
+                </el-icon>
+                <el-icon v-else-if="action.icon === 'Edit'">
+                  <Edit />
+                </el-icon>
+                <el-icon v-else-if="action.icon === 'Document'">
+                  <Document />
+                </el-icon>
+                <el-icon v-else-if="action.icon === 'TrendCharts'">
+                  <TrendCharts />
+                </el-icon>
+                <el-icon v-else-if="action.icon === 'User'">
+                  <User />
+                </el-icon>
+                <el-icon v-else-if="action.icon === 'Tickets'">
+                  <Tickets />
+                </el-icon>
+                <el-icon v-else-if="action.icon === 'Warning'">
+                  <Warning />
+                </el-icon>
+                <el-icon v-else-if="action.icon === 'Key'">
+                  <Key />
+                </el-icon>
+              </div>
+              <div class="quick-action-content">
+                <div class="quick-action-title">{{ action.title }}</div>
+              </div>
             </div>
           </div>
         </el-card>
-      </div>
+      </el-col>
 
-      <!-- 材料分类图表 - 右侧，占二分之一 -->
-      <div class="category-chart-container">
-        <el-card class="chart-card fixed-height-card">
+      <!-- 材料分类图表（仅管理员可见） -->
+      <el-col :xs="24" :sm="24" :md="12" :lg="12" v-if="currentUser.role === 'admin'">
+        <el-card class="chart-card analysis-card">
           <template #header>
             <div class="chart-header">
               <span class="chart-title">材料智能分析</span>
             </div>
           </template>
-          <div ref="categoryChartRef" class="chart-container"></div>
+          <div ref="categoryChartRef" class="chart-container-small"></div>
         </el-card>
-      </div>
-    </div>
+      </el-col>
+    </el-row>
 
     <!-- 概览卡片区域 -->
     <div class="overview-cards">
@@ -192,109 +184,6 @@
           </div>
         </div>
       </el-card>
-
-      <!-- 快捷操作和最近活动 - 同一行显示 -->
-      <div class="actions-activity-row">
-        <!-- 快捷操作 -->
-        <el-card class="chart-card quick-actions-card">
-          <template #header>
-            <div class="chart-header">
-              <span class="chart-title">
-                <el-icon><Operation /></el-icon>
-                快捷操作
-              </span>
-            </div>
-          </template>
-          <div class="quick-actions-grid">
-            <div
-              v-for="action in userQuickActions"
-              :key="action.key"
-              class="quick-action-item"
-              :class="`action-${action.type}`"
-              @click="handleQuickAction(action)"
-            >
-              <div class="quick-action-icon">
-                <el-icon v-if="action.icon === 'Plus'">
-                  <Plus />
-                </el-icon>
-                <el-icon v-else-if="action.icon === 'Check'">
-                  <Check />
-                </el-icon>
-                <el-icon v-else-if="action.icon === 'Edit'">
-                  <Edit />
-                </el-icon>
-                <el-icon v-else-if="action.icon === 'Document'">
-                  <Document />
-                </el-icon>
-                <el-icon v-else-if="action.icon === 'TrendCharts'">
-                  <TrendCharts />
-                </el-icon>
-                <el-icon v-else-if="action.icon === 'User'">
-                  <User />
-                </el-icon>
-                <el-icon v-else-if="action.icon === 'Tickets'">
-                  <Tickets />
-                </el-icon>
-                <el-icon v-else-if="action.icon === 'Warning'">
-                  <Warning />
-                </el-icon>
-                <el-icon v-else-if="action.icon === 'Key'">
-                  <Key />
-                </el-icon>
-              </div>
-              <div class="quick-action-content">
-                <div class="quick-action-title">{{ action.title }}</div>
-              </div>
-            </div>
-          </div>
-        </el-card>
-
-        <!-- 最近活动 -->
-        <el-card class="activity-card">
-          <template #header>
-            <div class="chart-header">
-              <span class="chart-title">{{
-                currentUser.role === 'admin' ? '最近活动' : '我的活动'
-              }}</span>
-              <el-button size="small" type="text" class="chart-action">
-                <span>{{ currentUser.role === 'admin' ? '查看全部' : '查看详情' }}</span>
-                <el-icon><ArrowRight /></el-icon>
-              </el-button>
-            </div>
-          </template>
-          <div class="activity-list">
-            <div
-              v-for="activity in userActivities"
-              :key="activity.id"
-              class="activity-item"
-              :class="`activity-${activity.type}`"
-            >
-              <div class="activity-icon">
-                <el-icon v-if="activity.icon === 'Check'">
-                  <Check />
-                </el-icon>
-                <el-icon v-else-if="activity.icon === 'Plus'">
-                  <Plus />
-                </el-icon>
-                <el-icon v-else-if="activity.icon === 'Delete'">
-                  <Delete />
-                </el-icon>
-                <el-icon v-else-if="activity.icon === 'Warning'">
-                  <Warning />
-                </el-icon>
-              </div>
-              <div class="activity-content">
-                <div class="activity-title">{{ activity.title }}</div>
-                <div class="activity-desc">{{ activity.description }}</div>
-                <div class="activity-time">{{ activity.time }}</div>
-              </div>
-              <div class="activity-status" v-if="activity.status">
-                <el-tag :type="activity.statusType" size="small">{{ activity.status }}</el-tag>
-              </div>
-            </div>
-          </div>
-        </el-card>
-      </div>
     </div>
   </div>
 </template>
@@ -615,12 +504,6 @@ export default {
             icon: 'Tickets',
             type: 'warning',
           },
-          {
-            key: 'viewReports',
-            title: '查看报表',
-            icon: 'TrendCharts',
-            type: 'info',
-          },
         ];
       }
     });
@@ -679,13 +562,13 @@ export default {
       switch (action.key) {
         // 管理员操作
         case 'addMaterial':
-          router.push('/materials/add');
+          router.push('/material/add');
           break;
         case 'addUser':
-          router.push('/users/add');
+          router.push('/user/add');
           break;
         case 'addProject':
-          router.push('/projects/add');
+          router.push('/project/add');
           break;
         // 普通用户操作
         case 'addApplication':
@@ -1153,47 +1036,82 @@ export default {
   gap: 8px;
 }
 
+/* 顶部区域：快捷操作和材料智能分析 */
+.top-section {
+  margin-bottom: 32px;
+}
+
+.quick-actions-card,
+.analysis-card {
+  height: 360px;
+  display: flex;
+  flex-direction: column;
+}
+
+.quick-actions-card :deep(.el-card__body),
+.analysis-card :deep(.el-card__body) {
+  flex: 1;
+  padding: 16px;
+}
+
+/* 紧凑快捷操作网格 */
+.quick-actions-grid-compact {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  height: 100%;
+}
+
+.quick-action-item-compact {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 8px;
+  border-radius: 10px;
+  border: 1px solid #e7e5e4;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+  transition: all 0.3s;
+  cursor: pointer;
+}
+
+.quick-action-item-compact:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  transform: translateY(-2px);
+  background: #f0fdfa;
+}
+
+.quick-action-item-compact .quick-action-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 20px;
+}
+
+.quick-action-item-compact .quick-action-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: #1e293b;
+  text-align: center;
+}
+
+/* 小型图表容器 */
+.chart-container-small {
+  height: 280px;
+  width: 100%;
+}
+
 /* 每日报告和材料分类网格布局 */
 .report-category-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 20px;
   margin-bottom: 32px;
-}
-
-.weekly-report-container {
-  margin-bottom: 0;
-}
-
-.category-chart-container {
-  display: flex;
-  flex-direction: column;
-}
-
-/* 固定高度卡片 */
-.fixed-height-card {
-  height: 420px;
-  display: flex;
-  flex-direction: column;
-}
-
-.fixed-height-card .el-card__body {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
-.daily-report-content {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
-.stat-grid {
-  flex: 1;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
 }
 
 /* 图表容器尺寸 */
@@ -1244,54 +1162,6 @@ export default {
 .header-actions {
   display: flex;
   gap: 8px;
-}
-
-.stat-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 16px;
-}
-
-.modern-stat-card {
-  border-radius: 8px;
-  border: 1px solid #e7e5e4;
-  box-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.08),
-    0 0 6px rgba(0, 0, 0, 0.04);
-  transition: all 0.3s;
-  text-align: center;
-}
-
-.modern-stat-card:hover {
-  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
-  background: #f0fdfa;
-}
-
-.stat-icon {
-  margin-bottom: 12px;
-  color: #0d9488;
-}
-
-.icon-lg {
-  font-size: 24px;
-}
-
-.stat-title {
-  font-size: 14px;
-  color: #78716c;
-  margin-bottom: 5px;
-}
-
-.stat-value {
-  font-size: 24px;
-  font-weight: bold;
-  color: #0d9488;
-  margin-bottom: 5px;
-}
-
-.stat-desc {
-  font-size: 12px;
-  color: #a8a29e;
 }
 
 /* 概览卡片 */
@@ -1401,22 +1271,6 @@ export default {
     0 2px 4px -1px rgba(0, 0, 0, 0.06);
 }
 
-/* 快捷操作和活动同行布局 */
-.actions-activity-row {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-}
-
-.activity-card {
-  border-radius: 12px;
-  border: none;
-  box-shadow:
-    0 4px 6px -1px rgba(0, 0, 0, 0.1),
-    0 2px 4px -1px rgba(0, 0, 0, 0.06);
-}
-
 .warning-card {
   border-radius: 12px;
   border: none;
@@ -1463,46 +1317,7 @@ export default {
   width: 100%;
 }
 
-/* 快捷操作卡片样式 */
-.quick-actions-card {
-  display: flex;
-  flex-direction: column;
-}
-
-.quick-actions-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
-  flex: 1;
-}
-
-.quick-action-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 16px;
-  border-radius: 8px;
-  border: 1px solid #e7e5e4;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
-  transition: all 0.3s;
-  cursor: pointer;
-}
-
-.quick-action-item:hover {
-  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
-  transform: translateY(-2px);
-}
-
-.quick-action-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
+/* 快捷操作颜色样式 */
 .action-primary .quick-action-icon {
   background-color: #eff6ff;
   color: #3b82f6;
@@ -1526,84 +1341,6 @@ export default {
 .action-danger .quick-action-icon {
   background-color: #fef2f2;
   color: #ef4444;
-}
-
-.quick-action-content {
-  flex: 1;
-}
-
-.quick-action-title {
-  font-size: 14px;
-  font-weight: 500;
-  color: #1e293b;
-}
-
-/* 活动列表 */
-.activity-list {
-  max-height: 400px;
-  overflow-y: auto;
-}
-
-.activity-item {
-  display: flex;
-  gap: 16px;
-  padding: 16px 0;
-  border-bottom: 1px solid #f1f5f9;
-}
-
-.activity-item:last-child {
-  border-bottom: none;
-}
-
-.activity-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.activity-success .activity-icon {
-  background-color: #ecfdf5;
-  color: #059669;
-}
-
-.activity-info .activity-icon {
-  background-color: #eff6ff;
-  color: #3b82f6;
-}
-
-.activity-warning .activity-icon {
-  background-color: #fffbeb;
-  color: #f97316;
-}
-
-.activity-content {
-  flex: 1;
-}
-
-.activity-title {
-  font-size: 14px;
-  font-weight: 600;
-  color: #1e293b;
-  margin-bottom: 4px;
-}
-
-.activity-desc {
-  font-size: 13px;
-  color: #64748b;
-  margin-bottom: 8px;
-}
-
-.activity-time {
-  font-size: 12px;
-  color: #94a3b8;
-}
-
-.activity-status {
-  align-self: flex-start;
 }
 
 /* 预警列表 */
@@ -1700,13 +1437,20 @@ export default {
     flex: 1;
   }
 
-  /* 每日报告和材料分类网格在小屏幕上改为垂直排列 */
+  /* 快捷操作和材料分类网格在小屏幕上改为垂直排列 */
   .report-category-grid {
     grid-template-columns: 1fr;
   }
 
-  .stat-grid {
+  .quick-actions-grid-compact {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .quick-actions-card,
+  .analysis-card {
+    height: auto;
+    min-height: 300px;
+    margin-bottom: 16px;
   }
 
   .overview-cards {
@@ -1717,17 +1461,9 @@ export default {
     grid-template-columns: 1fr;
   }
 
-  .activity-card,
   .warning-card {
     grid-column: 1;
-  }
-
-  .activity-card {
     grid-row: 2;
-  }
-
-  .warning-card {
-    grid-row: 3;
   }
 
   .action-buttons {
@@ -1736,8 +1472,8 @@ export default {
 }
 
 @media (max-width: 480px) {
-  .stat-grid {
-    grid-template-columns: 1fr;
+  .quick-actions-grid-compact {
+    grid-template-columns: repeat(2, 1fr);
   }
 
   .action-buttons {

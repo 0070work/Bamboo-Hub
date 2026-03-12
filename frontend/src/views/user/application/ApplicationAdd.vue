@@ -203,7 +203,7 @@ export default {
             } else {
               ElMessage.error(response.msg || '申请提交失败');
             }
-          } catch (error) {
+          } catch {
             ElMessage.error('申请提交失败');
           } finally {
             submitLoading.value = false;

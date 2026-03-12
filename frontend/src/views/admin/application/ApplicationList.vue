@@ -89,6 +89,7 @@
                   <el-option label="待审批" value="待审批"></el-option>
                   <el-option label="已批准" value="已批准"></el-option>
                   <el-option label="已拒绝" value="已拒绝"></el-option>
+                  <el-option label="已完成" value="已完成"></el-option>
                 </el-select>
               </el-form-item>
             </el-form>
@@ -150,7 +151,7 @@
                 <span>查看</span>
               </el-button>
               <el-button
-                v-if="scope.row.status === '待审批'"
+                v-if="scope.row.status === '待审批' || scope.row.status === 'pending'"
                 size="small"
                 type="primary"
                 link
@@ -320,10 +321,15 @@ export default {
     const getStatusTagType = (status) => {
       switch (status) {
         case '待审批':
-          return '';
+        case 'pending':
+          return 'warning';
         case '已批准':
+        case 'approved':
+        case '已完成':
+        case 'completed':
           return 'success';
         case '已拒绝':
+        case 'rejected':
           return 'danger';
         default:
           return 'info';
@@ -349,7 +355,7 @@ export default {
         } else {
           ElMessage.error(response.msg || '获取申请列表失败');
         }
-      } catch (error) {
+      } catch {
         ElMessage.error('获取申请列表失败');
       } finally {
         loading.value = false;
@@ -489,10 +495,16 @@ export default {
     // 提交审批
     const submitApproval = async () => {
       try {
+        // 将中文状态转换为后端期望的英文状态
+        const statusMap = {
+          已批准: 'approved',
+          已拒绝: 'rejected',
+        };
+
         const params = {
           id: approvalForm.id,
-          status: approvalForm.result,
-          comment: approvalForm.comment,
+          status: statusMap[approvalForm.result] || approvalForm.result,
+          remark: approvalForm.comment,
         };
 
         const response = await approveApplication(params);
@@ -503,7 +515,7 @@ export default {
         } else {
           ElMessage.error(response.msg || '审批失败');
         }
-      } catch (error) {
+      } catch {
         ElMessage.error('审批失败');
       }
     };

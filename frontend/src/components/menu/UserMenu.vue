@@ -4,6 +4,10 @@
     <el-icon><Collection /></el-icon>
     <span>材料查询</span>
   </el-menu-item>
+  <el-menu-item index="/user/inventory">
+    <el-icon><GoodsFilled /></el-icon>
+    <span>库存查询</span>
+  </el-menu-item>
   <el-menu-item index="/my-applications">
     <el-icon><Tickets /></el-icon>
     <span>耗材申请</span>
@@ -12,13 +16,14 @@
 
 <script>
 // 导入Element Plus图标组件
-import { Collection, Tickets } from '@element-plus/icons-vue';
+import { Collection, Tickets, GoodsFilled } from '@element-plus/icons-vue';
 
 export default {
   name: 'UserMenu',
   components: {
     Collection,
     Tickets,
+    GoodsFilled,
   },
 };
 </script>

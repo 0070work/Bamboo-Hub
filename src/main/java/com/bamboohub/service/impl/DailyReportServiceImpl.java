@@ -47,15 +47,15 @@ public class DailyReportServiceImpl implements DailyReportService {
         LocalDateTime startOfDay = date.atStartOfDay();
         LocalDateTime endOfDay = date.atTime(LocalTime.MAX);
 
-        // 统计入库和出库
+        // 统计入库和出库 - 使用新的类型值
         QueryWrapper<InventoryRecord> inboundQuery = new QueryWrapper<>();
-        inboundQuery.eq("type", "入库")
+        inboundQuery.in("type", "purchase", "return_in")
                   .ge("create_time", startOfDay)
                   .le("create_time", endOfDay)
                   .eq("is_deleted", 0);
 
         QueryWrapper<InventoryRecord> outboundQuery = new QueryWrapper<>();
-        outboundQuery.eq("type", "出库")
+        outboundQuery.in("type", "consume", "scrap")
                     .ge("create_time", startOfDay)
                     .le("create_time", endOfDay)
                     .eq("is_deleted", 0);
@@ -63,23 +63,31 @@ public class DailyReportServiceImpl implements DailyReportService {
         List<InventoryRecord> inboundRecords = inventoryRecordService.list(inboundQuery);
         List<InventoryRecord> outboundRecords = inventoryRecordService.list(outboundQuery);
 
-        report.setTotalInbound(inboundRecords.stream()
-            .mapToInt(InventoryRecord::getQuantity).sum());
-        report.setTotalOutbound(outboundRecords.stream()
-            .mapToInt(InventoryRecord::getQuantity).sum());
-        report.setTotalStockChange(report.getTotalInbound() - report.getTotalOutbound());
+        // 计算入库总量（BigDecimal 求和）
+        BigDecimal totalInbound = inboundRecords.stream()
+            .map(InventoryRecord::getQuantity)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        
+        // 计算出库总量（BigDecimal 求和）
+        BigDecimal totalOutbound = outboundRecords.stream()
+            .map(InventoryRecord::getQuantity)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        
+        report.setTotalInbound(totalInbound.intValue());
+        report.setTotalOutbound(totalOutbound.intValue());
+        report.setTotalStockChange(totalInbound.intValue() - totalOutbound.intValue());
 
         // 计算成本
         BigDecimal inboundCost = inboundRecords.stream()
             .map(record -> {
                 BigDecimal unitPrice = record.getUnitPrice() != null ? record.getUnitPrice() : BigDecimal.ZERO;
-                return unitPrice.multiply(new BigDecimal(record.getQuantity()));
+                return unitPrice.multiply(record.getQuantity());
             })
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         BigDecimal outboundCost = outboundRecords.stream()
             .map(record -> {
                 BigDecimal unitPrice = record.getUnitPrice() != null ? record.getUnitPrice() : BigDecimal.ZERO;
-                return unitPrice.multiply(new BigDecimal(record.getQuantity()));
+                return unitPrice.multiply(record.getQuantity());
             })
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
@@ -124,7 +132,7 @@ public class DailyReportServiceImpl implements DailyReportService {
             if (material != null) {
                 String materialName = material.getName();
                 materialUsage.put(materialName,
-                    materialUsage.getOrDefault(materialName, 0) + record.getQuantity());
+                    materialUsage.getOrDefault(materialName, 0) + record.getQuantity().intValue());
             }
         }
         report.setMaterialUsage(materialUsage);
@@ -137,7 +145,7 @@ public class DailyReportServiceImpl implements DailyReportService {
                 if (project != null) {
                     String projectName = project.getName();
                     projectUsage.put(projectName,
-                        projectUsage.getOrDefault(projectName, 0) + record.getQuantity());
+                        projectUsage.getOrDefault(projectName, 0) + record.getQuantity().intValue());
                 }
             }
         }
@@ -166,15 +174,15 @@ public class DailyReportServiceImpl implements DailyReportService {
         LocalDateTime startOfWeek = startDate.atStartOfDay();
         LocalDateTime endOfWeek = endDate.atTime(LocalTime.MAX);
 
-        // 统计入库和出库
+        // 统计入库和出库 - 使用新的类型值
         QueryWrapper<InventoryRecord> inboundQuery = new QueryWrapper<>();
-        inboundQuery.eq("type", "入库")
+        inboundQuery.in("type", "purchase", "return_in")
                   .ge("create_time", startOfWeek)
                   .le("create_time", endOfWeek)
                   .eq("is_deleted", 0);
 
         QueryWrapper<InventoryRecord> outboundQuery = new QueryWrapper<>();
-        outboundQuery.eq("type", "出库")
+        outboundQuery.in("type", "consume", "scrap")
                     .ge("create_time", startOfWeek)
                     .le("create_time", endOfWeek)
                     .eq("is_deleted", 0);
@@ -182,25 +190,33 @@ public class DailyReportServiceImpl implements DailyReportService {
         List<InventoryRecord> inboundRecords = inventoryRecordService.list(inboundQuery);
         List<InventoryRecord> outboundRecords = inventoryRecordService.list(outboundQuery);
 
-        weeklyReport.setTotalInbound(inboundRecords.stream()
-            .mapToInt(InventoryRecord::getQuantity).sum());
-        weeklyReport.setTotalOutbound(outboundRecords.stream()
-            .mapToInt(InventoryRecord::getQuantity).sum());
-        weeklyReport.setTotalStockChange(weeklyReport.getTotalInbound() - weeklyReport.getTotalOutbound());
+        // 计算入库总量（BigDecimal 求和）
+        BigDecimal totalInbound = inboundRecords.stream()
+            .map(InventoryRecord::getQuantity)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        
+        // 计算出库总量（BigDecimal 求和）
+        BigDecimal totalOutbound = outboundRecords.stream()
+            .map(InventoryRecord::getQuantity)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        
+        weeklyReport.setTotalInbound(totalInbound.intValue());
+        weeklyReport.setTotalOutbound(totalOutbound.intValue());
+        weeklyReport.setTotalStockChange(totalInbound.intValue() - totalOutbound.intValue());
 
         // 计算成本
-        java.math.BigDecimal inboundCost = inboundRecords.stream()
+        BigDecimal inboundCost = inboundRecords.stream()
             .map(record -> {
-                java.math.BigDecimal unitPrice = record.getUnitPrice() != null ? record.getUnitPrice() : java.math.BigDecimal.ZERO;
-                return unitPrice.multiply(new java.math.BigDecimal(record.getQuantity()));
+                BigDecimal unitPrice = record.getUnitPrice() != null ? record.getUnitPrice() : BigDecimal.ZERO;
+                return unitPrice.multiply(record.getQuantity());
             })
-            .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
-        java.math.BigDecimal outboundCost = outboundRecords.stream()
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal outboundCost = outboundRecords.stream()
             .map(record -> {
-                java.math.BigDecimal unitPrice = record.getUnitPrice() != null ? record.getUnitPrice() : java.math.BigDecimal.ZERO;
-                return unitPrice.multiply(new java.math.BigDecimal(record.getQuantity()));
+                BigDecimal unitPrice = record.getUnitPrice() != null ? record.getUnitPrice() : BigDecimal.ZERO;
+                return unitPrice.multiply(record.getQuantity());
             })
-            .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         weeklyReport.setTotalInboundCost(inboundCost);
         weeklyReport.setTotalOutboundCost(outboundCost);
@@ -246,7 +262,7 @@ public class DailyReportServiceImpl implements DailyReportService {
             if (material != null) {
                 String materialName = material.getName();
                 materialUsage.put(materialName,
-                    materialUsage.getOrDefault(materialName, 0) + record.getQuantity());
+                    materialUsage.getOrDefault(materialName, 0) + record.getQuantity().intValue());
             }
         }
         weeklyReport.setMaterialUsage(materialUsage);
@@ -259,7 +275,7 @@ public class DailyReportServiceImpl implements DailyReportService {
                 if (project != null) {
                     String projectName = project.getName();
                     projectUsage.put(projectName,
-                        projectUsage.getOrDefault(projectName, 0) + record.getQuantity());
+                        projectUsage.getOrDefault(projectName, 0) + record.getQuantity().intValue());
                 }
             }
         }

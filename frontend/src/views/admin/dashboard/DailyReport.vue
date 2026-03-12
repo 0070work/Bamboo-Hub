@@ -112,7 +112,7 @@
 
             <div class="stat-card">
               <div class="stat-icon">
-                <el-icon class="icon-lg"><CheckCircle /></el-icon>
+                <el-icon class="icon-lg"><CircleCheck /></el-icon>
               </div>
               <div class="stat-content">
                 <div class="stat-title">已批准</div>
@@ -192,7 +192,7 @@ import {
   TrendCharts,
   Money,
   Timer,
-  CheckCircle,
+  CircleCheck,
   Operation,
   Plus,
   Goods,
@@ -210,7 +210,7 @@ export default {
     TrendCharts,
     Money,
     Timer,
-    CheckCircle,
+    CircleCheck,
     Operation,
     Plus,
     Goods,
@@ -376,20 +376,21 @@ export default {
 /* 统计卡片样式 */
 .stat-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 20px;
-  margin-bottom: 32px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
 }
 
 .stat-card {
   background-color: var(--background-light);
   border-radius: var(--border-radius-lg);
-  padding: 24px;
+  padding: 20px;
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 16px;
   transition: var(--transition);
   box-shadow: var(--box-shadow-sm);
+  min-width: 0;
 }
 
 .stat-card:hover {
@@ -398,8 +399,8 @@ export default {
 }
 
 .stat-icon {
-  width: 60px;
-  height: 60px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   background-color: var(--primary-color-light);
   display: flex;
@@ -409,45 +410,56 @@ export default {
 }
 
 .stat-icon .icon-lg {
-  font-size: 28px;
+  font-size: 24px;
   color: var(--primary-color);
 }
 
 .stat-content {
   flex: 1;
+  min-width: 0;
 }
 
 .stat-title {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--text-secondary);
-  margin-bottom: 8px;
+  margin-bottom: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .stat-value {
-  font-size: 28px;
+  font-size: 24px;
   font-weight: 600;
   color: var(--text-primary);
   margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .stat-desc {
-  font-size: 12px;
+  font-size: 11px;
   color: var(--text-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* 表格区域样式 */
 .table-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-  gap: 24px;
-  margin-top: 32px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  margin-top: 24px;
 }
 
 .table-section {
   background-color: var(--background-light);
   border-radius: var(--border-radius-lg);
-  padding: 24px;
+  padding: 20px;
   box-shadow: var(--box-shadow-sm);
+  min-width: 0;
 }
 
 .table-header {
@@ -487,9 +499,16 @@ export default {
 }
 
 /* 响应式设计 */
+@media (max-width: 1400px) {
+  .stat-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+}
+
 @media (max-width: 1200px) {
   .stat-grid {
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    grid-template-columns: repeat(2, 1fr);
     gap: 16px;
   }
 
@@ -500,7 +519,7 @@ export default {
 }
 
 @media (max-width: 768px) {
-  .daily-report {
+  .weekly-report {
     padding: 16px;
   }
 
@@ -538,25 +557,25 @@ export default {
   }
 
   .stat-card {
-    padding: 20px;
-    gap: 16px;
+    padding: 16px;
+    gap: 12px;
   }
 
   .stat-icon {
-    width: 50px;
-    height: 50px;
+    width: 44px;
+    height: 44px;
   }
 
   .stat-icon .icon-lg {
-    font-size: 24px;
+    font-size: 22px;
   }
 
   .stat-value {
-    font-size: 24px;
+    font-size: 22px;
   }
 
   .table-section {
-    padding: 20px;
+    padding: 16px;
   }
 }
 </style>

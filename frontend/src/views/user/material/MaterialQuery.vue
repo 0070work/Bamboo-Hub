@@ -1,180 +1,175 @@
 <template>
   <div class="material-query">
-    <h1 class="page-title">
-      <el-icon><Search /></el-icon>
-      <span>材料查询</span>
-    </h1>
+    <!-- 顶部区域：页面标题 -->
+    <div class="header-section">
+      <h1 class="page-title">材料查询</h1>
+    </div>
 
-    <el-card class="modern-card">
-      <!-- 功能区 -->
-      <div class="function-section mb-24">
-        <div class="function-container">
+    <!-- 搜索与筛选区域 -->
+    <el-card class="filter-card" shadow="never">
+      <div class="filter-container">
+        <!-- 搜索框 -->
+        <div class="search-box">
           <el-input
             v-model="searchForm.keyword"
             placeholder="搜索材料名称、类型、颜色"
-            size="large"
-            class="search-input"
-            prefix-icon="Search"
-          />
-          <el-button type="primary" size="large" @click="handleSearch" class="search-button">
-            搜索
-          </el-button>
-          <el-button
-            type="primary"
-            size="large"
-            plain
-            class="filter-button"
-            @click="showAdvancedFilter = !showAdvancedFilter"
-            title="筛选"
+            size="default"
+            clearable
+            @keyup.enter="handleSearch"
+            @clear="handleSearch"
           >
+            <template #prefix>
+              <el-icon><Search /></el-icon>
+            </template>
+          </el-input>
+        </div>
+
+        <!-- 材料类型筛选 -->
+        <el-select
+          v-model="searchForm.type"
+          placeholder="材料类型"
+          size="default"
+          clearable
+          class="filter-select"
+        >
+          <el-option label="PLA" value="PLA" />
+          <el-option label="ABS" value="ABS" />
+          <el-option label="PETG" value="PETG" />
+          <el-option label="TPU" value="TPU" />
+        </el-select>
+
+        <!-- 颜色筛选 -->
+        <el-input
+          v-model="searchForm.color"
+          placeholder="颜色"
+          size="default"
+          clearable
+          class="filter-input"
+        />
+
+        <!-- 操作按钮 -->
+        <div class="filter-actions">
+          <el-button type="primary" size="default" @click="handleSearch" class="filter-btn">
             <el-icon><Filter /></el-icon>
+            <span>筛选</span>
           </el-button>
-          <el-button
-            type="primary"
-            size="large"
-            plain
-            class="reset-filter-button"
-            @click="resetFilter"
-            title="重置筛选"
-          >
+          <el-button size="default" @click="handleReset" class="reset-btn">
             <el-icon><Refresh /></el-icon>
+            <span>重置</span>
           </el-button>
         </div>
-
-        <!-- 右侧筛选面板 -->
-        <div class="filter-sidebar" :class="{ active: showAdvancedFilter }">
-          <div class="filter-sidebar-header">
-            <h3 class="filter-sidebar-title">筛选条件</h3>
-            <el-button
-              type="text"
-              size="small"
-              @click="showAdvancedFilter = false"
-              class="close-button"
-            >
-              <el-icon><Close /></el-icon>
-            </el-button>
-          </div>
-          <div class="filter-sidebar-content">
-            <el-form :model="searchForm" class="sidebar-filter-form">
-              <!-- 材料名称 -->
-              <el-form-item label="材料名称" class="sidebar-filter-item">
-                <el-input v-model="searchForm.name" placeholder="请输入材料名称" size="small" />
-              </el-form-item>
-
-              <!-- 材料类型 -->
-              <el-form-item label="材料类型" class="sidebar-filter-item">
-                <el-select
-                  v-model="searchForm.type"
-                  placeholder="请选择材料类型"
-                  clearable
-                  size="small"
-                >
-                  <el-option label="PLA" value="PLA"></el-option>
-                  <el-option label="ABS" value="ABS"></el-option>
-                  <el-option label="PETG" value="PETG"></el-option>
-                  <el-option label="TPU" value="TPU"></el-option>
-                </el-select>
-              </el-form-item>
-
-              <!-- 颜色 -->
-              <el-form-item label="颜色" class="sidebar-filter-item">
-                <el-input v-model="searchForm.color" placeholder="请输入颜色" size="small" />
-              </el-form-item>
-            </el-form>
-          </div>
-          <div class="filter-sidebar-footer">
-            <el-button size="small" @click="resetFilter" class="reset-filter-btn"
-              >重置筛选</el-button
-            >
-            <el-button type="primary" size="small" @click="applyFilter">应用筛选</el-button>
-          </div>
-        </div>
-
-        <!-- 遮罩层 -->
-        <div
-          v-if="showAdvancedFilter"
-          class="filter-overlay"
-          @click="showAdvancedFilter = false"
-        ></div>
       </div>
+    </el-card>
 
-      <!-- 操作按钮 -->
-      <div class="action-section mb-24 flex-between">
-        <div class="total-count">
-          共 <span class="text-primary">{{ total }}</span> 条记录
-        </div>
-      </div>
+    <!-- 核心数据展示区：表格 -->
+    <el-card class="data-card" shadow="never" v-loading="loading">
+      <el-table
+        :data="tableData"
+        style="width: 100%"
+        stripe
+        border
+        class="material-table"
+        empty-text="暂无数据"
+      >
+        <!-- ID列 -->
+        <el-table-column prop="id" label="ID" width="80" sortable />
 
-      <!-- 材料列表 -->
-      <el-table :data="tableData" style="width: 100%" v-loading="loading" class="modern-table">
-        <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="name" label="材料名称" min-width="150" />
-        <el-table-column prop="type" label="材料类型" width="100" />
-        <el-table-column prop="brand" label="品牌" width="120" />
-        <el-table-column prop="color" label="颜色" width="120" />
-        <el-table-column prop="stockQuantity" label="库存" width="80" />
-        <el-table-column prop="batchNumber" label="批次号" width="150" />
-        <el-table-column label="操作" width="120" fixed="right">
+        <!-- 材料名称列 -->
+        <el-table-column prop="name" label="材料名称" min-width="150" show-overflow-tooltip />
+
+        <!-- 类别列 -->
+        <el-table-column prop="type" label="材料类型" min-width="100">
           <template #default="scope">
-            <div class="table-actions gap-8">
+            <el-tag :type="getTypeTagType(scope.row.type)" size="small">
+              {{ scope.row.type }}
+            </el-tag>
+          </template>
+        </el-table-column>
+
+        <!-- 品牌列 -->
+        <el-table-column prop="brand" label="品牌" min-width="100" show-overflow-tooltip />
+
+        <!-- 颜色列 -->
+        <el-table-column prop="color" label="颜色" min-width="80" />
+
+        <!-- 固定操作列 -->
+        <el-table-column label="操作" width="100" fixed="right" align="center">
+          <template #default="scope">
+            <div class="action-links">
               <el-button
-                size="small"
                 type="primary"
-                link
+                plain
+                size="small"
                 @click="handleView(scope.row)"
-                class="view-button"
+                class="view-link"
               >
-                <el-icon><View /></el-icon>
-                <span>查看</span>
+                查看
               </el-button>
             </div>
           </template>
         </el-table-column>
       </el-table>
 
-      <!-- 分页 -->
-      <div class="pagination-container">
-        <el-pagination
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-          :current-page="currentPage"
-          :page-sizes="[10, 20, 50, 100]"
-          :page-size="pageSize"
-          layout="total, sizes, prev, pager, next, jumper"
-          :total="total"
-          class="modern-pagination"
-        >
-        </el-pagination>
-      </div>
+      <!-- 空状态 -->
+      <el-empty
+        v-if="tableData.length === 0 && !loading"
+        description="暂无数据"
+        class="empty-state"
+      />
     </el-card>
+
+    <!-- 底部分页栏 -->
+    <div class="pagination-section">
+      <div class="pagination-left">
+        <span class="total-text"
+          >共 <span class="total-number">{{ total }}</span> 条</span
+        >
+      </div>
+      <el-pagination
+        v-model:current-page="currentPage"
+        v-model:page-size="pageSize"
+        :page-sizes="[10, 20, 50, 100]"
+        :total="total"
+        layout="sizes, prev, pager, next, jumper"
+        @size-change="handleSizeChange"
+        @current-change="handleCurrentChange"
+        class="material-pagination"
+      />
+    </div>
   </div>
 </template>
 
 <script>
 import { ref, reactive, onMounted } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
+import { Search, Filter, Refresh } from '@element-plus/icons-vue';
 import { getMaterialStockList } from '@/api/material';
 
 export default {
   name: 'MaterialQuery',
+  components: {
+    Search,
+    Filter,
+    Refresh,
+  },
   setup() {
+    // 加载状态
+    const loading = ref(false);
+
     // 表格数据
     const tableData = ref([]);
-    const loading = ref(false);
-    const currentPage = ref(1);
-    const pageSize = ref(10);
-    const total = ref(0);
 
     // 搜索表单
     const searchForm = reactive({
       keyword: '',
-      name: '',
       type: '',
       color: '',
     });
 
-    // 筛选面板
-    const showAdvancedFilter = ref(false);
+    // 分页
+    const currentPage = ref(1);
+    const pageSize = ref(10);
+    const total = ref(0);
 
     // 获取材料列表
     const fetchMaterialList = async () => {
@@ -184,6 +179,8 @@ export default {
           page: currentPage.value,
           limit: pageSize.value,
           keyword: searchForm.keyword || undefined,
+          type: searchForm.type || undefined,
+          color: searchForm.color || undefined,
         };
 
         const response = await getMaterialStockList(params);
@@ -193,41 +190,24 @@ export default {
         } else {
           ElMessage.error(response.msg || '获取材料列表失败');
         }
-      } catch (error) {
+      } catch {
         ElMessage.error('获取材料列表失败');
       } finally {
         loading.value = false;
       }
     };
 
-    // 处理搜索
+    // 搜索
     const handleSearch = () => {
       currentPage.value = 1;
       fetchMaterialList();
     };
 
-    // 重置搜索
+    // 重置
     const handleReset = () => {
       searchForm.keyword = '';
-      searchForm.name = '';
       searchForm.type = '';
       searchForm.color = '';
-      currentPage.value = 1;
-      fetchMaterialList();
-    };
-
-    // 重置筛选
-    const resetFilter = () => {
-      searchForm.name = '';
-      searchForm.type = '';
-      searchForm.color = '';
-      currentPage.value = 1;
-      fetchMaterialList();
-    };
-
-    // 应用筛选
-    const applyFilter = () => {
-      showAdvancedFilter.value = false;
       currentPage.value = 1;
       fetchMaterialList();
     };
@@ -242,10 +222,6 @@ export default {
         <strong>重量：</strong>${row.weight ? row.weight + ' kg' : '无'}<br/>
         <strong>直径：</strong>${row.diameter ? row.diameter + ' mm' : '无'}<br/>
         <strong>熔点：</strong>${row.meltingPoint ? row.meltingPoint + ' °C' : '无'}<br/>
-        <strong>库存：</strong>${row.stockQuantity !== undefined ? row.stockQuantity : '无'}<br/>
-        <strong>批次号：</strong>${row.batchNumber || '无'}<br/>
-        <strong>生产日期：</strong>${row.productionDate || '无'}<br/>
-        <strong>有效期：</strong>${row.expiryDate || '无'}<br/>
         <strong>描述：</strong>${row.description || '无'}`,
         '材料详情',
         {
@@ -255,7 +231,7 @@ export default {
       );
     };
 
-    // 分页相关
+    // 分页
     const handleSizeChange = (val) => {
       pageSize.value = val;
       currentPage.value = 1;
@@ -267,26 +243,34 @@ export default {
       fetchMaterialList();
     };
 
-    // 初始化加载
+    // 获取类型标签样式
+    const getTypeTagType = (type) => {
+      const typeMap = {
+        PLA: 'success',
+        ABS: 'warning',
+        PETG: 'primary',
+        TPU: 'info',
+      };
+      return typeMap[type] || 'info';
+    };
+
     onMounted(() => {
       fetchMaterialList();
     });
 
     return {
-      tableData,
       loading,
+      tableData,
+      searchForm,
       currentPage,
       pageSize,
       total,
-      searchForm,
-      showAdvancedFilter,
       handleSearch,
       handleReset,
-      resetFilter,
-      applyFilter,
       handleView,
       handleSizeChange,
       handleCurrentChange,
+      getTypeTagType,
     };
   },
 };
@@ -294,343 +278,182 @@ export default {
 
 <style scoped>
 .material-query {
-  background-color: var(--bg-color);
-  padding: var(--page-padding);
+  padding: 20px;
+  background-color: #fffbeb;
   min-height: 100vh;
 }
 
+/* 顶部区域 */
+.header-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding: 0 4px;
+}
+
 .page-title {
+  font-size: 24px;
+  font-weight: 600;
+  color: #303133;
+  margin: 0;
+}
+
+/* 筛选卡片 */
+.filter-card {
+  margin-bottom: 20px;
+  border-radius: 8px;
+}
+
+.filter-container {
   display: flex;
   align-items: center;
-  gap: var(--spacing-sm);
-  font-size: var(--text-xl);
-  font-weight: var(--font-bold);
-  color: var(--text-primary);
-  margin-bottom: var(--spacing-lg);
-  padding-bottom: var(--spacing-md);
-  border-bottom: 1px solid var(--border-color);
+  gap: 8px;
+  flex-wrap: nowrap;
+  justify-content: space-between;
 }
 
-.modern-card {
-  border-radius: var(--border-radius-lg);
-  box-shadow: var(--box-shadow-sm);
-  border: none;
-  overflow: hidden;
-  transition: var(--transition-all);
+.search-box {
+  flex: 1;
+  min-width: 200px;
+  max-width: 280px;
 }
 
-.modern-card:hover {
-  box-shadow: var(--box-shadow-md);
+.filter-select {
+  width: 120px;
 }
 
-.function-section {
-  background-color: var(--bg-card);
-  padding: var(--spacing-lg);
-  border-radius: var(--border-radius-md);
-  margin-bottom: var(--spacing-lg);
+.filter-input {
+  width: 120px;
 }
 
-.function-container {
+.filter-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.filter-btn,
+.reset-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* 数据卡片 */
+.data-card {
+  border-radius: 8px;
   margin-bottom: 16px;
-  flex-wrap: wrap;
+  min-height: 400px;
 }
 
-/* 移除所有按钮的左右边距，统一使用gap控制间距 */
-.search-button,
-.filter-button,
-.reset-filter-button {
-  margin-left: 0;
-  margin-right: 0;
+/* 表格样式 */
+.material-table {
+  width: 100%;
+}
+
+.action-links {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.view-link {
+  font-weight: 500;
+}
+
+/* 空状态 */
+.empty-state {
+  padding: 60px 0;
+}
+
+/* 分页栏 */
+.pagination-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 4px;
+  background-color: #fff;
+  border-radius: 8px;
+}
+
+.pagination-left {
+  font-size: 14px;
+  color: #606266;
+  margin-left: 1rem;
+}
+
+.total-number {
+  color: #409eff;
+  font-weight: 600;
 }
 
 /* 响应式设计 */
 @media (max-width: 1200px) {
-  .function-container {
+  .filter-container {
     flex-direction: column;
     align-items: stretch;
-    gap: 10px;
   }
 
-  .search-input {
+  .search-box {
+    width: 100%;
+    max-width: none;
+  }
+
+  .filter-select,
+  .filter-input {
     width: 100%;
   }
-
-  .search-button,
-  .filter-button,
-  .reset-filter-button {
-    margin-top: 0;
-  }
 }
 
-.search-input {
-  width: 50%;
-  min-width: 300px;
-  border-radius: var(--border-radius-md) 0 0 var(--border-radius-md);
-}
-
-.search-input .el-input__inner:focus {
-  border-color: var(--primary-color);
-  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.1);
-}
-
-.search-button {
-  border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0;
-  box-shadow: none;
-}
-
-.filter-button {
-  border-radius: var(--border-radius-md);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 40px;
-  box-shadow: none;
-}
-
-.reset-filter-button {
-  border-radius: var(--border-radius-md);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 40px;
-  box-shadow: none;
-  background-color: var(--danger-color) !important;
-  border-color: var(--danger-color) !important;
-  color: white !important;
-}
-
-.reset-filter-button:hover {
-  background-color: var(--danger-hover) !important;
-  border-color: var(--danger-hover) !important;
-  color: white !important;
-}
-
-/* 统一所有按钮的基础样式 */
-.search-button,
-.filter-button,
-.reset-filter-button {
-  transition: all 0.3s ease;
-}
-
-.search-button:hover,
-.filter-button:hover,
-.reset-filter-button:hover {
-  transform: translateY(-1px);
-}
-
-.filter-button:hover,
-.reset-filter-button:hover {
-  border-color: var(--primary-color);
-  color: var(--primary-color);
-}
-
-/* 右侧筛选面板 */
-.filter-sidebar {
-  position: fixed;
-  top: 0;
-  right: -300px;
-  width: 300px;
-  height: 100vh;
-  background-color: #ffffff;
-  border-left: 1px solid #ebeef5;
-  box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
-  transition: right 0.3s ease;
-  z-index: 10000;
-  display: flex;
-  flex-direction: column;
-}
-
-.filter-sidebar.active {
-  right: 0;
-}
-
-.filter-sidebar-header {
-  padding: 20px;
-  border-bottom: 1px solid #ebeef5;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background-color: #f5f7fa;
-}
-
-.filter-sidebar-title {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 500;
-  color: #303133;
-}
-
-.close-button {
-  padding: 4px;
-  margin-right: -8px;
-}
-
-.filter-sidebar-content {
-  padding: 20px;
-  flex: 1;
-  overflow-y: auto;
-}
-
-.sidebar-filter-form {
-  width: 100%;
-}
-
-.sidebar-filter-item {
-  margin-bottom: 16px;
-}
-
-.filter-sidebar-footer {
-  padding: 20px;
-  border-top: 1px solid #ebeef5;
-  display: flex;
-  gap: 10px;
-  justify-content: space-between;
-  background-color: #f5f7fa;
-}
-
-.filter-sidebar-footer .el-button {
-  width: 120px;
-  height: 36px;
-  font-size: 14px;
-}
-
-.filter-sidebar-footer .reset-filter-btn {
-  background-color: var(--danger-color) !important;
-  border-color: var(--danger-color) !important;
-  color: white !important;
-}
-
-.filter-sidebar-footer .reset-filter-btn:hover {
-  background-color: var(--danger-hover) !important;
-  border-color: var(--danger-hover) !important;
-  color: white !important;
-}
-
-/* 遮罩层 */
-.filter-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(0, 0, 0, 0.3);
-  z-index: 9999;
-  transition: opacity 0.3s ease;
-}
-
-/* 响应式设计 */
-@media (max-width: 768px) {
-  .filter-sidebar {
-    width: 280px;
-    right: -280px;
-  }
-}
-
-/* 确保主内容区域不会被侧边栏遮挡 */
-.modern-card {
-  position: relative;
-  z-index: 1;
-}
-
-.action-section {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: var(--spacing-lg);
-  padding: 0 var(--spacing-lg);
-}
-
-.total-count {
-  font-size: var(--text-sm);
-  color: var(--text-secondary);
-}
-
-.total-count .text-primary {
-  color: var(--primary-color);
-  font-weight: var(--font-semibold);
-}
-
-.table-actions {
-  display: flex;
-  gap: var(--spacing-xs);
-}
-
-.gap-8 {
-  gap: 8px;
-}
-
-.view-button {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  transition: var(--transition-all);
-  border-radius: var(--border-radius-md);
-  padding: 6px 12px;
-  font-size: 14px;
-}
-
-.view-button:hover {
-  color: var(--primary-color);
-}
-
-/* 表格容器样式，添加滚动条 */
-.el-table {
-  max-height: 600px;
-  overflow-y: auto;
-}
-
-.pagination-container {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  margin-top: var(--spacing-lg);
-  padding: var(--spacing-lg);
-  background-color: var(--bg-card);
-  border-top: 1px solid var(--border-color);
-}
-
-.modern-pagination {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-}
-
-.status-tag {
-  padding: 4px 8px;
-  font-size: 12px;
-  border-radius: 100px;
-}
-
-/* 响应式设计 */
 @media (max-width: 768px) {
   .material-query {
-    padding: 16px;
+    padding: 12px;
   }
 
-  .function-section {
-    padding: 16px;
-  }
-
-  .action-section {
+  .header-section {
     flex-direction: column;
+    gap: 12px;
     align-items: stretch;
-    gap: 16px;
   }
 
-  .table-actions {
+  .pagination-section {
     flex-direction: column;
-    gap: 4px;
+    gap: 12px;
   }
 
-  .view-button {
-    justify-content: center;
+  .data-card .el-table {
+    font-size: 12px;
   }
 
-  .pagination-container {
-    justify-content: center;
+  .data-card .el-table .cell {
+    padding: 4px 8px;
+    line-height: 1.4;
   }
+
+  .data-card .el-button--small {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+}
+
+/* 表格单元格文本溢出处理 */
+.data-card .el-table .cell {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 操作列按钮间距优化 */
+.action-links {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  flex-wrap: nowrap;
+}
+
+.action-links .el-button {
+  padding: 4px 8px;
 }
 </style>

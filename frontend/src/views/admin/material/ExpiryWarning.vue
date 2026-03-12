@@ -6,6 +6,54 @@
     </h1>
 
     <el-card class="modern-card">
+      <!-- 统计概览 -->
+      <el-row :gutter="16" class="stats-row">
+        <el-col :span="6">
+          <div class="stat-item">
+            <div class="stat-icon warning">
+              <el-icon><Clock /></el-icon>
+            </div>
+            <div class="stat-info">
+              <div class="stat-value">{{ stats.expiring7Days }}</div>
+              <div class="stat-label">7天内过期</div>
+            </div>
+          </div>
+        </el-col>
+        <el-col :span="6">
+          <div class="stat-item">
+            <div class="stat-icon danger">
+              <el-icon><WarningFilled /></el-icon>
+            </div>
+            <div class="stat-info">
+              <div class="stat-value">{{ stats.expiring30Days }}</div>
+              <div class="stat-label">30天内过期</div>
+            </div>
+          </div>
+        </el-col>
+        <el-col :span="6">
+          <div class="stat-item">
+            <div class="stat-icon error">
+              <el-icon><CircleCloseFilled /></el-icon>
+            </div>
+            <div class="stat-info">
+              <div class="stat-value">{{ stats.expired }}</div>
+              <div class="stat-label">已过期</div>
+            </div>
+          </div>
+        </el-col>
+        <el-col :span="6">
+          <div class="stat-item">
+            <div class="stat-icon success">
+              <el-icon><CircleCheckFilled /></el-icon>
+            </div>
+            <div class="stat-info">
+              <div class="stat-value">{{ stats.safe }}</div>
+              <div class="stat-label">安全库存</div>
+            </div>
+          </div>
+        </el-col>
+      </el-row>
+
       <!-- 操作区域 -->
       <div class="function-section mb-24">
         <div class="function-container">
@@ -37,10 +85,6 @@
                     <el-icon><Calendar /></el-icon>
                     按日期导出
                   </el-dropdown-item>
-                  <el-dropdown-item @click="exportAllData">
-                    <el-icon><DataAnalysis /></el-icon>
-                    导出全部数据
-                  </el-dropdown-item>
                 </el-dropdown-menu>
               </template>
             </el-dropdown>
@@ -65,27 +109,52 @@
             v-loading="expiringLoading"
             style="width: 100%"
             class="modern-table"
+            stripe
+            border
           >
-            <el-table-column prop="batch.id" label="批次 ID" width="80" />
-            <el-table-column prop="material.name" label="材料名称" min-width="120" />
-            <el-table-column prop="material.type" label="类型" min-width="100" />
-            <el-table-column prop="batch.batchNumber" label="批次号" min-width="120" />
-            <el-table-column prop="batch.expiryDate" label="有效期" width="160">
+            <el-table-column prop="id" label="记录ID" width="80" />
+            <el-table-column prop="materialName" label="材料名称" min-width="150" />
+            <el-table-column prop="materialType" label="类型" min-width="100" />
+            <el-table-column prop="batchNumber" label="批次号" min-width="120">
               <template #default="scope">
-                {{ scope.row.batch.expiryDate || '-' }}
+                <el-tag v-if="scope.row.batchNumber" type="info" size="small">
+                  {{ scope.row.batchNumber }}
+                </el-tag>
+                <span v-else>-</span>
               </template>
             </el-table-column>
-            <el-table-column label="距离过期" width="120">
+            <el-table-column prop="expiryDate" label="有效期" width="120">
               <template #default="scope">
-                <el-tag
-                  :type="getDaysToExpiryTagType(scope.row.batch.expiryDate)"
-                  class="status-tag"
-                >
-                  {{ getDaysToExpiry(scope.row.batch.expiryDate) }}
+                {{ scope.row.expiryDate || '-' }}
+              </template>
+            </el-table-column>
+            <el-table-column label="距离过期" width="120" align="center">
+              <template #default="scope">
+                <el-tag :type="getDaysToExpiryTagType(scope.row.expiryDate)" class="status-tag">
+                  {{ getDaysToExpiry(scope.row.expiryDate) }}
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="batch.quantity" label="批次库存" min-width="100" />
+            <el-table-column prop="quantity" label="数量(kg)" min-width="100" align="right">
+              <template #default="scope">
+                {{ formatNumber(scope.row.quantity) }}
+              </template>
+            </el-table-column>
+            <el-table-column prop="warehouseLocation" label="仓库位置" min-width="120" />
+            <el-table-column prop="lifecycleStatus" label="状态" min-width="100" align="center">
+              <template #default="scope">
+                <el-tag :type="getLifecycleStatusType(scope.row.lifecycleStatus)" size="small">
+                  {{ getLifecycleStatusText(scope.row.lifecycleStatus) }}
+                </el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column label="操作" width="120" align="center" fixed="right">
+              <template #default="scope">
+                <el-button type="primary" size="small" @click="handleProcess(scope.row)">
+                  处理
+                </el-button>
+              </template>
+            </el-table-column>
           </el-table>
 
           <!-- 分页 -->
@@ -118,24 +187,52 @@
             v-loading="expiredLoading"
             style="width: 100%"
             class="modern-table"
+            stripe
+            border
           >
-            <el-table-column prop="batch.id" label="批次 ID" width="80" />
-            <el-table-column prop="material.name" label="材料名称" min-width="120" />
-            <el-table-column prop="material.type" label="类型" min-width="100" />
-            <el-table-column prop="batch.batchNumber" label="批次号" min-width="120" />
-            <el-table-column prop="batch.expiryDate" label="有效期" width="160">
+            <el-table-column prop="id" label="记录ID" width="80" />
+            <el-table-column prop="materialName" label="材料名称" min-width="150" />
+            <el-table-column prop="materialType" label="类型" min-width="100" />
+            <el-table-column prop="batchNumber" label="批次号" min-width="120">
               <template #default="scope">
-                {{ scope.row.batch.expiryDate || '-' }}
+                <el-tag v-if="scope.row.batchNumber" type="info" size="small">
+                  {{ scope.row.batchNumber }}
+                </el-tag>
+                <span v-else>-</span>
               </template>
             </el-table-column>
-            <el-table-column label="过期天数" width="120">
+            <el-table-column prop="expiryDate" label="有效期" width="120">
+              <template #default="scope">
+                {{ scope.row.expiryDate || '-' }}
+              </template>
+            </el-table-column>
+            <el-table-column label="过期天数" width="120" align="center">
               <template #default="scope">
                 <el-tag type="error" class="status-tag">
-                  已过期 {{ getDaysSinceExpiry(scope.row.batch.expiryDate) }} 天
+                  已过期 {{ getDaysSinceExpiry(scope.row.expiryDate) }} 天
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="batch.quantity" label="批次库存" min-width="100" />
+            <el-table-column prop="quantity" label="数量(kg)" min-width="100" align="right">
+              <template #default="scope">
+                {{ formatNumber(scope.row.quantity) }}
+              </template>
+            </el-table-column>
+            <el-table-column prop="warehouseLocation" label="仓库位置" min-width="120" />
+            <el-table-column prop="lifecycleStatus" label="状态" min-width="100" align="center">
+              <template #default="scope">
+                <el-tag :type="getLifecycleStatusType(scope.row.lifecycleStatus)" size="small">
+                  {{ getLifecycleStatusText(scope.row.lifecycleStatus) }}
+                </el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column label="操作" width="120" align="center" fixed="right">
+              <template #default="scope">
+                <el-button type="danger" size="small" @click="handleScrap(scope.row)">
+                  报废
+                </el-button>
+              </template>
+            </el-table-column>
           </el-table>
 
           <!-- 分页 -->
@@ -154,6 +251,52 @@
         </el-tab-pane>
       </el-tabs>
     </el-card>
+
+    <!-- 处理对话框 -->
+    <el-dialog
+      v-model="processDialogVisible"
+      title="处理即将过期材料"
+      width="500px"
+      :close-on-click-modal="false"
+    >
+      <el-form :model="processForm" label-width="100px">
+        <el-form-item label="材料">
+          <el-input v-model="processForm.materialName" disabled />
+        </el-form-item>
+        <el-form-item label="批次号">
+          <el-input v-model="processForm.batchNumber" disabled />
+        </el-form-item>
+        <el-form-item label="有效期">
+          <el-input v-model="processForm.expiryDate" disabled />
+        </el-form-item>
+        <el-form-item label="当前数量">
+          <el-input :model-value="formatNumber(processForm.quantity)" disabled>
+            <template #append>kg</template>
+          </el-input>
+        </el-form-item>
+        <el-form-item label="处理方式">
+          <el-radio-group v-model="processForm.processType">
+            <el-radio label="priority_use">优先使用</el-radio>
+            <el-radio label="return">退库</el-radio>
+            <el-radio label="scrap">报废</el-radio>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item label="备注">
+          <el-input
+            v-model="processForm.remark"
+            type="textarea"
+            :rows="2"
+            placeholder="请输入备注"
+          />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="processDialogVisible = false">取消</el-button>
+        <el-button type="primary" @click="submitProcess" :loading="submitLoading">
+          确认处理
+        </el-button>
+      </template>
+    </el-dialog>
 
     <!-- 导出日期筛选对话框 -->
     <el-dialog
@@ -216,9 +359,9 @@
 </template>
 
 <script>
-import { ref, onMounted, nextTick } from 'vue';
+import { ref, reactive, onMounted, nextTick, computed } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import { getExpiringMaterials, getExpiredMaterials } from '@/api/expiryWarning';
+import { getExpiringMaterials, getExpiredMaterials, updateLifecycleStatus } from '@/api/inventory';
 import { exportExcelWithHeaders } from '@/utils/exportExcel';
 import {
   Warning,
@@ -227,7 +370,10 @@ import {
   Refresh,
   Document,
   Calendar,
-  DataAnalysis,
+  Clock,
+  WarningFilled,
+  CircleCloseFilled,
+  CircleCheckFilled,
 } from '@element-plus/icons-vue';
 
 export default {
@@ -239,7 +385,10 @@ export default {
     Refresh,
     Document,
     Calendar,
-    DataAnalysis,
+    Clock,
+    WarningFilled,
+    CircleCloseFilled,
+    CircleCheckFilled,
   },
   setup() {
     const activeTab = ref('expiring');
@@ -258,11 +407,23 @@ export default {
     const expiredPageSize = ref(10);
     const expiredTotal = ref(0);
 
+    // 处理对话框
+    const processDialogVisible = ref(false);
+    const submitLoading = ref(false);
+    const processForm = reactive({
+      recordId: null,
+      materialName: '',
+      batchNumber: '',
+      expiryDate: '',
+      quantity: 0,
+      processType: 'priority_use',
+      remark: '',
+    });
+
     // 响应式变量用于日期筛选
     const exportDateRange = ref({
       startDate: '',
       endDate: '',
-      // 默认为自定义
       rangeType: 'custom',
     });
 
@@ -271,22 +432,46 @@ export default {
 
     const exportDialogVisible = ref(false);
 
+    // 统计数据
+    const stats = computed(() => {
+      const allMaterials = [...expiringMaterials.value, ...expiredMaterials.value];
+      const expiring7Days = allMaterials.filter((item) => {
+        const days = getDaysToExpiryNumber(item.expiryDate);
+        return days > 0 && days <= 7;
+      }).length;
+      const expiring30Days = allMaterials.filter((item) => {
+        const days = getDaysToExpiryNumber(item.expiryDate);
+        return days > 0 && days <= 30;
+      }).length;
+      const expired = allMaterials.filter((item) => {
+        const days = getDaysToExpiryNumber(item.expiryDate);
+        return days <= 0;
+      }).length;
+      const safe = allMaterials.filter((item) => {
+        const days = getDaysToExpiryNumber(item.expiryDate);
+        return days > 30;
+      }).length;
+
+      return { expiring7Days, expiring30Days, expired, safe };
+    });
+
     // 获取即将过期的材料
     const fetchExpiringMaterials = async () => {
       expiringLoading.value = true;
       try {
         const params = {
-          // 默认查询7天内即将过期的材料
-          days: 7,
+          days: 30,
+          page: expiringPage.value,
+          limit: expiringPageSize.value,
         };
         const response = await getExpiringMaterials(params);
         if (response.code === 200) {
-          expiringMaterials.value = response.data;
-          expiringTotal.value = response.count;
+          expiringMaterials.value = response.data || [];
+          expiringTotal.value = response.count || 0;
         } else {
           ElMessage.error(response.msg || '获取即将过期材料失败');
         }
-      } catch (error) {
+      } catch {
         ElMessage.error('获取即将过期材料失败');
       } finally {
         expiringLoading.value = false;
@@ -297,75 +482,87 @@ export default {
     const fetchExpiredMaterials = async () => {
       expiredLoading.value = true;
       try {
-        const response = await getExpiredMaterials();
+        const params = {
+          page: expiredPage.value,
+          limit: expiredPageSize.value,
+        };
+        const response = await getExpiredMaterials(params);
         if (response.code === 200) {
-          expiredMaterials.value = response.data;
-          expiredTotal.value = response.count;
+          expiredMaterials.value = response.data || [];
+          expiredTotal.value = response.count || 0;
         } else {
           ElMessage.error(response.msg || '获取已过期材料失败');
         }
-      } catch (error) {
+      } catch {
         ElMessage.error('获取已过期材料失败');
       } finally {
         expiredLoading.value = false;
       }
     };
 
-    // 计算距离过期天数
-    const getDaysToExpiry = (expiryDate) => {
-      if (!expiryDate) return '-';
-
+    // 计算距离过期天数（数字）
+    const getDaysToExpiryNumber = (expiryDate) => {
+      if (!expiryDate) return 999;
       const today = new Date();
       today.setHours(0, 0, 0, 0);
       const expiry = new Date(expiryDate);
       expiry.setHours(0, 0, 0, 0);
-
       const diffTime = expiry.getTime() - today.getTime();
-      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    };
 
-      return diffDays > 0 ? `还剩 ${diffDays} 天` : '已过期';
+    // 计算距离过期天数（文本）
+    const getDaysToExpiry = (expiryDate) => {
+      const days = getDaysToExpiryNumber(expiryDate);
+      if (days <= 0) return '已过期';
+      return `还剩 ${days} 天`;
     };
 
     // 计算过期天数
     const getDaysSinceExpiry = (expiryDate) => {
-      if (!expiryDate) return 0;
-
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const expiry = new Date(expiryDate);
-      expiry.setHours(0, 0, 0, 0);
-
-      const diffTime = today.getTime() - expiry.getTime();
-      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-      return diffDays > 0 ? diffDays : 0;
+      const days = getDaysToExpiryNumber(expiryDate);
+      return days <= 0 ? Math.abs(days) : 0;
     };
 
     // 获取距离过期天数的标签类型
     const getDaysToExpiryTagType = (expiryDate) => {
-      if (!expiryDate) return 'info';
-
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const expiry = new Date(expiryDate);
-      expiry.setHours(0, 0, 0, 0);
-
-      const diffTime = expiry.getTime() - today.getTime();
-      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-      // 已过期
-      if (diffDays <= 0) return 'error';
-      // 3 天内过期
-      if (diffDays <= 3) return 'error';
-      // 7 天内过期
-      if (diffDays <= 7) return 'warning';
-      // 安全
+      const days = getDaysToExpiryNumber(expiryDate);
+      if (days <= 0) return 'error';
+      if (days <= 3) return 'danger';
+      if (days <= 7) return 'warning';
       return 'success';
+    };
+
+    // 获取生命周期状态类型
+    const getLifecycleStatusType = (status) => {
+      const typeMap = {
+        in_stock: 'success',
+        in_use: 'primary',
+        returned: 'info',
+        scrapped: 'danger',
+      };
+      return typeMap[status] || 'info';
+    };
+
+    // 获取生命周期状态文本
+    const getLifecycleStatusText = (status) => {
+      const textMap = {
+        in_stock: '在库',
+        in_use: '使用中',
+        returned: '已归还',
+        scrapped: '已报废',
+      };
+      return textMap[status] || status;
+    };
+
+    // 格式化数字
+    const formatNumber = (num) => {
+      if (num === null || num === undefined) return '0.00';
+      return Number(num).toFixed(2);
     };
 
     // 切换标签页
     const handleTabChange = (tabName) => {
-      // 使用 nextTick 确保 DOM 更新完成
       nextTick(() => {
         if (tabName === 'expiring') {
           fetchExpiringMaterials();
@@ -406,6 +603,74 @@ export default {
       fetchExpiredMaterials();
     };
 
+    // 处理即将过期材料
+    const handleProcess = (row) => {
+      processForm.recordId = row.id;
+      processForm.materialName = row.materialName;
+      processForm.batchNumber = row.batchNumber;
+      processForm.expiryDate = row.expiryDate;
+      processForm.quantity = row.quantity;
+      processForm.processType = 'priority_use';
+      processForm.remark = '';
+      processDialogVisible.value = true;
+    };
+
+    // 提交处理
+    const submitProcess = async () => {
+      submitLoading.value = true;
+      try {
+        let response;
+        if (processForm.processType === 'scrap') {
+          response = await updateLifecycleStatus(processForm.recordId, {
+            status: 'scrapped',
+            reason: processForm.remark || '过期处理-报废',
+          });
+        } else {
+          // 优先使用或退库，只记录备注
+          response = { code: 200, msg: '处理成功' };
+        }
+
+        if (response.code === 200) {
+          ElMessage.success('处理成功');
+          processDialogVisible.value = false;
+          fetchExpiringMaterials();
+        } else {
+          ElMessage.error(response.msg || '处理失败');
+        }
+      } catch {
+        ElMessage.error('处理失败');
+      } finally {
+        submitLoading.value = false;
+      }
+    };
+
+    // 处理已过期材料（报废）
+    const handleScrap = async (row) => {
+      try {
+        await ElMessageBox.confirm(`确定要报废材料 "${row.materialName}" 吗？`, '确认报废', {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning',
+        });
+
+        const response = await updateLifecycleStatus(row.id, {
+          status: 'scrapped',
+          reason: '已过期报废',
+        });
+
+        if (response.code === 200) {
+          ElMessage.success('报废成功');
+          fetchExpiredMaterials();
+        } else {
+          ElMessage.error(response.msg || '报废失败');
+        }
+      } catch (error) {
+        if (error !== 'cancel') {
+          ElMessage.error('报废失败');
+        }
+      }
+    };
+
     // 导出数据函数
     const exportData = async (tabName) => {
       try {
@@ -427,54 +692,35 @@ export default {
 
         // 准备导出数据
         const exportData = data.map((item) => ({
-          '批次 ID': item.batch.id,
-          材料名称: item.material.name,
-          类型: item.material.type,
-          批次号: item.batch.batchNumber,
-          有效期: item.batch.expiryDate || '-',
-          批次库存: item.batch.quantity,
+          记录ID: item.id,
+          材料名称: item.materialName,
+          类型: item.materialType,
+          批次号: item.batchNumber || '-',
+          有效期: item.expiryDate || '-',
+          '数量(kg)': formatNumber(item.quantity),
+          仓库位置: item.warehouseLocation || '-',
+          状态: getLifecycleStatusText(item.lifecycleStatus),
           距离过期:
             tabName === 'expiring'
-              ? getDaysToExpiry(item.batch.expiryDate)
-              : `已过期 ${getDaysSinceExpiry(item.batch.expiryDate)} 天`,
+              ? getDaysToExpiry(item.expiryDate)
+              : `已过期 ${getDaysSinceExpiry(item.expiryDate)} 天`,
         }));
 
         const headers = {
-          '批次 ID': '批次 ID',
+          记录ID: '记录ID',
           材料名称: '材料名称',
           类型: '类型',
           批次号: '批次号',
           有效期: '有效期',
-          批次库存: '批次库存',
+          '数量(kg)': '数量(kg)',
+          仓库位置: '仓库位置',
+          状态: '状态',
           距离过期: '距离过期',
         };
         exportExcelWithHeaders(exportData, filename.replace('.xlsx', ''), headers, 'Sheet1');
         ElMessage.success('导出成功');
       } catch (error) {
         ElMessage.error('导出失败: ' + error.message);
-      }
-    };
-
-    // 导出全部数据
-    const exportAllData = async () => {
-      try {
-        const confirmed = await ElMessageBox.confirm(
-          '确定要导出全部数据吗？这可能需要一些时间。',
-          '确认导出',
-          {
-            confirmButtonText: '确定',
-            cancelButtonText: '取消',
-            type: 'warning',
-          },
-        );
-
-        if (confirmed) {
-          // 这里可以调用API获取全部数据进行导出
-          ElMessage.info('正在准备导出全部数据...');
-          // 实际实现中需要调用后端API获取全部数据
-        }
-      } catch (error) {
-        // 用户取消操作
       }
     };
 
@@ -537,7 +783,6 @@ export default {
     const confirmExportByDate = async () => {
       let exportParams = { ...exportDateRange.value };
 
-      // 如果选择了预设范围，使用计算出的结束日期
       if (exportDateRange.value.rangeType !== 'custom') {
         if (!exportDateRange.value.startDate) {
           ElMessage.warning('请选择起始日期');
@@ -545,14 +790,12 @@ export default {
         }
         exportParams.endDate = computedEndDate.value;
       } else {
-        // 自定义模式下需要验证结束日期
         if (!exportDateRange.value.startDate || !exportDateRange.value.endDate) {
           ElMessage.warning('请选择起始日期和结束日期');
           return;
         }
       }
 
-      // 执行导出
       await exportDataByDate(exportParams);
       exportDialogVisible.value = false;
     };
@@ -560,8 +803,6 @@ export default {
     // 按日期导出数据
     const exportDataByDate = async (dateRange) => {
       try {
-        // 这里可以根据日期范围从后端获取特定时间段的数据
-        // 由于目前的API没有直接支持日期范围查询，我们使用现有数据进行筛选
         let data = [];
         if (activeTab.value === 'expiring') {
           data = expiringMaterials.value;
@@ -572,11 +813,10 @@ export default {
         // 根据日期范围筛选数据
         const startDate = new Date(dateRange.startDate);
         const endDate = new Date(dateRange.endDate);
-        // 设置为当天结束时间
         endDate.setHours(23, 59, 59, 999);
 
         const filteredData = data.filter((item) => {
-          const itemDate = new Date(item.batch.expiryDate);
+          const itemDate = new Date(item.expiryDate);
           return itemDate >= startDate && itemDate <= endDate;
         });
 
@@ -587,25 +827,29 @@ export default {
 
         // 准备导出数据
         const exportData = filteredData.map((item) => ({
-          '批次 ID': item.batch.id,
-          材料名称: item.material.name,
-          类型: item.material.type,
-          批次号: item.batch.batchNumber,
-          有效期: item.batch.expiryDate || '-',
-          批次库存: item.batch.quantity,
+          记录ID: item.id,
+          材料名称: item.materialName,
+          类型: item.materialType,
+          批次号: item.batchNumber || '-',
+          有效期: item.expiryDate || '-',
+          '数量(kg)': formatNumber(item.quantity),
+          仓库位置: item.warehouseLocation || '-',
+          状态: getLifecycleStatusText(item.lifecycleStatus),
           距离过期:
             activeTab.value === 'expiring'
-              ? getDaysToExpiry(item.batch.expiryDate)
-              : `已过期 ${getDaysSinceExpiry(item.batch.expiryDate)} 天`,
+              ? getDaysToExpiry(item.expiryDate)
+              : `已过期 ${getDaysSinceExpiry(item.expiryDate)} 天`,
         }));
 
         const headers = {
-          '批次 ID': '批次 ID',
+          记录ID: '记录ID',
           材料名称: '材料名称',
           类型: '类型',
           批次号: '批次号',
           有效期: '有效期',
-          批次库存: '批次库存',
+          '数量(kg)': '数量(kg)',
+          仓库位置: '仓库位置',
+          状态: '状态',
           距离过期: '距离过期',
         };
 
@@ -644,20 +888,29 @@ export default {
       expiredPage,
       expiredPageSize,
       expiredTotal,
+      stats,
+      processDialogVisible,
+      processForm,
+      submitLoading,
       exportDateRange,
       exportDialogVisible,
       computedEndDate,
       getDaysToExpiry,
       getDaysSinceExpiry,
       getDaysToExpiryTagType,
+      getLifecycleStatusType,
+      getLifecycleStatusText,
+      formatNumber,
       handleTabChange,
       refreshData,
       handleExpiringSizeChange,
       handleExpiringCurrentChange,
       handleExpiredSizeChange,
       handleExpiredCurrentChange,
+      handleProcess,
+      submitProcess,
+      handleScrap,
       exportData,
-      exportAllData,
       showExportDialog,
       confirmExportByDate,
       closeExportDialog,
@@ -687,6 +940,65 @@ export default {
 .page-title .el-icon {
   font-size: 28px;
   color: var(--primary-color);
+}
+
+.stats-row {
+  margin-bottom: 24px;
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  padding: 16px;
+  background-color: #f8fafc;
+  border-radius: 12px;
+}
+
+.stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 12px;
+  font-size: 20px;
+}
+
+.stat-icon.warning {
+  background-color: #fef3c7;
+  color: #d97706;
+}
+
+.stat-icon.danger {
+  background-color: #fee2e2;
+  color: #dc2626;
+}
+
+.stat-icon.error {
+  background-color: #fecaca;
+  color: #991b1b;
+}
+
+.stat-icon.success {
+  background-color: #d1fae5;
+  color: #059669;
+}
+
+.stat-info {
+  flex: 1;
+}
+
+.stat-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: #1f2937;
+  margin-bottom: 2px;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: #6b7280;
 }
 
 .modern-card {

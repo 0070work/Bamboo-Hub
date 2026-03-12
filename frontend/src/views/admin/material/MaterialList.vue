@@ -97,63 +97,22 @@
     <!-- 数据操作工具栏 -->
     <div class="toolbar-section">
       <div class="toolbar-left">
-        <el-button
-          type="danger"
-          size="default"
-          :disabled="selectedRows.length === 0"
-          @click="handleBatchDelete"
-          class="batch-delete-btn"
+        <span class="total-text"
+          >共 <span class="total-number">{{ pagination.total }}</span> 条记录</span
         >
-          <el-icon><Delete /></el-icon>
-          <span>批量删除</span>
-          <span v-if="selectedRows.length > 0" class="selected-count"
-            >({{ selectedRows.length }})</span
-          >
-        </el-button>
-        <el-button
-          type="primary"
-          size="default"
-          plain
-          :disabled="selectedRows.length === 0"
-          @click="handleBatchInbound"
-          class="batch-btn"
-        >
-          <el-icon><CircleCheck /></el-icon>
-          <span>批量入库</span>
-        </el-button>
-      </div>
-      <div class="toolbar-right">
-        <el-radio-group v-model="viewMode" size="default">
-          <el-radio-button label="table">
-            <el-icon><Grid /></el-icon>
-          </el-radio-button>
-          <el-radio-button label="card">
-            <el-icon><Menu /></el-icon>
-          </el-radio-button>
-        </el-radio-group>
       </div>
     </div>
 
-    <!-- 核心数据展示区：表格视图 -->
-    <el-card v-if="viewMode === 'table'" class="data-card" shadow="never" v-loading="loading">
+    <!-- 核心数据展示区：表格 -->
+    <el-card class="data-card" shadow="never" v-loading="loading">
       <el-table
         :data="tableData"
         style="width: 100%"
         stripe
         border
-        @selection-change="handleSelectionChange"
         class="material-table"
         empty-text="暂无数据"
       >
-        <!-- 多选框列（第一列，带全选功能） -->
-        <el-table-column
-          type="selection"
-          width="55"
-          align="center"
-          fixed="left"
-          reserve-selection
-        />
-
         <!-- ID列 -->
         <el-table-column prop="id" label="ID" width="80" sortable />
 
@@ -229,53 +188,6 @@
         description="暂无数据"
         class="empty-state"
       >
-        <el-button type="primary" @click="handleAdd">立即新增</el-button>
-      </el-empty>
-    </el-card>
-
-    <!-- 卡片视图 -->
-    <el-card v-else class="data-card card-view" shadow="never" v-loading="loading">
-      <div v-if="tableData.length > 0" class="card-grid">
-        <div
-          v-for="item in tableData"
-          :key="item.id"
-          class="material-card-item"
-          @click="toggleSelection(item)"
-        >
-          <div class="card-header">
-            <el-checkbox v-model="item.selected" @click.stop />
-            <span class="card-no">ID: {{ item.id }}</span>
-          </div>
-          <div class="card-body">
-            <h3 class="card-name">{{ item.name }}</h3>
-            <div class="card-tags">
-              <el-tag :type="getTypeTagType(item.type)" size="small">{{ item.type }}</el-tag>
-              <el-tag v-if="item.brand" type="info" size="small">{{ item.brand }}</el-tag>
-            </div>
-            <div class="card-info">
-              <span class="info-label">颜色：</span>
-              <span class="info-value">{{ item.color || '-' }}</span>
-            </div>
-            <div class="card-info">
-              <span class="info-label">重量：</span>
-              <span class="info-value">{{ item.weight ? item.weight + 'kg' : '-' }}</span>
-            </div>
-            <div class="card-price" v-if="item.unitPrice">
-              <span class="price-label">单价：</span>
-              <span class="price-value">¥{{ item.unitPrice }}</span>
-            </div>
-          </div>
-          <div class="card-footer">
-            <el-button type="primary" link size="small" @click.stop="handleEdit(item)"
-              >编辑</el-button
-            >
-            <el-button type="danger" link size="small" @click.stop="handleDelete(item)"
-              >删除</el-button
-            >
-          </div>
-        </div>
-      </div>
-      <el-empty v-else description="暂无数据" class="empty-state">
         <el-button type="primary" @click="handleAdd">立即新增</el-button>
       </el-empty>
     </el-card>
@@ -375,6 +287,21 @@
             style="width: 100%"
           />
         </el-form-item>
+        <el-form-item label="供应商" prop="supplierId">
+          <el-select
+            v-model="formData.supplierId"
+            placeholder="请选择供应商"
+            style="width: 100%"
+            filterable
+          >
+            <el-option
+              v-for="item in supplierOptions"
+              :key="item.id"
+              :label="item.name"
+              :value="item.id"
+            />
+          </el-select>
+        </el-form-item>
         <el-form-item label="描述" prop="description">
           <el-input
             v-model="formData.description"
@@ -471,8 +398,8 @@
 </template>
 
 <script>
-import { ref, reactive, onMounted, computed } from 'vue';
-import { ElMessage, ElMessageBox } from 'element-plus';
+import { ref, reactive, onMounted } from 'vue';
+import { ElMessage } from 'element-plus';
 import {
   Plus,
   Download,
@@ -482,8 +409,6 @@ import {
   Refresh,
   Delete,
   CircleCheck,
-  Grid,
-  Menu,
   Warning,
 } from '@element-plus/icons-vue';
 import {
@@ -493,6 +418,7 @@ import {
   addMaterial,
   updateMaterial,
 } from '@/api/material';
+import { getSupplierList } from '@/api/supplier';
 import { exportExcelWithHeaders } from '@/utils/exportExcel';
 
 export default {
@@ -506,8 +432,6 @@ export default {
     Refresh,
     Delete,
     CircleCheck,
-    Grid,
-    Menu,
     Warning,
   },
   setup() {
@@ -517,14 +441,11 @@ export default {
     // 表格数据
     const tableData = ref([]);
 
-    // 选中的行
-    const selectedRows = ref([]);
-
-    // 视图模式：table 或 card
-    const viewMode = ref('table');
-
     // 材料类型选项
     const materialTypeOptions = ref([]);
+
+    // 供应商选项
+    const supplierOptions = ref([]);
 
     // 存放位置选项
     const locationOptions = ref([
@@ -620,7 +541,7 @@ export default {
         } else {
           ElMessage.error(response.msg || '获取材料列表失败');
         }
-      } catch (error) {
+      } catch {
         ElMessage.error('获取材料列表失败');
       } finally {
         loading.value = false;
@@ -637,8 +558,20 @@ export default {
             label: type,
           }));
         }
-      } catch (error) {
+      } catch {
         ElMessage.error('获取材料类型失败');
+      }
+    };
+
+    // 获取供应商列表
+    const fetchSuppliers = async () => {
+      try {
+        const response = await getSupplierList({ page: 1, limit: 1000 });
+        if (response.code === 200) {
+          supplierOptions.value = response.data || [];
+        }
+      } catch {
+        console.error('获取供应商列表失败');
       }
     };
 
@@ -656,21 +589,6 @@ export default {
       searchForm.endDate = '';
       pagination.currentPage = 1;
       fetchMaterialList();
-    };
-
-    // 多选变化
-    const handleSelectionChange = (selection) => {
-      selectedRows.value = selection;
-    };
-
-    // 卡片视图切换选择
-    const toggleSelection = (item) => {
-      item.selected = !item.selected;
-      if (item.selected) {
-        selectedRows.value.push(item);
-      } else {
-        selectedRows.value = selectedRows.value.filter((row) => row.id !== item.id);
-      }
     };
 
     // 新增材料
@@ -719,7 +637,7 @@ export default {
             } else {
               ElMessage.error(response.msg || '操作失败');
             }
-          } catch (error) {
+          } catch {
             ElMessage.error('操作失败');
           } finally {
             submitLoading.value = false;
@@ -748,47 +666,12 @@ export default {
         } else {
           ElMessage.error(response.msg || '删除失败');
         }
-      } catch (error) {
+      } catch {
         ElMessage.error('删除失败');
       } finally {
         deleteLoading.value = false;
         currentRow.value = null;
       }
-    };
-
-    // 批量删除
-    const handleBatchDelete = () => {
-      if (selectedRows.value.length === 0) return;
-
-      ElMessageBox.confirm(
-        `确定要删除选中的 ${selectedRows.value.length} 个材料吗？`,
-        '批量删除确认',
-        {
-          confirmButtonText: '确定',
-          cancelButtonText: '取消',
-          type: 'warning',
-        },
-      )
-        .then(async () => {
-          try {
-            const ids = selectedRows.value.map((row) => row.id);
-            // 这里应该调用批量删除API
-            for (const id of ids) {
-              await deleteMaterial(id);
-            }
-            ElMessage.success('批量删除成功');
-            selectedRows.value = [];
-            fetchMaterialList();
-          } catch (error) {
-            ElMessage.error('批量删除失败');
-          }
-        })
-        .catch(() => {});
-    };
-
-    // 批量入库
-    const handleBatchInbound = () => {
-      ElMessage.info('批量入库功能开发中');
     };
 
     // 分页
@@ -944,15 +827,15 @@ export default {
 
     onMounted(() => {
       fetchMaterialTypes();
+      fetchSuppliers();
       fetchMaterialList();
     });
 
     return {
       loading,
       tableData,
-      selectedRows,
-      viewMode,
       materialTypeOptions,
+      supplierOptions,
       locationOptions,
       searchForm,
       pagination,
@@ -970,15 +853,11 @@ export default {
       fetchMaterialList,
       handleSearch,
       handleReset,
-      handleSelectionChange,
-      toggleSelection,
       handleAdd,
       handleEdit,
       handleSubmit,
       handleDelete,
       confirmDelete,
-      handleBatchDelete,
-      handleBatchInbound,
       handleSizeChange,
       handleCurrentChange,
       getTypeTagType,
@@ -1189,106 +1068,6 @@ export default {
   padding: 60px 0;
 }
 
-/* 卡片视图 */
-.card-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 16px;
-  padding: 8px;
-}
-
-.material-card-item {
-  border: 1px solid #ebeef5;
-  border-radius: 8px;
-  padding: 16px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  background-color: #fff;
-}
-
-.material-card-item:hover {
-  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
-  border-color: #409eff;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-}
-
-.card-no {
-  font-size: 12px;
-  color: #909399;
-}
-
-.card-name {
-  font-size: 16px;
-  font-weight: 600;
-  color: #303133;
-  margin: 0 0 12px 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.card-tags {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-
-.card-stock {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.stock-label {
-  font-size: 13px;
-  color: #606266;
-  flex-shrink: 0;
-}
-
-.card-progress {
-  flex: 1;
-}
-
-.stock-value {
-  font-size: 13px;
-  font-weight: 500;
-  min-width: 30px;
-  text-align: right;
-}
-
-.card-price {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-
-.price-label {
-  font-size: 13px;
-  color: #606266;
-}
-
-.price-value {
-  font-size: 14px;
-  font-weight: 600;
-  color: #f56c6c;
-}
-
-.card-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-  padding-top: 12px;
-  border-top: 1px solid #ebeef5;
-}
-
 /* 分页栏 */
 .pagination-section {
   display: flex;
@@ -1430,10 +1209,6 @@ export default {
   .pagination-section {
     flex-direction: column;
     gap: 12px;
-  }
-
-  .card-grid {
-    grid-template-columns: 1fr;
   }
 
   /* 表格在小屏幕下的优化 */
