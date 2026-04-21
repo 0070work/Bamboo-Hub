@@ -36,12 +36,13 @@
 
         <!-- 用户信息和退出按钮 - 底部固定部分 -->
         <div class="sidebar-footer">
-          <div class="user-info">
+          <div class="user-info" @click="goToProfile" title="点击编辑个人资料">
             <el-avatar :size="40" icon="UserFilled" />
-            <div>
-              <p>{{ currentUser.realName || currentUser.username }}</p>
-              <p>{{ currentUser.role === 'admin' ? '管理员' : '普通用户' }}</p>
+            <div class="user-info-text">
+              <p class="user-name">{{ currentUser.realName || currentUser.username }}</p>
+              <p class="user-role">{{ currentUser.role === 'admin' ? '管理员' : '普通用户' }}</p>
             </div>
+            <el-icon class="edit-icon"><Edit /></el-icon>
           </div>
           <el-button
             type="danger"
@@ -73,7 +74,7 @@ import { ElMessageBox } from 'element-plus';
 import AdminMenu from '@/components/menu/AdminMenu.vue';
 import UserMenu from '@/components/menu/UserMenu.vue';
 // 导入Element Plus图标组件
-import { DataAnalysis, Memo, SwitchButton } from '@element-plus/icons-vue';
+import { DataAnalysis, Memo, SwitchButton, Edit } from '@element-plus/icons-vue';
 
 export default {
   name: 'HomeView',
@@ -83,14 +84,15 @@ export default {
     DataAnalysis,
     Memo,
     SwitchButton,
+    Edit,
   },
   setup() {
     const router = useRouter();
     const currentUser = ref({});
 
     onMounted(() => {
-      // 获取当前用户信息
-      const userStr = localStorage.getItem('user');
+      // 获取当前用户信息（从sessionStorage读取）
+      const userStr = sessionStorage.getItem('user');
       if (userStr) {
         currentUser.value = JSON.parse(userStr);
       }
@@ -104,8 +106,8 @@ export default {
           type: 'warning',
         })
           .then(() => {
-            // 清除用户信息
-            localStorage.removeItem('user');
+            // 清除用户信息（从sessionStorage清除）
+            sessionStorage.removeItem('user');
             router.push('/login');
           })
           .catch(() => {
@@ -114,9 +116,15 @@ export default {
       }
     };
 
+    // 跳转到个人资料编辑页面
+    const goToProfile = () => {
+      router.push('/profile');
+    };
+
     return {
       currentUser,
       handleCommand,
+      goToProfile,
     };
   },
 };
@@ -356,23 +364,53 @@ export default {
   display: flex;
   align-items: center;
   margin-bottom: 16px;
+  padding: 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.user-info:hover {
+  background-color: #f3f4f6;
 }
 
 .user-info .el-avatar {
   margin-right: 12px;
+  flex-shrink: 0;
 }
 
-.user-info p:first-child {
+.user-info-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.user-info-text .user-name {
   font-size: 14px;
   font-weight: 500;
   margin: 0 0 2px 0;
   color: #1f2937;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.user-info p:last-child {
+.user-info-text .user-role {
   font-size: 12px;
   color: #9ca3af;
   margin: 0;
+}
+
+.user-info .edit-icon {
+  color: #9ca3af;
+  font-size: 14px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  flex-shrink: 0;
+}
+
+.user-info:hover .edit-icon {
+  opacity: 1;
 }
 
 .logout-button {

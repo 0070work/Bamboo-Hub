@@ -5,6 +5,51 @@
       <h1 class="page-title">库存预警</h1>
     </div>
 
+    <!-- 统计卡片区域 -->
+    <div class="stats-section">
+      <el-row :gutter="20">
+        <el-col :span="8">
+          <el-card class="stat-card" shadow="never">
+            <div class="stat-content">
+              <div class="stat-icon danger">
+                <el-icon><Box /></el-icon>
+              </div>
+              <div class="stat-info">
+                <div class="stat-value">{{ stats.danger }}</div>
+                <div class="stat-label">库存不足</div>
+              </div>
+            </div>
+          </el-card>
+        </el-col>
+        <el-col :span="8">
+          <el-card class="stat-card" shadow="never">
+            <div class="stat-content">
+              <div class="stat-icon warning">
+                <el-icon><Box /></el-icon>
+              </div>
+              <div class="stat-info">
+                <div class="stat-value">{{ stats.warning }}</div>
+                <div class="stat-label">库存偏低</div>
+              </div>
+            </div>
+          </el-card>
+        </el-col>
+        <el-col :span="8">
+          <el-card class="stat-card" shadow="never">
+            <div class="stat-content">
+              <div class="stat-icon info">
+                <el-icon><Box /></el-icon>
+              </div>
+              <div class="stat-info">
+                <div class="stat-value">{{ stats.total }}</div>
+                <div class="stat-label">预警总数</div>
+              </div>
+            </div>
+          </el-card>
+        </el-col>
+      </el-row>
+    </div>
+
     <!-- 搜索与筛选区域 -->
     <el-card class="filter-card" shadow="never">
       <div class="filter-container">
@@ -79,6 +124,18 @@
           <span class="total-number">{{ filteredWarnings.length }}</span>
           条记录</span
         >
+        <el-checkbox v-model="showProcessed" class="show-processed-checkbox">
+          显示已处理
+        </el-checkbox>
+        <el-button
+          v-if="getProcessedWarnings().length > 0"
+          type="danger"
+          link
+          size="small"
+          @click="clearProcessed"
+        >
+          清空处理记录
+        </el-button>
       </div>
     </div>
 
@@ -118,6 +175,15 @@
         <!-- 最低库存列 -->
         <el-table-column prop="minStock" label="最低库存(kg)" width="120" align="right" />
 
+        <!-- 风险分数列 -->
+        <el-table-column prop="score" label="风险分数" width="100" align="center">
+          <template #default="scope">
+            <el-tag :type="getScoreType(scope.row.score)" size="small">
+              {{ scope.row.score }}分
+            </el-tag>
+          </template>
+        </el-table-column>
+
         <!-- 状态列 -->
         <el-table-column prop="status" label="状态" width="100" align="center">
           <template #default="scope">
@@ -152,7 +218,7 @@ import { ref, reactive, onMounted, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
 import { Box, Filter, Refresh, Search, Edit } from '@element-plus/icons-vue';
-import { getInventoryWarnings } from '@/api/dashboard';
+import { getFourDimensionWarnings } from '@/api/dashboard';
 
 export default {
   name: 'InventoryWarning',
@@ -180,9 +246,41 @@ export default {
     // 预警数据
     const warnings = ref([]);
 
-    // 过滤后的预警
+    // 是否显示已处理的预警
+    const showProcessed = ref(false);
+
+    // 已处理的预警ID列表（从本地存储读取）
+    const getProcessedWarnings = () => {
+      const processed = localStorage.getItem('processedInventoryWarnings');
+      return processed ? JSON.parse(processed) : [];
+    };
+
+    // 保存已处理的预警ID到本地存储
+    const saveProcessedWarning = (materialId) => {
+      const processed = getProcessedWarnings();
+      if (!processed.includes(materialId)) {
+        processed.push(materialId);
+        localStorage.setItem('processedInventoryWarnings', JSON.stringify(processed));
+      }
+    };
+
+    // 清除所有已处理记录
+    const clearProcessed = () => {
+      localStorage.removeItem('processedInventoryWarnings');
+      ElMessage.success('已清空处理记录');
+      fetchWarnings();
+    };
+
+    // 过滤后的预警（根据showProcessed决定是否排除已处理的）
     const filteredWarnings = computed(() => {
+      const processedIds = getProcessedWarnings();
       let result = warnings.value;
+
+      // 如果不显示已处理的，则过滤掉
+      if (!showProcessed.value) {
+        result = result.filter((item) => !processedIds.includes(item.materialId));
+      }
+
       if (searchForm.keyword) {
         const keyword = searchForm.keyword.toLowerCase();
         result = result.filter(
@@ -203,17 +301,24 @@ export default {
       return result;
     });
 
+    // 统计数据（基于过滤后的数据）
+    const stats = computed(() => {
+      const data = filteredWarnings.value;
+      return {
+        danger: data.filter((item) => item.currentStock < 5).length,
+        warning: data.filter((item) => item.currentStock >= 5 && item.currentStock < 10).length,
+        total: data.length,
+      };
+    });
+
     // 获取库存预警数据
     const fetchWarnings = async () => {
       try {
-        const response = await getInventoryWarnings();
+        const response = await getFourDimensionWarnings();
         if (response.code === 200) {
-          // 后端返回的数据在 warnings 字段中
           const data = response.warnings || [];
-          // 转换数据格式以匹配表格列
           warnings.value = data.map((w) => {
             const currentStock = w.currentStock || 0;
-            // 设置最低库存阈值为10
             const minStock = 10;
             let status = '正常';
             if (currentStock < 5) {
@@ -228,13 +333,13 @@ export default {
               brand: w.brand || '-',
               currentStock: currentStock,
               minStock: minStock,
+              score: w.score || 0,
               status: status,
             };
           });
         }
       } catch (error) {
         console.error('获取库存预警失败:', error);
-        // 失败时使用空数组，不显示错误
         warnings.value = [];
       }
     };
@@ -256,6 +361,14 @@ export default {
       return typeMap[status] || 'info';
     };
 
+    // 获取分数标签类型
+    const getScoreType = (score) => {
+      if (score < 25) return 'danger';
+      if (score < 45) return 'warning';
+      if (score < 65) return '';
+      return 'success';
+    };
+
     // 搜索和筛选
     const handleSearch = () => {
       // 计算属性自动处理
@@ -270,8 +383,11 @@ export default {
 
     // 处理预警
     const handleAction = (row) => {
-      ElMessage.info(`处理材料: ${row.materialName}`);
-      router.push('/materials');
+      // 标记为已处理
+      saveProcessedWarning(row.materialId);
+      ElMessage.success(`已处理材料: ${row.materialName}`);
+      // 刷新列表，已处理的将被过滤掉
+      fetchWarnings();
     };
 
     onMounted(() => {
@@ -286,11 +402,16 @@ export default {
       searchForm,
       warnings,
       filteredWarnings,
+      stats,
+      showProcessed,
       getStockClass,
       getStatusType,
+      getScoreType,
       handleSearch,
       resetFilter,
       handleAction,
+      clearProcessed,
+      getProcessedWarnings,
     };
   },
 };
@@ -383,7 +504,8 @@ export default {
 
 .toolbar-left {
   display: flex;
-  gap: 10px;
+  align-items: center;
+  gap: 16px;
 }
 
 .total-text {
@@ -394,6 +516,68 @@ export default {
 .total-number {
   color: #409eff;
   font-weight: 600;
+}
+
+.show-processed-checkbox {
+  margin-left: 8px;
+}
+
+/* 统计卡片样式 */
+.stats-section {
+  margin-bottom: 20px;
+}
+
+.stat-card {
+  border-radius: 8px;
+}
+
+.stat-content {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px;
+}
+
+.stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+
+.stat-icon.danger {
+  background-color: #fef2f2;
+  color: #ef4444;
+}
+
+.stat-icon.warning {
+  background-color: #fffbeb;
+  color: #f59e0b;
+}
+
+.stat-icon.info {
+  background-color: #eff6ff;
+  color: #3b82f6;
+}
+
+.stat-info {
+  flex: 1;
+}
+
+.stat-value {
+  font-size: 24px;
+  font-weight: 600;
+  color: #1f2937;
+  line-height: 1.2;
+}
+
+.stat-label {
+  font-size: 14px;
+  color: #6b7280;
+  margin-top: 4px;
 }
 
 /* 数据卡片 */

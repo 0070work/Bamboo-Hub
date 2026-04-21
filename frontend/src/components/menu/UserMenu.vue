@@ -12,11 +12,15 @@
     <el-icon><Tickets /></el-icon>
     <span>耗材申请</span>
   </el-menu-item>
+  <el-menu-item index="/user/projects">
+    <el-icon><Folder /></el-icon>
+    <span>我的项目</span>
+  </el-menu-item>
 </template>
 
 <script>
 // 导入Element Plus图标组件
-import { Collection, Tickets, GoodsFilled } from '@element-plus/icons-vue';
+import { Collection, Tickets, GoodsFilled, Folder } from '@element-plus/icons-vue';
 
 export default {
   name: 'UserMenu',
@@ -24,6 +28,7 @@ export default {
     Collection,
     Tickets,
     GoodsFilled,
+    Folder,
   },
 };
 </script>

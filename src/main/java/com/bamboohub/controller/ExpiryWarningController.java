@@ -6,6 +6,13 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
+/**
+ * 过期预警控制器
+ * 提供材料过期预警、即将过期材料查询等功能的REST API接口
+ *
+ * @author bamboohub
+ * @since 1.0.0
+ */
 @RestController
 @RequestMapping("/api/expiry-warning")
 public class ExpiryWarningController {

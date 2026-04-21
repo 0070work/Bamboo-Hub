@@ -22,6 +22,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+/**
+ * 库存记录控制器
+ * 提供库存入库、出库、归还、报废等操作的REST API接口
+ *
+ * @author bamboohub
+ * @since 1.0.0
+ */
 @RestController
 @RequestMapping("/api/inventory")
 public class InventoryRecordController {
@@ -259,6 +266,14 @@ public class InventoryRecordController {
             .map(this::convertToDTO)
             .collect(Collectors.toList());
         return Result.success(dtoList);
+    }
+
+    /**
+     * 获取材料的批次库存列表
+     */
+    @GetMapping("/batch-stock/{materialId}")
+    public Result getBatchStockByMaterial(@PathVariable Long materialId) {
+        return inventoryRecordService.getBatchStockByMaterial(materialId);
     }
 
     /**

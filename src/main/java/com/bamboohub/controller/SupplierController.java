@@ -10,6 +10,13 @@ import org.springframework.web.bind.annotation.*;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * 供应商控制器
+ * 提供供应商信息管理的REST API接口
+ *
+ * @author bamboohub
+ * @since 1.0.0
+ */
 @RestController
 @RequestMapping("/api/supplier")
 public class SupplierController {

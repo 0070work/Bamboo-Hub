@@ -54,8 +54,7 @@
               </el-input>
             </el-form-item>
 
-            <!-- 验证码输入框（已禁用） -->
-            <!--
+            <!-- 验证码输入框 -->
             <el-form-item prop="captcha" class="captcha-item">
               <el-input 
                 v-model="loginForm.captcha" 
@@ -82,7 +81,6 @@
                 </el-icon>
               </div>
             </el-form-item>
-            -->
 
             <el-form-item>
               <el-button
@@ -137,11 +135,11 @@ export default {
     const loginRules = {
       username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
       password: [{ required: true, message: '请输入密码', trigger: 'blur' }],
-      // 验证码校验已禁用
-      // captcha: [
-      //   { required: true, message: '请输入验证码', trigger: 'blur' },
-      //   { len: 4, message: '验证码为4位数字', trigger: 'blur' }
-      // ]
+      // 验证码校验
+      captcha: [
+        { required: true, message: '请输入验证码', trigger: 'blur' },
+        { len: 4, message: '验证码为4位数字', trigger: 'blur' }
+      ]
     };
 
     // 刷新验证码
@@ -158,8 +156,8 @@ export default {
             .then((response) => {
               if (response.code === 200) {
                 ElMessage.success('登录成功');
-                // 保存用户信息到本地存储
-                localStorage.setItem('user', JSON.stringify(response.data));
+                // 保存用户信息到会话存储（关闭浏览器后自动清除）
+                sessionStorage.setItem('user', JSON.stringify(response.data));
                 router.push('/dashboard');
               } else {
                 ElMessage.error(response.msg || '登录失败');

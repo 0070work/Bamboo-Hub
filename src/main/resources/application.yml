@@ -11,7 +11,7 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update
-    show-sql: true
+    show-sql: false
     database-platform: org.hibernate.dialect.MySQL8Dialect
     
   # Jackson configuration
@@ -20,6 +20,7 @@ spring:
     time-zone: GMT+8
     
 logging:
+  config: classpath:logback-spring.xml
   level:
-    com.bamboohub: debug
+    com.bamboohub: info
     org.springframework: warn

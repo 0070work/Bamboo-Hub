@@ -10,6 +10,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 日报控制器
+ * 提供每日报告生成、周报统计等功能的REST API接口
+ *
+ * @author bamboohub
+ * @since 1.0.0
+ */
 @RestController
 @RequestMapping("/api/daily-report")
 public class DailyReportController {
@@ -35,17 +42,17 @@ public class DailyReportController {
     public Map<String, Object> getWeeklyReport(
             @RequestParam String startDate,
             @RequestParam String endDate) {
-        
+
         LocalDate start = LocalDate.parse(startDate);
         LocalDate end = LocalDate.parse(endDate);
-        
+
         DailyReportDTO report = dailyReportService.generateWeeklyReport(start, end);
-        
+
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
         response.put("msg", "success");
         response.put("data", report);
-        
+
         return response;
     }
 
@@ -53,21 +60,18 @@ public class DailyReportController {
     public Map<String, Object> getDailyReportRange(
             @RequestParam String startDate,
             @RequestParam String endDate) {
-        
+
         LocalDate start = LocalDate.parse(startDate);
         LocalDate end = LocalDate.parse(endDate);
-        
+
         List<DailyReportDTO> reports = dailyReportService.generateDailyReportRange(start, end);
-        
+
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
         response.put("msg", "success");
         response.put("data", reports);
         response.put("count", reports.size());
-        
+
         return response;
     }
 }
-
-
-

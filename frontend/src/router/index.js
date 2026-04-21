@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router';
+import { ElMessage } from 'element-plus';
 import Register from '@/views/Register.vue';
 import ForgotPassword from '@/views/ForgotPassword.vue';
 import Home from '@/views/Home.vue';
@@ -39,7 +40,23 @@ const UserMyApplicationList = () => import('@/views/user/application/MyApplicati
 const UserProfileEdit = () => import('@/views/user/profile/ProfileEdit.vue');
 const UserMaterialQuery = () => import('@/views/user/material/MaterialQuery.vue');
 const UserInventoryQuery = () => import('@/views/user/inventory/InventoryQuery.vue');
+const UserMyProjectList = () => import('@/views/user/project/MyProjectList.vue');
+const UserMyProjectDetail = () => import('@/views/user/project/MyProjectDetail.vue');
 
+/**
+ * 路由配置
+ * 定义应用的所有路由及其权限控制
+ *
+ * 权限说明：
+ * - meta.requiresAuth: 需要登录才能访问
+ * - meta.requiresRole: 'admin' 表示仅管理员可访问，不设置则所有登录用户可访问
+ *
+ * 路由分组：
+ * 1. 公共路由：无需登录（/, /login, /register, /forgot-password）
+ * 2. 管理员路由：需要 admin 角色
+ * 3. 普通用户路由：需要登录但无需特定角色
+ * 4. 通用路由：所有登录用户可访问
+ */
 const routes = [
   {
     path: '/',
@@ -71,13 +88,19 @@ const routes = [
     component: Home,
     meta: { requiresAuth: true },
     children: [
+      /**
+       * 仪表盘 - 所有登录用户可访问
+       */
       {
         path: '/dashboard',
         name: 'Dashboard',
         component: Dashboard,
       },
 
-      // 管理员专用路由
+      /**
+       * 管理员专用路由 - 需要 admin 角色
+       */
+      // 材料管理
       {
         path: '/materials',
         name: 'MaterialList',
@@ -97,6 +120,7 @@ const routes = [
         props: true,
         meta: { requiresRole: 'admin' },
       },
+      // 供应商管理
       {
         path: '/suppliers',
         name: 'SupplierList',
@@ -116,6 +140,7 @@ const routes = [
         props: true,
         meta: { requiresRole: 'admin' },
       },
+      // 用户管理
       {
         path: '/users',
         name: 'UserList',
@@ -135,21 +160,21 @@ const routes = [
         props: true,
         meta: { requiresRole: 'admin' },
       },
-      // 耗材申请审批路由
+      // 耗材申请审批
       {
         path: '/applications',
         name: 'ApplicationList',
         component: ApplicationList,
         meta: { requiresRole: 'admin' },
       },
-      // 密码重置审批路由
+      // 密码重置审批
       {
         path: '/password-approval',
         name: 'PasswordApproval',
         component: PasswordApproval,
         meta: { requiresRole: 'admin' },
       },
-      // 库存管理路由（整合库存记录和库存统计）
+      // 库存管理
       {
         path: '/inventory',
         name: 'InventoryManagement',
@@ -169,22 +194,20 @@ const routes = [
         props: true,
         meta: { requiresRole: 'admin' },
       },
-
-      // 过期预警路由
+      // 预警管理
       {
         path: '/expiry-warning',
         name: 'ExpiryWarning',
         component: ExpiryWarning,
         meta: { requiresRole: 'admin' },
       },
-      // 库存预警路由
       {
         path: '/inventory-warning',
         name: 'InventoryWarning',
         component: InventoryWarning,
         meta: { requiresRole: 'admin' },
       },
-      // 项目管理路由
+      // 项目管理
       {
         path: '/projects',
         name: 'ProjectList',
@@ -204,7 +227,6 @@ const routes = [
         props: true,
         meta: { requiresRole: 'admin' },
       },
-      // 项目详情路由
       {
         path: '/projects/:id/detail',
         name: 'ProjectDetail',
@@ -212,7 +234,6 @@ const routes = [
         props: true,
         meta: { requiresRole: 'admin' },
       },
-      // 项目材料管理路由
       {
         path: '/projects/:id/materials',
         name: 'ProjectMaterialManage',
@@ -220,7 +241,7 @@ const routes = [
         props: true,
         meta: { requiresRole: 'admin' },
       },
-      // 每日报告路由
+      // 报表
       {
         path: '/daily-report',
         name: 'DailyReport',
@@ -228,7 +249,10 @@ const routes = [
         meta: { requiresRole: 'admin' },
       },
 
-      // 普通用户路由
+      /**
+       * 普通用户路由 - 需要登录但无需特定角色
+       */
+      // 耗材申请
       {
         path: '/application/add',
         name: 'UserApplicationAdd',
@@ -239,26 +263,47 @@ const routes = [
         name: 'UserMyApplicationList',
         component: UserMyApplicationList,
       },
-      // 材料查询路由 (普通用户)
+      // 材料查询
       {
         path: '/user/materials',
         name: 'UserMaterialQuery',
         component: UserMaterialQuery,
       },
-      // 库存查询路由 (普通用户)
+      // 库存查询
       {
         path: '/user/inventory',
         name: 'UserInventoryQuery',
         component: UserInventoryQuery,
       },
-      // 个人资料编辑路由 (所有用户都可以访问)
+      // 我的项目
+      {
+        path: '/user/projects',
+        name: 'UserMyProjectList',
+        component: UserMyProjectList,
+      },
+      {
+        path: '/user/projects/:id/detail',
+        name: 'UserMyProjectDetail',
+        component: UserMyProjectDetail,
+        props: true,
+      },
+
+      /**
+       * 通用路由 - 所有登录用户可访问
+       */
+      // 个人资料编辑
       {
         path: '/user/profile',
         name: 'UserProfileEdit',
         component: UserProfileEdit,
       },
+      {
+        path: '/profile',
+        name: 'ProfileEdit',
+        component: UserProfileEdit,
+      },
 
-      // 添加重定向规则，将/home重定向到仪表盘
+      // 默认重定向到仪表盘
       {
         path: '',
         name: 'HomeRedirect',
@@ -269,7 +314,7 @@ const routes = [
 ];
 
 const router = createRouter({
-  history: createWebHistory(process.env.BASE_URL),
+  history: createWebHistory(import.meta.env.BASE_URL),
   routes,
 });
 
@@ -277,48 +322,29 @@ const router = createRouter({
 router.beforeEach((to, from, next) => {
   // 检查路由是否需要认证
   if (to.matched.some((record) => record.meta.requiresAuth)) {
-    // 检查用户是否已登录
-    const userStr = localStorage.getItem('user');
+    // 检查用户是否已登录（从sessionStorage读取，关闭浏览器后自动清除）
+    const userStr = sessionStorage.getItem('user');
     if (!userStr) {
       // 如果未登录，重定向到登录页面
       next('/login');
     } else {
       const user = JSON.parse(userStr);
-      // 检查路由是否需要特定角色
-      const requiresRole = to.matched.some((record) => record.meta.requiresRole);
-      if (requiresRole) {
-        // 检查用户角色是否匹配
-        const hasRole = to.matched.some((record) => {
-          return !record.meta.requiresRole || record.meta.requiresRole === user.role;
-        });
-        if (hasRole) {
+      
+      // 获取目标路由需要的角色
+      const requiredRole = to.matched.find((record) => record.meta.requiresRole)?.meta.requiresRole;
+      
+      if (requiredRole) {
+        // 路由需要特定角色，检查用户角色是否匹配
+        if (user.role === requiredRole) {
           next();
         } else {
-          // 角色不匹配，重定向到仪表盘
+          // 角色不匹配，重定向到仪表盘并提示无权限
+          ElMessage.warning('您没有权限访问该页面');
           next('/dashboard');
         }
       } else {
-        // 检查是否是管理员专用路由
-        const adminRoutes = [
-          '/materials',
-          '/suppliers',
-          '/users',
-          '/inventory',
-          '/projects',
-          '/applications',
-          '/daily-report',
-        ];
-        if (adminRoutes.includes(to.path) && user.role !== 'admin') {
-          // 普通用户访问管理员路由，重定向到普通用户的材料查询页面
-          if (to.path === '/materials') {
-            next('/user/materials');
-          } else {
-            next('/dashboard');
-          }
-        } else {
-          // 允许访问
-          next();
-        }
+        // 路由不需要特定角色，允许访问
+        next();
       }
     }
   } else {

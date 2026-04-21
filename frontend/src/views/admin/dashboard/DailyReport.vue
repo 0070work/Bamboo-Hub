@@ -43,6 +43,10 @@
               <el-icon><Calendar /></el-icon>
               本周
             </el-button>
+            <el-button @click="exportToExcel" size="large" type="success" class="modern-button" :disabled="!report">
+              <el-icon><Download /></el-icon>
+              导出Excel
+            </el-button>
           </div>
         </div>
       </el-form>
@@ -197,7 +201,9 @@ import {
   Plus,
   Goods,
   Briefcase,
+  Download,
 } from '@element-plus/icons-vue';
+import * as XLSX from 'xlsx';
 
 export default {
   name: 'WeeklyReport',
@@ -215,6 +221,7 @@ export default {
     Plus,
     Goods,
     Briefcase,
+    Download,
   },
   setup() {
     const report = ref(null);
@@ -276,6 +283,59 @@ export default {
       }));
     });
 
+    // 导出Excel
+    const exportToExcel = () => {
+      if (!report.value) {
+        ElMessage.warning('请先查询数据');
+        return;
+      }
+
+      // 创建工作簿
+      const wb = XLSX.utils.book_new();
+
+      // 1. 汇总数据sheet
+      const summaryData = [
+        ['周报汇总数据'],
+        ['统计周期', `${searchForm.startDate} 至 ${searchForm.endDate}`],
+        [],
+        ['统计项', '数值', '说明'],
+        ['入库数量', report.value.totalInbound || 0, '周期内入库总量'],
+        ['出库数量', report.value.totalOutbound || 0, '周期内出库总量'],
+        ['库存净变', report.value.totalStockChange || 0, '入库-出库'],
+        ['总消耗成本', report.value.totalOutboundCost || 0, '周期内出库成本'],
+        ['待审批申请', report.value.pendingApplications || 0, '周期末待处理'],
+        ['已批准申请', report.value.approvedApplications || 0, '周期内批准数'],
+        ['活跃项目', report.value.activeProjects || 0, '进行中项目'],
+        ['新增项目', report.value.newProjectsToday || 0, '周期内新增'],
+      ];
+      const summaryWs = XLSX.utils.aoa_to_sheet(summaryData);
+      XLSX.utils.book_append_sheet(wb, summaryWs, '汇总数据');
+
+      // 2. 材料使用情况sheet
+      const materialData = [['材料名称', '使用量']];
+      materialUsageList.value.forEach(item => {
+        materialData.push([item.name, item.usage]);
+      });
+      const materialWs = XLSX.utils.aoa_to_sheet(materialData);
+      XLSX.utils.book_append_sheet(wb, materialWs, '材料使用情况');
+
+      // 3. 项目使用情况sheet
+      const projectData = [['项目名称', '使用量']];
+      projectUsageList.value.forEach(item => {
+        projectData.push([item.name, item.usage]);
+      });
+      const projectWs = XLSX.utils.aoa_to_sheet(projectData);
+      XLSX.utils.book_append_sheet(wb, projectWs, '项目使用情况');
+
+      // 生成文件名
+      const fileName = `周报_${searchForm.startDate}_${searchForm.endDate}.xlsx`;
+
+      // 下载文件
+      XLSX.writeFile(wb, fileName);
+
+      ElMessage.success('导出成功');
+    };
+
     // 初始化加载本周的数据
     fetchWeeklyReport();
 
@@ -287,6 +347,7 @@ export default {
       projectUsageList,
       fetchWeeklyReport,
       resetToThisWeek,
+      exportToExcel,
     };
   },
 };

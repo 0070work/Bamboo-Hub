@@ -7,8 +7,14 @@ import com.bamboohub.vo.Result;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Map;
 
+/**
+ * 库存记录服务接口
+ * 提供库存的入库、出库、归还、报废等操作及库存查询统计功能
+ *
+ * @author bamboohub
+ * @since 1.0.0
+ */
 public interface InventoryRecordService extends IService<InventoryRecord> {
 
     /**
@@ -100,4 +106,11 @@ public interface InventoryRecordService extends IService<InventoryRecord> {
      * @return 出库记录列表
      */
     List<InventoryRecord> getConsumeRecordsByProject(Long projectId);
+
+    /**
+     * 获取材料的批次库存列表
+     * @param materialId 材料ID
+     * @return 批次库存列表
+     */
+    Result getBatchStockByMaterial(Long materialId);
 }

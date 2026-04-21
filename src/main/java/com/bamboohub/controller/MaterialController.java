@@ -3,7 +3,6 @@ package com.bamboohub.controller;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.bamboohub.entity.Material;
-import com.bamboohub.entity.InventoryRecord;
 import com.bamboohub.service.MaterialService;
 import com.bamboohub.service.InventoryRecordService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +14,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+/**
+ * 材料控制器
+ * 提供材料信息管理、库存查询等功能的REST API接口
+ *
+ * @author bamboohub
+ * @since 1.0.0
+ */
 @RestController
 @RequestMapping("/api/material")
 public class MaterialController {

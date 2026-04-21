@@ -14,8 +14,8 @@ const service = axios.create({
 service.interceptors.request.use(
   (config) => {
     // 在发送请求之前做些什么
-    // 从localStorage获取用户信息
-    const userStr = localStorage.getItem('user');
+    // 从sessionStorage获取用户信息（会话级别，关闭浏览器后清除）
+    const userStr = sessionStorage.getItem('user');
     if (userStr) {
       const user = JSON.parse(userStr);
       // 添加认证头，使用简单的Bearer token方案

@@ -50,3 +50,20 @@ export function getProjectStatistics(id) {
     method: 'get',
   });
 }
+
+// 获取我的项目列表（普通用户）
+export function getMyProjects(params) {
+  return request({
+    url: '/project/my-projects',
+    method: 'get',
+    params,
+  });
+}
+
+// 获取项目耗材使用详情（普通用户）
+export function getProjectMaterialUsage(id) {
+  return request({
+    url: `/project/${id}/material-usage`,
+    method: 'get',
+  });
+}

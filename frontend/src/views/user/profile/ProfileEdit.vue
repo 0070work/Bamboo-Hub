@@ -1,123 +1,324 @@
 <template>
-  <div class="profile-edit">
+  <div class="profile-edit-page">
+    <!-- 页面标题 -->
     <div class="page-header">
-      <h2 class="page-title">
+      <h1 class="page-title">
         <el-icon class="title-icon"><UserFilled /></el-icon>
-        个人资料
-      </h2>
-      <p class="page-description">更新您的个人信息和密码</p>
+        个人中心
+      </h1>
+      <p class="page-description">管理您的个人信息和账户安全</p>
     </div>
 
-    <el-card class="modern-card">
-      <el-form ref="formRef" :model="form" :rules="rules" label-width="120px" class="modern-form">
-        <div class="form-grid">
-          <el-form-item label="用户名" prop="username" class="form-item">
-            <el-input v-model="form.username" disabled class="modern-input" />
+    <!-- 基本信息和修改密码并排 -->
+    <div class="profile-content">
+      <!-- 左侧：基本信息卡片 -->
+      <el-card class="profile-card info-card">
+        <template #header>
+          <div class="card-header">
+            <span class="card-title">
+              <el-icon><User /></el-icon>
+              基本信息
+            </span>
+          </div>
+        </template>
+
+        <el-form
+          ref="formRef"
+          :model="form"
+          :rules="rules"
+          label-position="top"
+          class="profile-form"
+        >
+          <el-form-item label="用户名" prop="username">
+            <el-input v-model="form.username" disabled class="modern-input">
+              <template #prefix>
+                <el-icon><User /></el-icon>
+              </template>
+            </el-input>
           </el-form-item>
 
-          <el-form-item label="真实姓名" prop="realName" class="form-item">
-            <el-input v-model="form.realName" placeholder="请输入真实姓名" class="modern-input" />
-          </el-form-item>
-
-          <el-form-item label="邮箱" prop="email" class="form-item">
-            <el-input v-model="form.email" placeholder="请输入邮箱地址" class="modern-input" />
-          </el-form-item>
-
-          <el-form-item label="手机号" prop="phone" class="form-item">
-            <el-input v-model="form.phone" placeholder="请输入手机号" class="modern-input" />
-          </el-form-item>
-
-          <el-form-item label="当前密码" prop="currentPassword" class="form-item">
+          <el-form-item label="真实姓名" prop="realName">
             <el-input
-              v-model="form.currentPassword"
+              v-model="form.realName"
+              placeholder="请输入真实姓名"
+              class="modern-input"
+              maxlength="20"
+              show-word-limit
+            >
+              <template #prefix>
+                <el-icon><Avatar /></el-icon>
+              </template>
+            </el-input>
+          </el-form-item>
+
+          <el-form-item label="邮箱" prop="email">
+            <el-input
+              v-model="form.email"
+              placeholder="请输入邮箱地址"
+              class="modern-input"
+            >
+              <template #prefix>
+                <el-icon><Message /></el-icon>
+              </template>
+            </el-input>
+          </el-form-item>
+
+          <el-form-item label="手机号" prop="phone">
+            <el-input
+              v-model="form.phone"
+              placeholder="请输入手机号"
+              class="modern-input"
+              maxlength="11"
+              show-word-limit
+            >
+              <template #prefix>
+                <el-icon><Phone /></el-icon>
+              </template>
+            </el-input>
+          </el-form-item>
+
+          <el-form-item class="form-actions">
+            <el-button
+              type="primary"
+              size="large"
+              :loading="loading"
+              @click="onSubmit"
+              class="submit-button"
+            >
+              <el-icon><Check /></el-icon>
+              <span>保存修改</span>
+            </el-button>
+          </el-form-item>
+        </el-form>
+      </el-card>
+
+      <!-- 右侧：修改密码卡片 -->
+      <el-card class="profile-card password-card">
+        <template #header>
+          <div class="card-header">
+            <span class="card-title">
+              <el-icon><Key /></el-icon>
+              修改密码
+            </span>
+          </div>
+        </template>
+
+        <el-form
+          ref="passwordFormRef"
+          :model="passwordForm"
+          :rules="passwordRules"
+          label-position="top"
+          class="password-form"
+        >
+          <div class="password-intro">
+            <el-alert
+              title="安全提示"
+              description="建议定期更换密码，使用包含字母、数字和特殊字符的复杂密码，以保护您的账户安全"
+              type="info"
+              :closable="false"
+              show-icon
+            />
+          </div>
+
+          <el-form-item label="当前密码" prop="currentPassword">
+            <el-input
+              v-model="passwordForm.currentPassword"
               type="password"
               placeholder="请输入当前密码"
               class="modern-input"
-            />
+              show-password
+            >
+              <template #prefix>
+                <el-icon><Lock /></el-icon>
+              </template>
+            </el-input>
           </el-form-item>
 
-          <el-form-item label="新密码" prop="newPassword" class="form-item">
+          <el-form-item label="新密码" prop="newPassword">
             <el-input
-              v-model="form.newPassword"
+              v-model="passwordForm.newPassword"
               type="password"
-              placeholder="留空则不修改密码"
+              placeholder="请输入新密码（至少6位）"
               class="modern-input"
-            />
+              show-password
+            >
+              <template #prefix>
+                <el-icon><Key /></el-icon>
+              </template>
+            </el-input>
+            <div class="password-strength" v-if="passwordForm.newPassword">
+              <div class="strength-bar">
+                <div
+                  class="strength-fill"
+                  :class="passwordStrengthClass"
+                  :style="{ width: passwordStrength + '%' }"
+                ></div>
+              </div>
+              <span class="strength-text">{{ passwordStrengthText }}</span>
+            </div>
           </el-form-item>
 
-          <el-form-item label="确认新密码" prop="confirmPassword" class="form-item">
+          <el-form-item label="确认新密码" prop="confirmPassword">
             <el-input
-              v-model="form.confirmPassword"
+              v-model="passwordForm.confirmPassword"
               type="password"
-              placeholder="再次输入新密码"
+              placeholder="请再次输入新密码"
               class="modern-input"
-            />
+              show-password
+            >
+              <template #prefix>
+                <el-icon><CircleCheck /></el-icon>
+              </template>
+            </el-input>
           </el-form-item>
-        </div>
 
-        <el-form-item class="form-actions">
-          <el-button @click="onSubmit" :loading="loading" class="modern-button primary">
-            <el-icon><Check /></el-icon>
-            更新资料
-          </el-button>
-          <el-button @click="onCancel" class="modern-button">
-            <el-icon><Close /></el-icon>
-            取消
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+          <el-form-item class="form-actions">
+            <el-button
+              type="warning"
+              size="large"
+              :loading="passwordLoading"
+              @click="onPasswordSubmit"
+              class="submit-button"
+            >
+              <el-icon><Key /></el-icon>
+              <span>修改密码</span>
+            </el-button>
+          </el-form-item>
+        </el-form>
+      </el-card>
+    </div>
   </div>
 </template>
 
 <script>
-import { ref, reactive, onMounted } from 'vue';
+import { ref, reactive, onMounted, computed, markRaw } from 'vue';
 import { useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
-
 import { updateUser } from '@/api/user';
+
+// Element Plus 图标
+import {
+  UserFilled,
+  User,
+  Avatar,
+  Message,
+  Phone,
+  Check,
+  Lock,
+  Key,
+  CircleCheck,
+} from '@element-plus/icons-vue';
 
 export default {
   name: 'ProfileEditView',
+  components: {
+    UserFilled,
+    User,
+    Avatar,
+    Message,
+    Phone,
+    Check,
+    Lock,
+    Key,
+    CircleCheck,
+  },
   setup() {
     const router = useRouter();
     const formRef = ref(null);
+    const passwordFormRef = ref(null);
     const loading = ref(false);
+    const passwordLoading = ref(false);
+    const currentUser = ref({});
 
+    // 基本信息表单
     const form = reactive({
       id: null,
       username: '',
-      currentPassword: '',
-      newPassword: '',
-      confirmPassword: '',
       realName: '',
       email: '',
       phone: '',
     });
 
+    // 密码修改表单
+    const passwordForm = reactive({
+      currentPassword: '',
+      newPassword: '',
+      confirmPassword: '',
+    });
+
+    // 密码强度计算
+    const passwordStrength = computed(() => {
+      const password = passwordForm.newPassword;
+      if (!password) return 0;
+
+      let strength = 0;
+      if (password.length >= 6) strength += 20;
+      if (password.length >= 10) strength += 10;
+      if (/[a-z]/.test(password)) strength += 20;
+      if (/[A-Z]/.test(password)) strength += 20;
+      if (/\d/.test(password)) strength += 15;
+      if (/[^a-zA-Z0-9]/.test(password)) strength += 15;
+
+      return Math.min(strength, 100);
+    });
+
+    const passwordStrengthClass = computed(() => {
+      const strength = passwordStrength.value;
+      if (strength < 40) return 'weak';
+      if (strength < 70) return 'medium';
+      return 'strong';
+    });
+
+    const passwordStrengthText = computed(() => {
+      const strength = passwordStrength.value;
+      if (strength < 40) return '弱';
+      if (strength < 70) return '中';
+      return '强';
+    });
+
+    // 基本信息验证规则
+    const rules = {
+      realName: [
+        { required: true, message: '请输入真实姓名', trigger: 'blur' },
+        { min: 2, max: 20, message: '长度在 2 到 20 个字符', trigger: 'blur' },
+      ],
+      email: [
+        { type: 'email', message: '请输入正确的邮箱地址', trigger: ['blur', 'change'] },
+      ],
+      phone: [
+        { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号', trigger: 'blur' },
+      ],
+    };
+
+    // 密码验证规则
     const validateConfirmPassword = (rule, value, callback) => {
-      if (form.newPassword && !value) {
+      if (passwordForm.newPassword && !value) {
         callback(new Error('请确认新密码'));
-      } else if (form.newPassword && value !== form.newPassword) {
+      } else if (passwordForm.newPassword && value !== passwordForm.newPassword) {
         callback(new Error('两次输入的密码不一致'));
       } else {
         callback();
       }
     };
 
-    const rules = {
+    const passwordRules = {
       currentPassword: [{ required: true, message: '请输入当前密码', trigger: 'blur' }],
-      realName: [{ required: true, message: '请输入真实姓名', trigger: 'blur' }],
-      newPassword: [{ min: 6, message: '密码长度至少6位', trigger: 'blur' }],
-      confirmPassword: [{ validator: validateConfirmPassword, trigger: 'blur' }],
-      email: [{ type: 'email', message: '请输入正确的邮箱地址', trigger: ['blur', 'change'] }],
+      newPassword: [
+        { required: true, message: '请输入新密码', trigger: 'blur' },
+        { min: 6, message: '密码长度至少6位', trigger: 'blur' },
+      ],
+      confirmPassword: [
+        { required: true, message: '请确认新密码', trigger: 'blur' },
+        { validator: validateConfirmPassword, trigger: 'blur' },
+      ],
     };
 
     // 获取当前用户信息
     const fetchCurrentUser = () => {
-      const userStr = localStorage.getItem('user');
+      const userStr = sessionStorage.getItem('user');
       if (userStr) {
         const user = JSON.parse(userStr);
+        currentUser.value = user;
         form.id = user.id;
         form.username = user.username;
         form.realName = user.realName || '';
@@ -129,12 +330,12 @@ export default {
       }
     };
 
+    // 提交基本信息修改
     const onSubmit = () => {
       formRef.value.validate((valid) => {
         if (valid) {
           loading.value = true;
 
-          // 构造更新数据
           const updateData = {
             id: form.id,
             realName: form.realName,
@@ -142,32 +343,20 @@ export default {
             phone: form.phone,
           };
 
-          // 如果填写了新密码，则添加到更新数据中
-          if (form.newPassword) {
-            updateData.currentPassword = form.currentPassword;
-            updateData.newPassword = form.newPassword;
-          }
-
-          // 调用更新接口
           updateUser(updateData)
             .then((response) => {
               if (response.code === 200) {
-                ElMessage.success('更新成功');
+                ElMessage.success('个人信息更新成功');
 
-                // 更新本地存储的用户信息
-                const userStr = localStorage.getItem('user');
+                // 更新会话存储的用户信息
+                const userStr = sessionStorage.getItem('user');
                 if (userStr) {
                   const user = JSON.parse(userStr);
                   user.realName = form.realName;
                   user.email = form.email;
                   user.phone = form.phone;
-                  localStorage.setItem('user', JSON.stringify(user));
+                  sessionStorage.setItem('user', JSON.stringify(user));
                 }
-
-                // 清空密码字段
-                form.currentPassword = '';
-                form.newPassword = '';
-                form.confirmPassword = '';
               } else {
                 ElMessage.error(response.msg || '更新失败');
               }
@@ -182,8 +371,41 @@ export default {
       });
     };
 
-    const onCancel = () => {
-      router.go(-1);
+    // 提交密码修改
+    const onPasswordSubmit = () => {
+      passwordFormRef.value.validate((valid) => {
+        if (valid) {
+          passwordLoading.value = true;
+
+          const passwordData = {
+            id: form.id,
+            currentPassword: passwordForm.currentPassword,
+            newPassword: passwordForm.newPassword,
+          };
+
+          updateUser(passwordData)
+            .then((response) => {
+              if (response.code === 200) {
+                ElMessage.success('密码修改成功，请重新登录');
+                passwordForm.currentPassword = '';
+                passwordForm.newPassword = '';
+                passwordForm.confirmPassword = '';
+                setTimeout(() => {
+                  sessionStorage.removeItem('user');
+                  router.push('/login');
+                }, 1500);
+              } else {
+                ElMessage.error(response.msg || '密码修改失败');
+              }
+            })
+            .catch(() => {
+              ElMessage.error('密码修改失败');
+            })
+            .finally(() => {
+              passwordLoading.value = false;
+            });
+        }
+      });
     };
 
     onMounted(() => {
@@ -192,26 +414,213 @@ export default {
 
     return {
       formRef,
+      passwordFormRef,
       form,
+      passwordForm,
       rules,
+      passwordRules,
       loading,
+      passwordLoading,
+      currentUser,
+      passwordStrength,
+      passwordStrengthClass,
+      passwordStrengthText,
       onSubmit,
-      onCancel,
+      onPasswordSubmit,
     };
   },
 };
 </script>
 
 <style scoped>
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+.profile-edit-page {
+  padding: 24px;
+  background-color: #fffbeb;
+  min-height: 100vh;
 }
 
-.profile-edit {
-  background-color: #fff;
-  padding: 20px;
-  border-radius: 4px;
+/* 页面标题 */
+.page-header {
+  margin-bottom: 24px;
+}
+
+.page-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0 0 8px 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.title-icon {
+  color: #0d9488;
+}
+
+.page-description {
+  font-size: 14px;
+  color: #64748b;
+  margin: 0;
+}
+
+/* 内容区域布局 - 两列并排 */
+.profile-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: stretch;
+}
+
+/* 让卡片高度一致 */
+.profile-content > .el-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-content > .el-card :deep(.el-card__body) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-content > .el-card .profile-form,
+.profile-content > .el-card .password-form {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 将按钮推到最底部 */
+.profile-content > .el-card .form-actions {
+  margin-top: auto;
+  margin-bottom: 0;
+  padding-top: 24px;
+}
+
+/* 卡片样式 */
+.profile-card {
+  border-radius: 12px;
+  border: none;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.profile-card :deep(.el-card__header) {
+  padding: 16px 20px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.profile-card :deep(.el-card__body) {
+  padding: 24px;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.card-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1e293b;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 表单样式 */
+.profile-form,
+.password-form {
+  max-width: 100%;
+}
+
+.profile-form :deep(.el-form-item__label),
+.password-form :deep(.el-form-item__label) {
+  font-weight: 500;
+  color: #374151;
+  padding-bottom: 4px;
+}
+
+.modern-input :deep(.el-input__wrapper) {
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.modern-input :deep(.el-input__inner) {
+  height: 40px;
+}
+
+.modern-input :deep(.el-input__prefix) {
+  color: #9ca3af;
+}
+
+/* 表单操作按钮 */
+.submit-button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* 密码区域 */
+.password-intro {
+  margin-bottom: 20px;
+}
+
+/* 密码强度指示器 */
+.password-strength {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.strength-bar {
+  flex: 1;
+  height: 4px;
+  background-color: #e2e8f0;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.strength-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: all 0.3s ease;
+}
+
+.strength-fill.weak {
+  background-color: #ef4444;
+}
+
+.strength-fill.medium {
+  background-color: #f59e0b;
+}
+
+.strength-fill.strong {
+  background-color: #10b981;
+}
+
+.strength-text {
+  font-size: 12px;
+  color: #64748b;
+  min-width: 20px;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .profile-edit-page {
+    padding: 16px;
+  }
+
+  .profile-content {
+    grid-template-columns: 1fr;
+  }
+
+  .page-title {
+    font-size: 20px;
+  }
 }
 </style>

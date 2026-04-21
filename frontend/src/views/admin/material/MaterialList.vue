@@ -235,14 +235,40 @@
           />
         </el-form-item>
         <el-form-item label="材料类别" prop="type">
-          <el-select v-model="formData.type" placeholder="请选择材料类别" style="width: 100%">
-            <el-option
-              v-for="item in materialTypeOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
+          <div class="type-input-wrapper">
+            <el-select
+              v-if="!isCustomType"
+              v-model="formData.type"
+              placeholder="请选择材料类别"
+              style="flex: 1"
+              filterable
+              clearable
+              @clear="handleTypeClear"
+            >
+              <el-option
+                v-for="item in materialTypeOptions"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </el-select>
+            <el-input
+              v-else
+              v-model="formData.type"
+              placeholder="请输入自定义材料类别"
+              style="flex: 1"
+              clearable
+              @clear="handleTypeClear"
             />
-          </el-select>
+            <el-button
+              type="primary"
+              link
+              @click="toggleTypeInput"
+              class="toggle-type-btn"
+            >
+              {{ isCustomType ? '选择已有' : '自定义' }}
+            </el-button>
+          </div>
         </el-form-item>
         <el-form-item label="品牌" prop="brand">
           <el-input
@@ -500,6 +526,7 @@ export default {
       description: '',
     });
     const submitLoading = ref(false);
+    const isCustomType = ref(false);
 
     // 表单校验规则
     const formRules = {
@@ -598,6 +625,17 @@ export default {
       dialogVisible.value = true;
     };
 
+    // 切换材料类型输入模式
+    const toggleTypeInput = () => {
+      isCustomType.value = !isCustomType.value;
+      formData.type = '';
+    };
+
+    // 清空材料类型
+    const handleTypeClear = () => {
+      formData.type = '';
+    };
+
     // 编辑材料
     const handleEdit = (row) => {
       dialogTitle.value = '编辑材料';
@@ -618,6 +656,7 @@ export default {
       formData.diameter = 0;
       formData.unitPrice = 0;
       formData.description = '';
+      isCustomType.value = false;
     };
 
     // 提交表单
@@ -634,6 +673,8 @@ export default {
               ElMessage.success(formData.id ? '编辑成功' : '新增成功');
               dialogVisible.value = false;
               fetchMaterialList();
+              // 重新获取材料类型列表，确保新类型显示在下拉框中
+              fetchMaterialTypes();
             } else {
               ElMessage.error(response.msg || '操作失败');
             }
@@ -850,6 +891,7 @@ export default {
       exportDialogVisible,
       exportDateRange,
       computedEndDate,
+      isCustomType,
       fetchMaterialList,
       handleSearch,
       handleReset,
@@ -870,6 +912,8 @@ export default {
       onStartDateChange,
       onRangeTypeChange,
       confirmExportByDate,
+      toggleTypeInput,
+      handleTypeClear,
     };
   },
 };
@@ -1103,6 +1147,18 @@ export default {
 
 .material-form {
   padding: 20px 10px 0;
+}
+
+/* 材料类型输入包装器 */
+.type-input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toggle-type-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .dialog-footer {

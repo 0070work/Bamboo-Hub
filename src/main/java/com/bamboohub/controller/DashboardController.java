@@ -7,10 +7,18 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 仪表盘控制器
+ * 提供数据统计、图表数据等仪表盘功能的REST API接口
+ *
+ * @author bamboohub
+ * @since 1.0.0
+ */
 @RestController
 @RequestMapping("/api/dashboard")
 public class DashboardController {
@@ -108,27 +116,57 @@ public class DashboardController {
     }
 
     /**
-     * 获取材料库存统计数据
+     * 获取材料库存统计数据（LSTM深度学习预测）
+     * 返回第一个有库存数据的材料的历史库存和预测
      */
     @GetMapping("/material-inventory-stats")
     public Map<String, Object> getMaterialInventoryStats() {
         Map<String, Object> response = new HashMap<>();
 
         try {
-            // 获取所有库存记录，按日期分组统计
-            List<InventoryRecord> inventoryRecords = inventoryRecordService.list(
+            // 获取所有材料
+            List<Material> materials = materialService.list(
+                new QueryWrapper<Material>().eq("is_deleted", 0)
+            );
+
+            // 找到第一个有库存数据的材料
+            Material targetMaterial = null;
+            java.time.format.DateTimeFormatter fullFormatter = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd");
+
+            for (Material material : materials) {
+                // 查询该材料的所有库存记录
+                List<InventoryRecord> records = inventoryRecordService.list(
+                    new QueryWrapper<InventoryRecord>()
+                        .eq("material_id", material.getId())
+                        .eq("is_deleted", 0)
+                        .orderByAsc("create_time")
+                );
+                if (!records.isEmpty()) {
+                    targetMaterial = material;
+                    break;
+                }
+            }
+
+            if (targetMaterial == null) {
+                response.put("code", 200);
+                response.put("msg", "success");
+                response.put("data", new HashMap<>());
+                return response;
+            }
+
+            // 获取该材料的所有库存记录
+            List<InventoryRecord> allRecords = inventoryRecordService.list(
                 new QueryWrapper<InventoryRecord>()
+                    .eq("material_id", targetMaterial.getId())
                     .eq("is_deleted", 0)
                     .orderByAsc("create_time")
             );
 
-            // 按日期分组统计库存变化
+            // 按日期计算每日库存变化
             Map<String, Integer> dailyChanges = new HashMap<>();
-            for (InventoryRecord record : inventoryRecords) {
-                // 格式化日期为 MM-dd 格式
-                String dateStr = record.getCreateTime().format(java.time.format.DateTimeFormatter.ofPattern("MM-dd"));
+            for (InventoryRecord record : allRecords) {
+                String dateStr = record.getCreateTime().format(fullFormatter);
                 int quantity = record.getQuantity().intValue();
-                // 入库为正，出库为负
                 int change = 0;
                 if ("purchase".equals(record.getType()) || "return_in".equals(record.getType())) {
                     change = quantity;
@@ -138,48 +176,144 @@ public class DashboardController {
                 dailyChanges.put(dateStr, dailyChanges.getOrDefault(dateStr, 0) + change);
             }
 
-            // 如果数据不足 7 天，生成模拟数据
-            if (dailyChanges.size() < 7) {
-                java.time.LocalDate today = java.time.LocalDate.now();
-                java.time.format.DateTimeFormatter formatter = java.time.format.DateTimeFormatter.ofPattern("MM-dd");
+            // 计算累计库存（从第一天开始累计）
+            java.util.SortedMap<String, Integer> cumulativeData = new java.util.TreeMap<>(dailyChanges);
+            int runningTotal = 0;
+            for (Map.Entry<String, Integer> entry : cumulativeData.entrySet()) {
+                runningTotal += entry.getValue();
+                cumulativeData.put(entry.getKey(), Math.max(0, runningTotal));
+            }
 
-                // 生成过去 7 天的模拟数据
-                for (int i = 6; i >= 0; i--) {
-                    String dateStr = today.minusDays(i).format(formatter);
-                    if (!dailyChanges.containsKey(dateStr)) {
-                        // 生成一个合理的模拟值（在 200-400 之间波动）
-                        int simulatedValue = 200 + (int)(Math.random() * 200);
-                        dailyChanges.put(dateStr, simulatedValue);
+            // 使用LSTM预测（只取最近10天的历史数据用于图表显示）
+            List<String> allDates = new ArrayList<>(cumulativeData.keySet());
+            int startIndex = Math.max(0, allDates.size() - 10);
+            Map<String, Integer> recentData = new java.util.TreeMap<>();
+            for (int i = startIndex; i < allDates.size(); i++) {
+                recentData.put(allDates.get(i), cumulativeData.get(allDates.get(i)));
+            }
+
+            // 调用LSTM预测获取该材料的预测数据
+            Map<String, Object> predictionInfo = inventoryPredictionService.predictInventory(targetMaterial.getId(), 7);
+            Map<String, Integer> predictions = new HashMap<>();
+
+            if (predictionInfo != null && predictionInfo.containsKey("predictions")) {
+                @SuppressWarnings("unchecked")
+                List<Map<String, Object>> predList = (List<Map<String, Object>>) predictionInfo.get("predictions");
+                if (predList != null) {
+                    for (Map<String, Object> pred : predList) {
+                        String date = (String) pred.get("date");
+                        Object stockObj = pred.get("predictedStock");
+                        if (date != null && stockObj != null) {
+                            predictions.put(date, ((Number) stockObj).intValue());
+                        }
                     }
                 }
             }
 
-            // 计算累计库存数量
-            Map<String, Integer> cumulativeData = new HashMap<>();
-            int runningTotal = 0;
-
-            // 按日期排序
-            java.util.SortedMap<String, Integer> sortedChanges = new java.util.TreeMap<>(dailyChanges);
-
-            for (Map.Entry<String, Integer> entry : sortedChanges.entrySet()) {
-                runningTotal += entry.getValue();
-                // 确保库存不为负数
-                cumulativeData.put(entry.getKey(), Math.max(0, runningTotal));
+            // 判断趋势
+            String trend = "平稳";
+            if (predictionInfo != null && predictionInfo.containsKey("trend")) {
+                trend = (String) predictionInfo.getOrDefault("trend", "平稳");
             }
+
+            // 构建返回数据
+            Map<String, Object> resultData = new HashMap<>();
+            resultData.put("historical", recentData);
+            resultData.put("prediction", predictions);
+            resultData.put("trend", trend);
+            resultData.put("confidence", predictionInfo != null ? predictionInfo.getOrDefault("confidence", 0.0) : 0.0);
 
             response.put("code", 200);
             response.put("msg", "success");
-            response.put("data", cumulativeData);
+            response.put("data", resultData);
         } catch (Exception e) {
             response.put("code", 500);
             response.put("msg", "获取库存统计数据失败: " + e.getMessage());
+            e.printStackTrace();
         }
 
         return response;
     }
 
     /**
-     * 获取库存预警信息
+     * 线性回归预测
+     */
+    private Map<String, Object> calculateLinearRegressionPrediction(Map<String, Integer> historicalData) {
+        Map<String, Object> result = new HashMap<>();
+        
+        if (historicalData.size() < 2) {
+            result.put("predictions", new HashMap<String, Integer>());
+            result.put("slope", 0.0);
+            result.put("trend", "平稳");
+            result.put("rSquared", 0.0);
+            return result;
+        }
+
+        // 准备数据
+        List<String> dates = new ArrayList<>(historicalData.keySet());
+        List<Integer> values = new ArrayList<>();
+        for (String date : dates) {
+            values.add(historicalData.get(date));
+        }
+
+        int n = values.size();
+        
+        // 计算平均值
+        double xMean = (n - 1) / 2.0;  // x取0,1,2...n-1，平均值为(n-1)/2
+        double yMean = values.stream().mapToInt(Integer::intValue).average().orElse(0);
+
+        // 计算斜率和截距
+        double numerator = 0;
+        double denominator = 0;
+        for (int i = 0; i < n; i++) {
+            numerator += (i - xMean) * (values.get(i) - yMean);
+            denominator += Math.pow(i - xMean, 2);
+        }
+
+        double slope = denominator == 0 ? 0 : numerator / denominator;
+        double intercept = yMean - slope * xMean;
+
+        // 计算R²
+        double ssTotal = 0;
+        double ssResidual = 0;
+        for (int i = 0; i < n; i++) {
+            double predicted = slope * i + intercept;
+            ssTotal += Math.pow(values.get(i) - yMean, 2);
+            ssResidual += Math.pow(values.get(i) - predicted, 2);
+        }
+        double rSquared = ssTotal == 0 ? 0 : 1 - (ssResidual / ssTotal);
+
+        // 预测未来3天（使用完整日期格式 yyyy-MM-dd）
+        Map<String, Integer> predictions = new HashMap<>();
+        java.time.LocalDate today = java.time.LocalDate.now();
+        java.time.format.DateTimeFormatter fullFormatter = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        
+        for (int i = 1; i <= 3; i++) {
+            double predictedValue = slope * (n - 1 + i) + intercept;
+            String futureDate = today.plusDays(i).format(fullFormatter);
+            predictions.put(futureDate, Math.max(0, (int) Math.round(predictedValue)));
+        }
+
+        // 判断趋势
+        String trend;
+        if (slope > 0.5) {
+            trend = "上升";
+        } else if (slope < -0.5) {
+            trend = "下降";
+        } else {
+            trend = "平稳";
+        }
+
+        result.put("predictions", predictions);
+        result.put("slope", slope);
+        result.put("trend", trend);
+        result.put("rSquared", rSquared);
+
+        return result;
+    }
+
+    /**
+     * 获取库存预警信息 (线性回归版本)
      */
     @GetMapping("/inventory-warnings")
     public Map<String, Object> getInventoryWarnings() {
@@ -187,11 +321,83 @@ public class DashboardController {
     }
 
     /**
-     * 预测特定材料的库存
+     * 预测特定材料的库存 (线性回归版本)
      */
     @GetMapping("/predict-inventory/{materialId}")
     public Map<String, Object> predictInventory(@PathVariable Long materialId) {
         return inventoryPredictionService.predictInventory(materialId, 7);
+    }
+
+    /**
+     * 获取四维度加权库存预警信息
+     */
+    @GetMapping("/inventory-warnings-v2")
+    public Map<String, Object> getFourDimensionWarnings() {
+        return inventoryPredictionService.getAllFourDimensionWarnings();
+    }
+
+    /**
+     * 获取特定材料的四维度预警详情
+     */
+    @GetMapping("/predict-inventory-v2/{materialId}")
+    public Map<String, Object> predictInventoryV2(@PathVariable Long materialId) {
+        Map<String, Object> result = new HashMap<>();
+        try {
+            InventoryPredictionService.WarningResult warning =
+                inventoryPredictionService.calculateFourDimensionWarning(materialId);
+
+            Material material = materialService.getById(materialId);
+
+            result.put("code", 200);
+            result.put("msg", "success");
+            result.put("materialId", materialId);
+            result.put("materialName", material != null ? material.getName() : "");
+            result.put("score", Math.round(warning.getScore()));
+            result.put("level", warning.getLevel());
+            result.put("levelText", getLevelText(warning.getLevel()));
+            // 构建维度信息 (Java 8 兼容)
+            Map<String, Object> consumptionDim = new HashMap<>();
+            consumptionDim.put("score", Math.round(warning.getConsumptionScore()));
+            consumptionDim.put("weight", "40%");
+            consumptionDim.put("name", "消耗速度");
+
+            Map<String, Object> applicationDim = new HashMap<>();
+            applicationDim.put("score", Math.round(warning.getApplicationScore()));
+            applicationDim.put("weight", "25%");
+            applicationDim.put("name", "申请热度");
+
+            Map<String, Object> projectDim = new HashMap<>();
+            projectDim.put("score", Math.round(warning.getProjectScore()));
+            projectDim.put("weight", "20%");
+            projectDim.put("name", "项目活跃度");
+
+            Map<String, Object> safetyDim = new HashMap<>();
+            safetyDim.put("score", Math.round(warning.getSafetyScore()));
+            safetyDim.put("weight", "15%");
+            safetyDim.put("name", "安全边际");
+
+            Map<String, Object> dimensions = new HashMap<>();
+            dimensions.put("consumption", consumptionDim);
+            dimensions.put("application", applicationDim);
+            dimensions.put("project", projectDim);
+            dimensions.put("safety", safetyDim);
+
+            result.put("dimensions", dimensions);
+        } catch (Exception e) {
+            result.put("code", 500);
+            result.put("msg", "预测失败: " + e.getMessage());
+        }
+        return result;
+    }
+
+    private String getLevelText(String level) {
+        switch (level) {
+            case "CRITICAL": return "严重预警";
+            case "HIGH": return "高级预警";
+            case "MEDIUM": return "中级预警";
+            case "LOW": return "低级预警";
+            default: return "安全";
+        }
     }
 
     /**

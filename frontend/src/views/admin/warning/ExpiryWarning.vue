@@ -5,6 +5,51 @@
       <h1 class="page-title">过期预警</h1>
     </div>
 
+    <!-- 统计卡片区域 -->
+    <div class="stats-section">
+      <el-row :gutter="20">
+        <el-col :span="8">
+          <el-card class="stat-card" shadow="never">
+            <div class="stat-content">
+              <div class="stat-icon danger">
+                <el-icon><Timer /></el-icon>
+              </div>
+              <div class="stat-info">
+                <div class="stat-value">{{ stats.overdue }}</div>
+                <div class="stat-label">已过期</div>
+              </div>
+            </div>
+          </el-card>
+        </el-col>
+        <el-col :span="8">
+          <el-card class="stat-card" shadow="never">
+            <div class="stat-content">
+              <div class="stat-icon warning">
+                <el-icon><Timer /></el-icon>
+              </div>
+              <div class="stat-info">
+                <div class="stat-value">{{ stats.nearExpiry }}</div>
+                <div class="stat-label">即将过期</div>
+              </div>
+            </div>
+          </el-card>
+        </el-col>
+        <el-col :span="8">
+          <el-card class="stat-card" shadow="never">
+            <div class="stat-content">
+              <div class="stat-icon info">
+                <el-icon><Timer /></el-icon>
+              </div>
+              <div class="stat-info">
+                <div class="stat-value">{{ stats.total }}</div>
+                <div class="stat-label">预警总数</div>
+              </div>
+            </div>
+          </el-card>
+        </el-col>
+      </el-row>
+    </div>
+
     <!-- 搜索与筛选区域 -->
     <el-card class="filter-card" shadow="never">
       <div class="filter-container">
@@ -78,6 +123,18 @@
         <span class="total-text"
           >共 <span class="total-number">{{ filteredWarnings.length }}</span> 条记录</span
         >
+        <el-checkbox v-model="showProcessed" class="show-processed-checkbox">
+          显示已处理
+        </el-checkbox>
+        <el-button
+          v-if="getProcessedWarnings().length > 0"
+          type="danger"
+          link
+          size="small"
+          @click="clearProcessed"
+        >
+          清空处理记录
+        </el-button>
       </div>
     </div>
 
@@ -125,6 +182,15 @@
 
         <!-- 仓库位置列 -->
         <el-table-column prop="warehouseLocation" label="仓库位置" width="120" />
+
+        <!-- 风险分数列 -->
+        <el-table-column prop="score" label="风险分数" width="100" align="center">
+          <template #default="scope">
+            <el-tag :type="getScoreType(scope.row.score)" size="small">
+              {{ scope.row.score }}分
+            </el-tag>
+          </template>
+        </el-table-column>
 
         <!-- 固定操作列 -->
         <el-table-column label="操作" width="120" fixed="right" align="center">
@@ -179,9 +245,41 @@ export default {
     // 预警数据
     const warnings = ref([]);
 
-    // 过滤后的预警
+    // 是否显示已处理的预警
+    const showProcessed = ref(false);
+
+    // 已处理的预警ID列表（从本地存储读取）
+    const getProcessedWarnings = () => {
+      const processed = localStorage.getItem('processedExpiryWarnings');
+      return processed ? JSON.parse(processed) : [];
+    };
+
+    // 保存已处理的预警ID到本地存储
+    const saveProcessedWarning = (id) => {
+      const processed = getProcessedWarnings();
+      if (!processed.includes(id)) {
+        processed.push(id);
+        localStorage.setItem('processedExpiryWarnings', JSON.stringify(processed));
+      }
+    };
+
+    // 清除所有已处理记录
+    const clearProcessed = () => {
+      localStorage.removeItem('processedExpiryWarnings');
+      ElMessage.success('已清空处理记录');
+      fetchWarnings();
+    };
+
+    // 过滤后的预警（根据showProcessed决定是否排除已处理的）
     const filteredWarnings = computed(() => {
+      const processedIds = getProcessedWarnings();
       let result = warnings.value;
+
+      // 如果不显示已处理的，则过滤掉
+      if (!showProcessed.value) {
+        result = result.filter((item) => !processedIds.includes(item.id));
+      }
+
       if (searchForm.keyword) {
         const keyword = searchForm.keyword.toLowerCase();
         result = result.filter(
@@ -202,6 +300,16 @@ export default {
       return result;
     });
 
+    // 统计数据（基于过滤后的数据）
+    const stats = computed(() => {
+      const data = filteredWarnings.value;
+      return {
+        overdue: data.filter((item) => item.daysUntilExpiry < 0).length,
+        nearExpiry: data.filter((item) => item.daysUntilExpiry >= 0 && item.daysUntilExpiry <= 30).length,
+        total: data.length,
+      };
+    });
+
     // 获取过期预警数据
     const fetchWarnings = async () => {
       try {
@@ -216,16 +324,17 @@ export default {
         // 处理即将过期的材料
         if (expiringRes.code === 200 && expiringRes.data) {
           expiringRes.data.forEach((item) => {
-            const batch = item.batch || {};
+            const record = item.record || {};
             const material = item.material || {};
             data.push({
-              id: batch.id,
+              id: record.id,
               materialName: material.name || '未知材料',
-              batchNo: batch.batchNumber || '-',
-              expiryDate: batch.expiryDate,
-              quantity: batch.quantity || 0,
-              daysUntilExpiry: item.daysToExpiry || calculateDaysUntilExpiry(batch.expiryDate),
-              warehouseLocation: batch.warehouseLocation || '-',
+              batchNo: record.batchNumber || '-',
+              expiryDate: record.expiryDate,
+              quantity: record.quantity || 0,
+              daysUntilExpiry: item.daysToExpiry || calculateDaysUntilExpiry(record.expiryDate),
+              warehouseLocation: record.warehouseLocation || '-',
+              score: item.score || 0,
             });
           });
         }
@@ -233,16 +342,17 @@ export default {
         // 处理已过期的材料
         if (expiredRes.code === 200 && expiredRes.data) {
           expiredRes.data.forEach((item) => {
-            const batch = item.batch || {};
+            const record = item.record || {};
             const material = item.material || {};
             data.push({
-              id: batch.id,
+              id: record.id,
               materialName: material.name || '未知材料',
-              batchNo: batch.batchNumber || '-',
-              expiryDate: batch.expiryDate,
-              quantity: batch.quantity || 0,
+              batchNo: record.batchNumber || '-',
+              expiryDate: record.expiryDate,
+              quantity: record.quantity || 0,
               daysUntilExpiry: -Math.abs(item.daysExpired || 0),
-              warehouseLocation: batch.warehouseLocation || '-',
+              warehouseLocation: record.warehouseLocation || '-',
+              score: item.score || 0,
             });
           });
         }
@@ -296,6 +406,14 @@ export default {
       return 'info';
     };
 
+    // 获取分数标签类型
+    const getScoreType = (score) => {
+      if (score < 25) return 'danger';
+      if (score < 45) return 'warning';
+      if (score < 65) return '';
+      return 'success';
+    };
+
     // 搜索和筛选
     const handleSearch = () => {
       // 计算属性自动处理
@@ -310,8 +428,11 @@ export default {
 
     // 处理预警
     const handleAction = (row) => {
-      ElMessage.info(`处理材料: ${row.materialName}`);
-      router.push('/inventory');
+      // 标记为已处理
+      saveProcessedWarning(row.id);
+      ElMessage.success(`已处理材料: ${row.materialName}`);
+      // 刷新列表，已处理的将被过滤掉
+      fetchWarnings();
     };
 
     onMounted(() => {
@@ -326,12 +447,17 @@ export default {
       searchForm,
       warnings,
       filteredWarnings,
+      stats,
+      showProcessed,
       formatDate,
       getExpiryClass,
       getExpiryTagType,
+      getScoreType,
       handleSearch,
       resetFilter,
       handleAction,
+      clearProcessed,
+      getProcessedWarnings,
     };
   },
 };
@@ -424,7 +550,8 @@ export default {
 
 .toolbar-left {
   display: flex;
-  gap: 10px;
+  align-items: center;
+  gap: 16px;
 }
 
 .total-text {
@@ -435,6 +562,68 @@ export default {
 .total-number {
   color: #409eff;
   font-weight: 600;
+}
+
+.show-processed-checkbox {
+  margin-left: 8px;
+}
+
+/* 统计卡片样式 */
+.stats-section {
+  margin-bottom: 20px;
+}
+
+.stat-card {
+  border-radius: 8px;
+}
+
+.stat-content {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px;
+}
+
+.stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+
+.stat-icon.danger {
+  background-color: #fef2f2;
+  color: #ef4444;
+}
+
+.stat-icon.warning {
+  background-color: #fffbeb;
+  color: #f59e0b;
+}
+
+.stat-icon.info {
+  background-color: #eff6ff;
+  color: #3b82f6;
+}
+
+.stat-info {
+  flex: 1;
+}
+
+.stat-value {
+  font-size: 24px;
+  font-weight: 600;
+  color: #1f2937;
+  line-height: 1.2;
+}
+
+.stat-label {
+  font-size: 14px;
+  color: #6b7280;
+  margin-top: 4px;
 }
 
 /* 数据卡片 */

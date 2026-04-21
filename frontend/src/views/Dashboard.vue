@@ -30,8 +30,8 @@
     <!-- 快捷操作和材料智能分析（同一行） -->
     <el-row :gutter="20" class="top-section">
       <!-- 快捷操作区域（所有用户可见） -->
-      <el-col :xs="24" :sm="24" :md="12" :lg="12">
-        <el-card class="modern-card quick-actions-card">
+      <el-col :xs="24" :sm="24" :md="currentUser.role === 'admin' ? 12 : 12" :lg="currentUser.role === 'admin' ? 12 : 12">
+        <el-card class="modern-card quick-actions-card" :class="{ 'user-quick-actions': currentUser.role !== 'admin' }">
           <template #header>
             <div class="card-header">
               <span class="card-title">
@@ -40,7 +40,7 @@
               </span>
             </div>
           </template>
-          <div class="quick-actions-grid-compact">
+          <div class="quick-actions-grid-compact" :class="{ 'user-grid': currentUser.role !== 'admin' }">
             <div
               v-for="action in userQuickActions"
               :key="action.key"
@@ -96,17 +96,60 @@
           <div ref="categoryChartRef" class="chart-container-small"></div>
         </el-card>
       </el-col>
+
+      <!-- 使用提示（仅普通用户可见） -->
+      <el-col :xs="24" :sm="24" :md="12" :lg="12" v-if="currentUser.role !== 'admin'">
+        <el-card class="modern-card tips-card-compact">
+          <template #header>
+            <div class="card-header">
+              <span class="card-title">
+                <el-icon><InfoFilled /></el-icon>
+                使用提示
+              </span>
+            </div>
+          </template>
+          <div class="tips-list-compact">
+            <div class="tip-item-compact">
+              <div class="tip-icon-compact">
+                <el-icon><Check /></el-icon>
+              </div>
+              <div class="tip-content-compact">
+                <div class="tip-title-compact">提交耗材申请</div>
+                <div class="tip-desc-compact">在"提交申请"页面选择所需材料和数量</div>
+              </div>
+            </div>
+            <div class="tip-item-compact">
+              <div class="tip-icon-compact">
+                <el-icon><Timer /></el-icon>
+              </div>
+              <div class="tip-content-compact">
+                <div class="tip-title-compact">等待审批</div>
+                <div class="tip-desc-compact">申请提交后请等待管理员审批</div>
+              </div>
+            </div>
+            <div class="tip-item-compact">
+              <div class="tip-icon-compact">
+                <el-icon><Box /></el-icon>
+              </div>
+              <div class="tip-content-compact">
+                <div class="tip-title-compact">领取材料</div>
+                <div class="tip-desc-compact">审批通过后可到仓库领取材料</div>
+              </div>
+            </div>
+          </div>
+        </el-card>
+      </el-col>
     </el-row>
 
     <!-- 概览卡片区域 -->
     <div class="overview-cards">
       <el-card
-        v-for="(card, index) in userOverviewCards"
+        v-for="card in userOverviewCards"
         :key="card.key"
         class="overview-card"
         :class="`card-${card.type}`"
-        @mouseenter="cardHover(index, true)"
-        @mouseleave="cardHover(index, false)"
+        @mouseenter="cardHover(card.key, true)"
+        @mouseleave="cardHover(card.key, false)"
       >
         <div class="card-header">
           <div class="card-title">
@@ -135,20 +178,39 @@
 
     <!-- 图表和数据区域 -->
     <div class="charts-grid">
-      <!-- AI 库存预测图表（仅管理员可见） -->
+      <!-- 智能库存预测图表（仅管理员可见） -->
       <el-card class="chart-card" v-if="currentUser.role === 'admin'">
         <template #header>
           <div class="chart-header">
             <span class="chart-title">
               <el-icon><TrendCharts /></el-icon>
-              AI 库存预测
+              智能库存预测
             </span>
+            <div class="prediction-info" v-if="materialInventoryStats && materialInventoryStats.trend">
+              <el-tag size="small" :type="materialInventoryStats.trend === '上升' ? 'success' : (materialInventoryStats.trend === '下降' ? 'danger' : 'info')">
+                趋势：{{ materialInventoryStats.trend }}
+              </el-tag>
+              <el-tag size="small" type="success" v-if="lstmPredictionData && lstmPredictionData.confidence > 0" style="margin-left: 8px;">
+                置信度：{{ (lstmPredictionData.confidence * 100).toFixed(0) }}%
+              </el-tag>
+              <el-tag size="small" :type="lstmPredictionData.warningLevel === 'CRITICAL' ? 'danger' : (lstmPredictionData.warningLevel === 'HIGH' ? 'warning' : 'info')" v-if="lstmPredictionData && lstmPredictionData.warningLevel" style="margin-left: 8px;">
+                {{ lstmPredictionData.warningLevelText || lstmPredictionData.warningLevel }}
+              </el-tag>
+              <div class="training-status" v-if="trainingModel" style="margin-left: 8px; display: flex; align-items: center; gap: 8px;">
+                <el-progress :percentage="trainingProgress" :stroke-width="6" style="width: 120px;" />
+                <span style="font-size: 12px; color: #909399; white-space: nowrap;">{{ trainingMessage }}</span>
+              </div>
+              <el-button size="small" type="primary" :loading="trainingModel" @click="handleTrainModel" :disabled="trainingModel" style="margin-left: 8px;">
+                <el-icon><Refresh /></el-icon>
+                {{ trainingModel ? '训练中...' : '重新训练' }}
+              </el-button>
+            </div>
           </div>
         </template>
         <div ref="chartRef" class="chart-wrapper"></div>
       </el-card>
 
-      <!-- 预警信息（仅管理员可见）- 放在AI库存预测右边 -->
+      <!-- 预警信息（仅管理员可见）- 放在智能库存预测右边 -->
       <el-card class="warning-card" v-if="currentUser.role === 'admin'">
         <template #header>
           <div class="chart-header">
@@ -184,12 +246,13 @@
           </div>
         </div>
       </el-card>
+
     </div>
   </div>
 </template>
 
 <script>
-import { ref, onMounted, computed, nextTick, markRaw } from 'vue';
+import { ref, onMounted, computed, nextTick, markRaw, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
 import {
@@ -197,13 +260,15 @@ import {
   getMaterialInventoryStats,
   getInventoryWarnings,
   getMaterialCategoryStats,
+  predictWithLSTM,
+  trainModel,
+  getTrainingStatus,
 } from '@/api/dashboard';
 import { getWeeklyReport } from '@/api/dailyReport';
 // 导入Element Plus图标组件
 import * as ElIcons from '@element-plus/icons-vue';
 
-// 打印所有可用的图标名称
-console.log('Element Plus Icons:', Object.keys(ElIcons));
+
 
 // 从ElIcons中解构需要的图标
 const {
@@ -228,6 +293,9 @@ const {
   TrendCharts,
   User,
   Tickets,
+  InfoFilled,
+  Close,
+  Box,
   // eslint-disable-next-line no-unused-vars
   Key,
 } = ElIcons;
@@ -255,7 +323,28 @@ const EditIcon = Edit ? markRaw(Edit) : null;
 const TrendChartsIcon = TrendCharts ? markRaw(TrendCharts) : null;
 const UserIcon = User ? markRaw(User) : null;
 const TicketsIcon = Tickets ? markRaw(Tickets) : null;
+const InfoFilledIcon = InfoFilled ? markRaw(InfoFilled) : null;
+const CloseIcon = Close ? markRaw(Close) : null;
+const BoxIcon = Box ? markRaw(Box) : null;
 
+/**
+ * 仪表盘视图组件
+ * 提供系统概览、数据统计、快捷操作等功能
+ * 根据用户角色(admin/user)显示不同的内容
+ *
+ * 管理员功能：
+ * - 系统统计数据展示（材料种类、库存总量、待审批、已过期）
+ * - 智能库存预测变化趋势图表
+ * - 材料智能分析图表
+ * - 快捷操作（添加材料、添加用户、添加项目等）
+ * - 最近活动列表
+ * - 预警信息
+ *
+ * 普通用户功能：
+ * - 系统概览（材料种类、库存总量）
+ * - 快捷操作（提交申请、材料查询、我的申请）
+ * - 使用提示
+ */
 export default {
   name: 'DashboardView',
   components: {
@@ -279,10 +368,13 @@ export default {
     ...(TrendChartsIcon && { TrendCharts: TrendChartsIcon }),
     ...(UserIcon && { User: UserIcon }),
     ...(TicketsIcon && { Tickets: TicketsIcon }),
+    ...(InfoFilledIcon && { InfoFilled: InfoFilledIcon }),
+    ...(CloseIcon && { Close: CloseIcon }),
+    ...(BoxIcon && { Box: BoxIcon }),
   },
   setup() {
     const router = useRouter();
-    const currentUser = JSON.parse(localStorage.getItem('user') || '{}');
+    const currentUser = JSON.parse(sessionStorage.getItem('user') || '{}');
     const loading = ref(false);
     const selectedDate = ref(new Date().toISOString().split('T')[0]);
 
@@ -294,13 +386,29 @@ export default {
 
     // 数据
     const dashboardStats = ref({});
-    const materialInventoryStats = ref({});
+    // 智能库存预测数据
+    const materialInventoryStats = ref({
+      historical: {},
+      prediction: {},
+      trend: '',
+    });
     const weeklyReportData = ref({});
     const materialCategoryStats = ref([]);
 
-    // 图表标题
+    // LSTM预测数据
+    const lstmPredictionData = ref({});
+    const trainingModel = ref(false);
+    const trainingProgress = ref(0);
+    const trainingMessage = ref('');
+    let pollingTimer = null;
+
+    /**
+     * 图表标题
+     * 根据用户角色返回不同的标题
+     * @returns {string} 管理员显示"智能库存预测变化趋势"，普通用户显示"智能库存预测出库数量统计"
+     */
     const chartTitle = computed(() => {
-      return currentUser.role === 'admin' ? 'AI预测库存变化趋势' : 'AI预测出库数量统计';
+      return currentUser.role === 'admin' ? '智能库存预测变化趋势' : '智能库存预测出库数量统计';
     });
 
     // 概览卡片数据
@@ -391,7 +499,11 @@ export default {
       },
     ]);
 
-    // 根据用户角色计算活动信息
+    /**
+     * 根据用户角色计算活动信息
+     * 管理员看到所有活动，普通用户只看到与自己相关的活动
+     * @returns {Array} 活动列表
+     */
     const userActivities = computed(() => {
       if (currentUser.role === 'admin') {
         return recentActivities.value;
@@ -425,7 +537,11 @@ export default {
       },
     ]);
 
-    // 根据用户角色计算预警信息
+    /**
+     * 根据用户角色计算预警信息
+     * 管理员看到所有预警，普通用户只看到与自己相关的预警
+     * @returns {Array} 预警列表
+     */
     const userWarnings = computed(() => {
       if (currentUser.role === 'admin') {
         return warnings.value;
@@ -479,7 +595,11 @@ export default {
       },
     ]);
 
-    // 根据用户角色计算快捷操作
+    /**
+     * 根据用户角色计算快捷操作
+     * 管理员有完整的快捷操作，普通用户只有部分操作
+     * @returns {Array} 快捷操作列表
+     */
     const userQuickActions = computed(() => {
       if (currentUser.role === 'admin') {
         return quickActions.value;
@@ -508,19 +628,38 @@ export default {
       }
     });
 
-    // 根据用户角色计算概览卡片
+    // 用户统计数据
+    const userStats = ref({
+      totalApplications: 0,
+      pendingApplications: 0,
+      approvedApplications: 0,
+      rejectedApplications: 0,
+      monthlyApplications: 0,
+    });
+
+    // 热门材料数据
+    const hotMaterials = ref([]);
+
+    // 最近申请记录
+    const recentUserApplications = ref([]);
+
+    /**
+     * 根据用户角色计算概览卡片
+     * 管理员看到所有卡片，普通用户只看到系统概览卡片
+     * @returns {Array} 概览卡片列表
+     */
     const userOverviewCards = computed(() => {
       if (currentUser.role === 'admin') {
         return overviewCards.value;
       } else {
-        // 普通用户只看到与自己相关的概览
+        // 普通用户只看到系统概览卡片
         return [
           {
             key: 'totalMaterials',
             title: '材料种类',
             value: overviewCards.value[0].value,
             trend: overviewCards.value[0].trend,
-            description: '总材料种类数',
+            description: '系统总材料种类数',
             icon: DataAnalysis,
             type: 'primary',
             hover: false,
@@ -530,7 +669,7 @@ export default {
             title: '库存总量',
             value: overviewCards.value[1].value,
             trend: overviewCards.value[1].trend,
-            description: '当前库存总量',
+            description: '当前系统库存总量',
             icon: TrendingUp,
             type: 'success',
             hover: false,
@@ -540,8 +679,9 @@ export default {
     });
 
     // 卡片悬停效果
-    const cardHover = (index, hover) => {
-      overviewCards.value[index].hover = hover;
+    const cardHover = (cardKey, hover) => {
+      const card = overviewCards.value.find(c => c.key === cardKey);
+      if (card) card.hover = hover;
     };
 
     // 处理日期变化
@@ -555,6 +695,79 @@ export default {
       fetchData().finally(() => {
         loading.value = false;
       });
+    };
+
+    // 手动训练LSTM模型
+    const handleTrainModel = async () => {
+      if (trainingModel.value) return;
+
+      trainingModel.value = true;
+      trainingProgress.value = 0;
+      trainingMessage.value = '启动训练任务...';
+
+      try {
+        const response = await trainModel();
+        if (response.code !== 200) {
+          ElMessage.error('启动训练失败: ' + (response.msg || '未知错误'));
+          trainingModel.value = false;
+          return;
+        }
+
+        const taskId = response.data;
+        ElMessage.success('训练任务已启动，请耐心等待...');
+        startPolling(taskId);
+      } catch (error) {
+        console.error('训练请求失败:', error);
+        ElMessage.error('启动训练失败，请检查后端服务');
+        trainingModel.value = false;
+      }
+    };
+
+    const startPolling = (taskId) => {
+      pollingTimer = setInterval(async () => {
+        try {
+          const statusResponse = await getTrainingStatus(taskId);
+          if (statusResponse.code !== 200 || !statusResponse.data) {
+            stopPolling();
+            ElMessage.error('查询训练状态失败');
+            trainingModel.value = false;
+            return;
+          }
+
+          const task = statusResponse.data;
+          trainingProgress.value = task.progress || 0;
+          trainingMessage.value = task.message || '';
+
+          if (task.status === 'COMPLETED') {
+            stopPolling();
+            trainingModel.value = false;
+            ElMessage.success('模型训练完成并已成功加载');
+            await fetchData();
+            if (chart) {
+              chart.dispose();
+              chart = null;
+            }
+            await nextTick();
+            initChart();
+          } else if (task.status === 'FAILED') {
+            stopPolling();
+            trainingModel.value = false;
+            ElMessage.error('训练失败: ' + task.message);
+          }
+        } catch (error) {
+          console.error('轮询训练状态失败:', error);
+          stopPolling();
+          trainingModel.value = false;
+          ElMessage.error('轮询失败，请重试');
+        }
+      }, 2000);
+    };
+
+    const stopPolling = () => {
+      if (pollingTimer) {
+        clearInterval(pollingTimer);
+        pollingTimer = null;
+      }
     };
 
     // 处理快捷操作
@@ -585,10 +798,10 @@ export default {
           router.push('/daily-report');
           break;
         case 'handleWarnings':
-          router.push('/warnings');
+          router.push('/expiry-warning');
           break;
         case 'passwordResetApproval':
-          router.push('/approvals');
+          router.push('/password-approval');
           break;
         default:
           break;
@@ -600,22 +813,59 @@ export default {
       // 根据预警类型跳转到对应页面
       if (warning.type === 'inventory') {
         // 库存预警跳转到库存预警页面
-        router.push('/inventory/warnings');
+        router.push('/inventory-warning');
       } else if (warning.type === 'expiry') {
         // 过期预警跳转到过期预警页面
-        router.push('/materials/expiry-warning');
+        router.push('/expiry-warning');
       } else if (warning.level === 'danger') {
         // 危险级别预警默认跳转到过期预警
-        router.push('/materials/expiry-warning');
+        router.push('/expiry-warning');
       } else {
         // 其他预警跳转到库存预警
-        router.push('/inventory/warnings');
+        router.push('/inventory-warning');
       }
     };
 
     // 跳转到每日报告页面
     const goToWeeklyReport = () => {
       router.push('/daily-report');
+    };
+
+    // 跳转到我的申请页面
+    const goToMyApplications = () => {
+      router.push('/my-applications');
+    };
+
+    // 跳转到提交申请页面
+    const goToAddApplication = () => {
+      router.push('/application/add');
+    };
+
+    // 跳转到材料查询页面
+    const goToMaterialQuery = () => {
+      router.push('/user/materials');
+    };
+
+    // 获取申请状态类型
+    const getStatusType = (status) => {
+      const typeMap = {
+        pending: 'warning',
+        approved: 'success',
+        rejected: 'danger',
+        completed: 'info',
+      };
+      return typeMap[status] || 'info';
+    };
+
+    // 获取申请状态文本
+    const getStatusText = (status) => {
+      const textMap = {
+        pending: '待审批',
+        approved: '已通过',
+        rejected: '已拒绝',
+        completed: '已完成',
+      };
+      return textMap[status] || status;
     };
 
     // 获取一周的开始日期（周一）
@@ -626,7 +876,7 @@ export default {
       return new Date(d.setDate(diff)).toISOString().split('T')[0];
     }
 
-    // 初始化AI预测图表
+    // 初始化智能库存预测图表
     const initChart = () => {
       if (chartRef.value) {
         chart = echarts.init(chartRef.value);
@@ -650,94 +900,37 @@ export default {
       }
     };
 
-    // 更新AI预测图表
+    // 更新智能库存预测图表
     const updateChart = () => {
       if (!chart) return;
 
       // 准备图表数据（按时间分组的库存变化）
-      let rawDates = Object.keys(materialInventoryStats.value);
-      let inventoryData = rawDates.map((date) => materialInventoryStats.value[date] || 0);
+      const statsData = materialInventoryStats.value;
+      if (!statsData || !statsData.historical) {
+        return;
+      }
 
-      // 将 MM-dd 格式的日期转换为完整的日期格式
-      const today = new Date();
-      const currentYear = today.getFullYear();
-      const currentMonth = today.getMonth(); // 0-based
+      // 获取历史数据（后端已返回 yyyy-MM-dd 格式）
+      let rawDates = Object.keys(statsData.historical);
+      let inventoryData = rawDates.map((date) => statsData.historical[date] || 0);
 
-      // 将 MM-dd 转换为 YYYY-MM-dd 格式，智能处理跨年情况
-      let dates = rawDates.map((rawDate) => {
-        const [month, day] = rawDate.split('-').map(Number);
-        let year = currentYear;
-
-        // 如果当前是1月份且数据是12月份的，则认为是去年的数据
-        if (currentMonth === 0 && month === 12) {
-          year = currentYear - 1;
-        }
-
-        const fullDate = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        return fullDate;
-      });
-
-      // 确保日期按升序排列
-      const dateValuePairs = dates
+      // 确保日期按升序排列（后端返回的 yyyy-MM-dd 格式可以直接排序）
+      const dateValuePairs = rawDates
         .map((date, index) => ({
           date,
           value: inventoryData[index],
         }))
         .sort((a, b) => new Date(a.date) - new Date(b.date));
 
-      dates = dateValuePairs.map((item) => item.date);
+      let dates = dateValuePairs.map((item) => item.date);
       inventoryData = dateValuePairs.map((item) => item.value);
 
-      // 计算线性回归预测
-      const calculateLinearRegression = (values) => {
-        if (values.length < 2) return [];
+      // 使用后端返回的LSTM预测数据
+      const predictionData = statsData.prediction || {};
+      const predictedDates = Object.keys(predictionData).sort((a, b) => new Date(a) - new Date(b));
+      const predictionValues = predictedDates.map(date => predictionData[date] || 0);
 
-        // 使用索引作为x值
-        const xValues = Array.from({ length: values.length }, (_, i) => i);
-        const yValues = values;
-
-        const n = xValues.length;
-
-        // 计算平均值
-        const xMean = xValues.reduce((a, b) => a + b, 0) / n;
-        const yMean = yValues.reduce((a, b) => a + b, 0) / n;
-
-        // 计算斜率和截距
-        let numerator = 0;
-        let denominator = 0;
-        for (let i = 0; i < n; i++) {
-          numerator += (xValues[i] - xMean) * (yValues[i] - yMean);
-          denominator += Math.pow(xValues[i] - xMean, 2);
-        }
-
-        if (denominator === 0) return [];
-
-        const slope = numerator / denominator;
-        const intercept = yMean - slope * xMean;
-
-        // 预测未来3个时间点
-        const futurePoints = [];
-        for (let i = 1; i <= 3; i++) {
-          // 假设x是递增的时间序列
-          const nextX = xValues[n - 1] + i;
-          const predictedY = slope * nextX + intercept;
-          // 确保非负值
-          futurePoints.push(Math.max(0, Math.round(predictedY)));
-        }
-
-        return futurePoints;
-      };
-
-      // 计算线性回归预测
-      const prediction = calculateLinearRegression(inventoryData);
-      const predictedDates = [];
-      const lastDate = dates.length > 0 ? new Date(dates[dates.length - 1]) : new Date();
-      for (let i = 1; i <= 3; i++) {
-        const nextDate = new Date(lastDate);
-        nextDate.setDate(nextDate.getDate() + i);
-        // YYYY-MM-DD格式
-        predictedDates.push(nextDate.toISOString().split('T')[0]);
-      }
+      // 后端已返回完整日期格式 yyyy-MM-dd，直接使用
       const extendedDates = [...dates, ...predictedDates];
 
       const option = {
@@ -748,12 +941,15 @@ export default {
           },
         },
         legend: {
-          data: [currentUser.role === 'admin' ? '库存总量' : '出库数量', 'AI预测'],
+          data: [currentUser.role === 'admin' ? '库存总量' : '出库数量', 'LSTM预测'],
+          top: 0,
+          left: 'center',
         },
         grid: {
           left: '3%',
           right: '4%',
           bottom: '3%',
+          top: 40,
           containLabel: true,
         },
         xAxis: [
@@ -768,18 +964,9 @@ export default {
         yAxis: [
           {
             type: 'value',
-            // 设置Y轴最小值为数据最小值
             min: 'dataMin',
             max: function (value) {
-              // 避免浮点数精度问题，对计算结果进行四舍五入
               return Math.ceil(value.max * 1.1);
-            },
-            axisLabel: {
-              // 格式化Y轴标签，避免显示过多小数位
-              formatter: function (value) {
-                // 保留两位小数
-                return Math.round(value * 100) / 100;
-              },
             },
           },
         ],
@@ -788,8 +975,7 @@ export default {
             name: currentUser.role === 'admin' ? '库存总量' : '出库数量',
             type: 'line',
             smooth: true,
-            // 填充null使预测数据不会连接到历史数据
-            data: [...inventoryData, ...Array(3).fill(null)],
+            data: [...inventoryData, ...Array(7).fill(null)],
             itemStyle: {
               color: '#0D9488',
             },
@@ -799,11 +985,10 @@ export default {
             showSymbol: true,
           },
           {
-            name: 'AI预测',
+            name: 'LSTM预测',
             type: 'line',
             smooth: true,
-            // 在历史数据位置填充null
-            data: [...Array(dates.length).fill(null), ...prediction],
+            data: [...Array(dates.length).fill(null), ...predictionValues],
             itemStyle: {
               color: '#F97316',
             },
@@ -908,6 +1093,69 @@ export default {
       categoryChart.setOption(option);
     };
 
+    // 获取用户统计数据
+    const fetchUserStats = async () => {
+      try {
+        // 模拟获取用户统计数据，实际项目中应该调用API
+        // const response = await getUserStats();
+        // if (response.code === 200) {
+        //   userStats.value = response.data;
+        // }
+
+        // 模拟数据
+        userStats.value = {
+          totalApplications: 12,
+          pendingApplications: 2,
+          approvedApplications: 9,
+          rejectedApplications: 1,
+          monthlyApplications: 3,
+        };
+
+        // 模拟热门材料数据
+        hotMaterials.value = [
+          { id: 1, name: 'PLA 白色', type: 'PLA', stock: 150 },
+          { id: 2, name: 'ABS 黑色', type: 'ABS', stock: 80 },
+          { id: 3, name: 'PETG 透明', type: 'PETG', stock: 45 },
+          { id: 4, name: 'TPU 柔性', type: 'TPU', stock: 25 },
+          { id: 5, name: 'PLA+ 红色', type: 'PLA+', stock: 60 },
+        ];
+
+        // 模拟最近申请记录
+        recentUserApplications.value = [
+          {
+            id: 1,
+            materialName: 'PLA 白色',
+            quantity: 5,
+            status: 'pending',
+            createTime: '2026-03-11',
+          },
+          {
+            id: 2,
+            materialName: 'ABS 黑色',
+            quantity: 3,
+            status: 'approved',
+            createTime: '2026-03-10',
+          },
+          {
+            id: 3,
+            materialName: 'PETG 透明',
+            quantity: 2,
+            status: 'completed',
+            createTime: '2026-03-08',
+          },
+          {
+            id: 4,
+            materialName: 'TPU 柔性',
+            quantity: 1,
+            status: 'rejected',
+            createTime: '2026-03-05',
+          },
+        ];
+      } catch (error) {
+
+      }
+    };
+
     // 获取数据
     const fetchData = async () => {
       try {
@@ -922,10 +1170,46 @@ export default {
           overviewCards.value[3].value = data.expiredMaterials || 0;
         }
 
-        // 获取库存统计数据
+        // 获取库存统计数据（LSTM深度学习预测）
         const inventoryResponse = await getMaterialInventoryStats();
         if (inventoryResponse.code === 200) {
-          materialInventoryStats.value = inventoryResponse.data;
+          const responseData = inventoryResponse.data;
+          if (responseData && responseData.historical) {
+            materialInventoryStats.value = {
+              historical: responseData.historical,
+              prediction: responseData.prediction || {},
+              trend: responseData.trend || '平稳',
+            };
+          } else {
+            materialInventoryStats.value = {
+              historical: responseData || {},
+              prediction: {},
+              trend: '平稳',
+            };
+          }
+        }
+
+        // 获取LSTM深度学习预测数据（使用第一个有数据的材料）
+        if (currentUser.role === 'admin') {
+          try {
+            const materialIds = Object.keys(materialInventoryStats.value.historical);
+            if (materialIds.length > 0) {
+              const firstMaterialId = materialIds[0]; // 使用第一个有数据的材料
+              const lstmResponse = await predictWithLSTM(firstMaterialId);
+              if (lstmResponse.code === 200) {
+                lstmPredictionData.value = lstmResponse.data;
+                // 将LSTM预测数据合并到图表数据中
+                if (lstmResponse.data.predictions) {
+                  materialInventoryStats.value.prediction = {
+                    ...materialInventoryStats.value.prediction,
+                    ...lstmResponse.data.predictions,
+                  };
+                }
+              }
+            }
+          } catch (lstmError) {
+            console.warn('LSTM预测获取失败:', lstmError);
+          }
         }
 
         // 获取预警数据
@@ -948,6 +1232,11 @@ export default {
           materialCategoryStats.value = categoryResponse.data;
         }
 
+        // 普通用户获取个人统计数据
+        if (currentUser.role !== 'admin') {
+          await fetchUserStats();
+        }
+
         // 更新图表
         nextTick(() => {
           updateChart();
@@ -955,17 +1244,36 @@ export default {
           if (categoryChart) categoryChart.resize();
         });
       } catch (error) {
-        console.error('获取数据失败:', error);
         ElMessage.error('获取数据失败');
       }
     };
 
+    // 监听 materialInventoryStats 变化，更新图表
+    watch(
+      () => materialInventoryStats.value,
+      (newVal) => {
+        if (newVal && newVal.historical && Object.keys(newVal.historical).length > 0) {
+          nextTick(() => {
+            // 如果图表已初始化则更新，否则初始化
+            if (chart) {
+              updateChart();
+            } else {
+              initChart();
+            }
+          });
+        }
+      },
+      { deep: true }
+    );
+
     // 组件挂载时初始化
     onMounted(() => {
       nextTick(() => {
-        fetchData();
-        initChart();
-        initCategoryChart();
+        fetchData().then(() => {
+          // 数据获取完成后再初始化图表
+          initChart();
+          initCategoryChart();
+        });
       });
     });
 
@@ -985,12 +1293,26 @@ export default {
       userWarnings,
       quickActions,
       userQuickActions,
+      userStats,
+      hotMaterials,
+      recentUserApplications,
+      materialInventoryStats,
+      lstmPredictionData,
+      trainingModel,
+      trainingProgress,
+      trainingMessage,
       cardHover,
       handleDateChange,
       refreshData,
+      handleTrainModel,
       handleQuickAction,
       handleWarningAction,
       goToWeeklyReport,
+      goToMyApplications,
+      goToAddApplication,
+      goToMaterialQuery,
+      getStatusType,
+      getStatusText,
       TrendingUpIcon,
       TrendingDownIcon,
     };
@@ -1290,6 +1612,11 @@ export default {
   padding: 0;
 }
 
+.prediction-info {
+  display: flex;
+  align-items: center;
+}
+
 .chart-title {
   font-size: 16px;
   font-weight: 600;
@@ -1315,6 +1642,376 @@ export default {
   height: 100%;
   min-height: 240px;
   width: 100%;
+}
+
+/* 用户快捷操作样式 */
+.user-quick-actions {
+  height: 18rem;
+}
+
+.user-quick-actions :deep(.el-card__body) {
+  padding: 1rem;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.user-grid {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  flex: 1;
+  align-content: center;
+}
+
+/* 用户信息卡片 */
+.user-info-card {
+  height: auto;
+  min-height: 200px;
+}
+
+.user-info-content {
+  padding: 8px 0;
+}
+
+.user-avatar-section {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.user-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+}
+
+.user-details {
+  flex: 1;
+}
+
+.user-name {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 4px;
+}
+
+.user-role {
+  font-size: 13px;
+}
+
+.user-stats {
+  display: flex;
+  justify-content: space-around;
+  text-align: center;
+}
+
+.user-stat-item {
+  flex: 1;
+}
+
+.user-stat-item .stat-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: #0d9488;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.user-stat-item .stat-label {
+  font-size: 12px;
+  color: #64748b;
+}
+
+/* 热门材料卡片 */
+.hot-materials-card {
+  height: auto;
+  min-height: 200px;
+}
+
+.hot-materials-list {
+  padding: 8px 0;
+}
+
+.hot-material-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f1f5f9;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.hot-material-item:last-child {
+  border-bottom: none;
+}
+
+.hot-material-item:hover {
+  background-color: #f8fafc;
+  margin: 0 -12px;
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+.material-rank {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.rank-1 {
+  background-color: #fef3c7;
+  color: #d97706;
+}
+
+.rank-2 {
+  background-color: #f3f4f6;
+  color: #6b7280;
+}
+
+.rank-3 {
+  background-color: #fef2f2;
+  color: #dc2626;
+}
+
+.material-rank:not(.rank-1):not(.rank-2):not(.rank-3) {
+  background-color: #f8fafc;
+  color: #94a3b8;
+}
+
+.material-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.material-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1e293b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.material-type {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.material-stock {
+  flex-shrink: 0;
+}
+
+.empty-hot-materials {
+  padding: 20px 0;
+}
+
+/* 申请记录卡片 */
+.user-applications-card {
+  min-height: 400px;
+}
+
+.applications-list {
+  max-height: 350px;
+  overflow-y: auto;
+}
+
+.application-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.application-item:last-child {
+  border-bottom: none;
+}
+
+.application-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.status-pending {
+  background-color: #fffbeb;
+  color: #f97316;
+}
+
+.status-approved {
+  background-color: #ecfdf5;
+  color: #059669;
+}
+
+.status-rejected {
+  background-color: #fef2f2;
+  color: #e11d48;
+}
+
+.status-completed {
+  background-color: #f0fdfa;
+  color: #0d9488;
+}
+
+.application-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.application-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1e293b;
+  margin-bottom: 4px;
+}
+
+.application-meta {
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.application-quantity {
+  white-space: nowrap;
+}
+
+.application-date {
+  white-space: nowrap;
+}
+
+.application-status {
+  flex-shrink: 0;
+}
+
+.empty-applications {
+  padding: 40px 0;
+}
+
+/* 提示卡片 */
+.tips-card {
+  min-height: 400px;
+}
+
+.tips-list {
+  padding: 8px 0;
+}
+
+.tip-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.tip-item:last-child {
+  border-bottom: none;
+}
+
+.tip-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background-color: #f0fdfa;
+  color: #0d9488;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.tip-content {
+  flex: 1;
+}
+
+.tip-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1e293b;
+  margin-bottom: 2px;
+}
+
+.tip-desc {
+  font-size: 12px;
+  color: #64748b;
+}
+
+/* 紧凑版使用提示样式 */
+.tips-card-compact {
+  height: 18rem;
+}
+
+.tips-card-compact :deep(.el-card__body) {
+  padding: 1rem;
+}
+
+.tips-list-compact {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.tip-item-compact {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  transition: background-color 0.2s;
+}
+
+.tip-item-compact:hover {
+  background-color: #f8fafc;
+}
+
+.tip-icon-compact {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.5rem;
+  background-color: #f0fdfa;
+  color: #0d9488;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.tip-content-compact {
+  flex: 1;
+  min-width: 0;
+}
+
+.tip-title-compact {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #1e293b;
+  margin-bottom: 0.125rem;
+}
+
+.tip-desc-compact {
+  font-size: 0.75rem;
+  color: #64748b;
 }
 
 /* 快捷操作颜色样式 */
@@ -1417,6 +2114,12 @@ export default {
 }
 
 /* 响应式设计 */
+@media (max-width: 1200px) {
+  .user-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
 @media (max-width: 768px) {
   .modern-dashboard {
     padding: 16px;
@@ -1446,6 +2149,10 @@ export default {
     grid-template-columns: repeat(2, 1fr);
   }
 
+  .user-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
   .quick-actions-card,
   .analysis-card {
     height: auto;
@@ -1469,6 +2176,14 @@ export default {
   .action-buttons {
     grid-template-columns: repeat(2, 1fr);
   }
+
+  .user-stats {
+    gap: 8px;
+  }
+
+  .user-stat-item .stat-value {
+    font-size: 20px;
+  }
 }
 
 @media (max-width: 480px) {
@@ -1476,8 +2191,32 @@ export default {
     grid-template-columns: repeat(2, 1fr);
   }
 
+  .user-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .quick-action-item-compact {
+    padding: 8px 4px;
+  }
+
+  .quick-action-item-compact .quick-action-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+  }
+
+  .quick-action-item-compact .quick-action-title {
+    font-size: 11px;
+  }
+
   .action-buttons {
     grid-template-columns: 1fr;
+  }
+
+  .application-meta {
+    flex-direction: column;
+    gap: 2px;
   }
 }
 </style>

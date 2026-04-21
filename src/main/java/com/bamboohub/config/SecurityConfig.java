@@ -17,8 +17,7 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http
-            .authorizeRequests()
+        http.authorizeRequests()
                 // 允许所有用户访问的路径（无需认证）
                 .antMatchers("/api/auth/**", "/api/user/login", "/api/user/register", "/api/user/reset-password").permitAll()
                 // 库存查询（列表、详情、统计）允许所有已认证用户访问
@@ -26,6 +25,10 @@ public class SecurityConfig {
                 // 普通用户和管理员都可以访问的路径（查询操作）
                 .antMatchers("/api/material/**", "/api/supplier/**", "/api/project/**", 
                             "/api/dashboard/**", "/api/application/add", "/api/application/my-list").authenticated()
+                // LSTM模型预测接口允许所有已认证用户访问
+                .antMatchers("/api/lstm/predict/**", "/api/lstm/predict-all", "/api/lstm/metrics", "/api/lstm/status").authenticated()
+                // LSTM模型训练接口（开发阶段暂时放行，生产环境应限制为admin）
+                .antMatchers("/api/lstm/train").permitAll()
                 // 周报查询允许所有已认证用户访问
                 .antMatchers("/api/daily-report/**").authenticated()
                 // 管理员专用路径（增删改操作）

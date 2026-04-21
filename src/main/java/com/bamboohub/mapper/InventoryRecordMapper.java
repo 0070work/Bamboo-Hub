@@ -140,4 +140,26 @@ public interface InventoryRecordMapper extends BaseMapper<InventoryRecord> {
             "AND is_deleted = 0 " +
             "ORDER BY create_time DESC")
     List<InventoryRecord> selectInboundRecords(@Param("materialId") Long materialId);
+
+    /**
+     * 查询材料的批次库存（按批次号分组）
+     * @param materialId 材料ID
+     * @return 批次库存列表
+     */
+    @Select("SELECT " +
+            "ir.batch_number as batchNumber, " +
+            "ir.production_date as productionDate, " +
+            "ir.expiry_date as expiryDate, " +
+            "ir.warehouse_location as warehouseLocation, " +
+            "COALESCE(SUM(CASE WHEN ir.type IN ('purchase', 'return_in') THEN ir.quantity ELSE 0 END), 0) - " +
+            "COALESCE(SUM(CASE WHEN ir.type IN ('consume', 'scrap') THEN ir.quantity ELSE 0 END), 0) as remainingQuantity " +
+            "FROM inventory_record ir " +
+            "WHERE ir.material_id = #{materialId} " +
+            "AND ir.batch_number IS NOT NULL " +
+            "AND ir.batch_number != '' " +
+            "AND ir.is_deleted = 0 " +
+            "GROUP BY ir.batch_number, ir.production_date, ir.expiry_date, ir.warehouse_location " +
+            "HAVING remainingQuantity > 0 " +
+            "ORDER BY ir.expiry_date ASC, ir.production_date ASC")
+    List<Map<String, Object>> selectBatchStockByMaterial(@Param("materialId") Long materialId);
 }

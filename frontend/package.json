@@ -15,12 +15,13 @@
     "name": "Admin",
     "email": "admin@example.com"
   },
+  "type": "module",
   "scripts": {
-    "build": "vue-cli-service build",
-    "ci:eslint": "eslint -f json src -o ./.ci/eslint.json",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
     "lint": "eslint . && stylelint --allow-empty-input \"**/*.{css,less,scss}\"",
     "lint:fix": "prettier --write . && eslint --fix . && stylelint --allow-empty-input --fix \"**/*.{css,less,scss}\"",
-    "serve": "vue-cli-service serve",
     "prepare": "husky"
   },
   "browserslist": [
@@ -49,7 +50,6 @@
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.2",
     "axios": "^1.4.0",
-    "core-js": "^3.8.3",
     "echarts": "^6.0.0",
     "element-plus": "^2.3.0",
     "vue": "^3.2.13",
@@ -57,13 +57,8 @@
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
-    "@babel/core": "^7.12.16",
-    "@babel/eslint-parser": "^7.12.16",
     "@eslint/js": "^9.22.0",
-    "@vue/cli-plugin-babel": "~5.0.0",
-    "@vue/cli-plugin-eslint": "~5.0.0",
-    "@vue/cli-plugin-router": "~5.0.0",
-    "@vue/cli-service": "~5.0.0",
+    "@vitejs/plugin-vue": "^5.0.0",
     "eslint": "^9.39.4",
     "eslint-config-ali": "^16.6.0",
     "eslint-config-prettier": "^10.1.8",
@@ -77,6 +72,7 @@
     "stylelint": "^16.26.1",
     "stylelint-config-ali": "^2.3.0",
     "stylelint-prettier": "^5.0.3",
+    "vite": "^6.0.0",
     "vue-eslint-parser": "^10.4.0"
   }
 }

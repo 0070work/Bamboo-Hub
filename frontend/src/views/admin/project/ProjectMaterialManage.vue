@@ -2,9 +2,15 @@
   <div class="project-material-manage">
     <!-- 页面标题 -->
     <div class="page-header">
-      <div class="page-title">
-        <el-icon class="title-icon"><Box /></el-icon>
-        <span class="title-text">项目材料管理</span>
+      <div class="page-title-left">
+        <el-button class="back-button" @click="goBack">
+          <el-icon><ArrowLeft /></el-icon>
+          <span></span>
+        </el-button>
+        <div class="page-title">
+          <el-icon class="title-icon"><Box /></el-icon>
+          <span class="title-text">项目材料管理</span>
+        </div>
       </div>
       <el-tag type="info" effect="plain" class="page-tag">
         <el-icon><InfoFilled /></el-icon>
@@ -384,7 +390,7 @@
 
 <script>
 import { ref, reactive, computed, onMounted } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
 import {
   getProjectInventoryRecords,
@@ -405,6 +411,7 @@ import {
   Delete,
   Collection,
   Upload,
+  ArrowLeft,
 } from '@element-plus/icons-vue';
 
 export default {
@@ -419,9 +426,11 @@ export default {
     Delete,
     Collection,
     Upload,
+    ArrowLeft,
   },
   setup() {
     const route = useRoute();
+    const router = useRouter();
     const projectId = route.params.id;
 
     const loading = ref(false);
@@ -815,6 +824,11 @@ export default {
       }
     };
 
+    // 返回上一页
+    const goBack = () => {
+      router.back();
+    };
+
     onMounted(() => {
       fetchProjectInfo();
       fetchProjectMaterials();
@@ -860,6 +874,7 @@ export default {
       submitConfirmConsume,
       handleScrap,
       submitScrap,
+      goBack,
     };
   },
 };
@@ -879,6 +894,31 @@ export default {
   margin-bottom: 20px;
   padding-bottom: 16px;
   border-bottom: 1px solid #e4e7ed;
+}
+
+.page-title-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.back-button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 16px;
+  border: 1px solid #dcdfe6;
+  background-color: #fff;
+  color: #606266;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.back-button:hover {
+  color: #409eff;
+  border-color: #c6e2ff;
+  background-color: #ecf5ff;
 }
 
 .page-title {

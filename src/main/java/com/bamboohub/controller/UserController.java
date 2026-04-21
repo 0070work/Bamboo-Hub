@@ -21,6 +21,13 @@ import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * 用户控制器
+ * 提供用户管理、登录注册、密码重置等功能的REST API接口
+ *
+ * @author bamboohub
+ * @since 1.0.0
+ */
 @RestController
 @RequestMapping("/api/user")
 public class UserController {
@@ -254,25 +261,25 @@ public class UserController {
     public Map<String, Object> login(@RequestBody Map<String, String> loginRequest, HttpSession session) {
         String username = loginRequest.get("username");
         String password = loginRequest.get("password");
-        // String captcha = loginRequest.get("captcha");
+        String captcha = loginRequest.get("captcha");
         
         logger.debug("Login attempt for username: {}", username);
         
-        // String sessionCaptcha = (String) session.getAttribute("captcha");
+        String sessionCaptcha = (String) session.getAttribute("captcha");
         
-        // if (sessionCaptcha == null) {
-        //     Map<String, Object> response = new HashMap<>();
-        //     response.put("code", 500);
-        //     response.put("msg", "验证码已过期，请重新获取");
-        //     return response;
-        // }
+        if (sessionCaptcha == null) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("code", 500);
+            response.put("msg", "验证码已过期，请重新获取");
+            return response;
+        }
         
-        // if (!sessionCaptcha.equals(captcha)) {
-        //     Map<String, Object> response = new HashMap<>();
-        //     response.put("code", 500);
-        //     response.put("msg", "验证码错误");
-        //     return response;
-        // }
+        if (!sessionCaptcha.equals(captcha)) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("code", 500);
+            response.put("msg", "验证码错误");
+            return response;
+        }
         
         QueryWrapper<User> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("username", username);

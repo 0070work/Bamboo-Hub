@@ -291,4 +291,15 @@ public class InventoryRecordServiceImpl extends ServiceImpl<InventoryRecordMappe
     public List<InventoryRecord> getConsumeRecordsByProject(Long projectId) {
         return inventoryRecordMapper.selectConsumeRecordsByProject(projectId);
     }
+
+    @Override
+    public Result getBatchStockByMaterial(Long materialId) {
+        try {
+            List<Map<String, Object>> batchStock = inventoryRecordMapper.selectBatchStockByMaterial(materialId);
+            return Result.success(batchStock);
+        } catch (Exception e) {
+            log.error("获取材料批次库存失败", e);
+            return Result.error("获取批次库存失败: " + e.getMessage());
+        }
+    }
 }

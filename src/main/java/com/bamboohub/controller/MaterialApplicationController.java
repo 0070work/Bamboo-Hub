@@ -20,6 +20,13 @@ import java.util.Map;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * 材料申请控制器
+ * 提供材料申请提交、审批、查询等功能的REST API接口
+ *
+ * @author bamboohub
+ * @since 1.0.0
+ */
 @RestController
 @RequestMapping("/api/application")
 public class MaterialApplicationController {

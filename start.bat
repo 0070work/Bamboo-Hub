@@ -7,7 +7,7 @@ rem Wait for 3 seconds to ensure backend service has enough time to start
 ping 127.0.0.1 -n 3 > nul
 
 rem Start frontend service
-start "Frontend Service" cmd /k "cd %~dp0\frontend && npm run serve"
+start "Frontend Service" cmd /k "cd %~dp0\frontend && npm run dev"
 
 rem Display startup information
 echo Project starting...

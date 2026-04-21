@@ -164,6 +164,72 @@
           </div>
         </el-collapse-transition>
 
+        <!-- 批次选择（出库时显示） -->
+        <el-collapse-transition>
+          <div v-if="isOutbound && form.materialId" class="batch-section">
+            <div class="form-row">
+              <el-form-item label="选择批次" prop="batchNumber" class="form-item">
+                <el-select
+                  v-model="form.batchNumber"
+                  placeholder="请选择出库批次（优先使用先过期批次）"
+                  filterable
+                  class="form-select"
+                  clearable
+                  @change="onBatchChange"
+                >
+                  <el-option
+                    v-for="batch in batchStockList"
+                    :key="batch.batchNumber"
+                    :label="`${batch.batchNumber}（库存：${batch.remainingQuantity}kg）`"
+                    :value="batch.batchNumber"
+                  >
+                    <div class="batch-option">
+                      <div class="batch-main">
+                        <span class="batch-number">{{ batch.batchNumber }}</span>
+                        <span class="batch-stock">库存：{{ batch.remainingQuantity }}kg</span>
+                      </div>
+                      <div class="batch-info">
+                        <span v-if="batch.warehouseLocation" class="info-item">
+                          库位：{{ batch.warehouseLocation }}
+                        </span>
+                        <span v-if="batch.productionDate" class="info-item">
+                          生产日期：{{ batch.productionDate }}
+                        </span>
+                        <span v-if="batch.expiryDate" class="info-item">
+                          有效期：{{ batch.expiryDate }}
+                          <el-tag
+                            :type="getExpiryTagType(batch.expiryDate)"
+                            size="small"
+                            effect="light"
+                            class="expiry-tag"
+                          >
+                            {{ getExpiryText(batch.expiryDate) }}
+                          </el-tag>
+                        </span>
+                      </div>
+                    </div>
+                  </el-option>
+                </el-select>
+                <div v-if="batchStockList.length === 0" class="hint-text warning-text">
+                  该材料暂无可用批次库存
+                </div>
+                <div v-else-if="!form.batchNumber" class="hint-text">
+                  建议优先选择即将过期的批次
+                </div>
+              </el-form-item>
+
+              <el-form-item label="库位" prop="warehouseLocation" class="form-item">
+                <el-input
+                  v-model="form.warehouseLocation"
+                  placeholder="自动填充"
+                  class="form-input"
+                  disabled
+                />
+              </el-form-item>
+            </div>
+          </div>
+        </el-collapse-transition>
+
         <!-- 关联原出库记录（归还时显示） -->
         <el-collapse-transition>
           <div v-if="form.type === 'return_in'" class="parent-record-section">
@@ -375,7 +441,7 @@
 import { ref, reactive, onMounted, computed } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import { purchaseInbound, returnInbound, consumeOutbound, scrapMaterial } from '@/api/inventory';
+import { purchaseInbound, returnInbound, consumeOutbound, scrapMaterial, getBatchStockByMaterial } from '@/api/inventory';
 import { getMaterialStockList } from '@/api/material';
 import { getProjectList } from '@/api/project';
 import { getConsumeRecordsByProject } from '@/api/inventory';
@@ -417,6 +483,7 @@ export default {
     const projects = ref([]);
     const consumeRecords = ref([]);
     const materialLoading = ref(false);
+    const batchStockList = ref([]);
 
     // 表单数据
     const form = reactive({
@@ -560,6 +627,11 @@ export default {
 
     // 材料变更时的处理
     const onMaterialChange = (materialId) => {
+      // 清空批次相关信息
+      form.batchNumber = '';
+      form.warehouseLocation = '';
+      batchStockList.value = [];
+
       if (materialId) {
         const material = materialOptions.value.find((m) => m.id === materialId);
         if (material) {
@@ -573,7 +645,42 @@ export default {
               `注意：${material.name} 库存不足（仅剩 ${material.stockQuantity}kg）`,
             );
           }
+          // 如果是出库操作，获取批次库存
+          if (isOutbound.value) {
+            fetchBatchStock(materialId);
+          }
         }
+      }
+    };
+
+    // 获取批次库存
+    const fetchBatchStock = async (materialId) => {
+      try {
+        const response = await getBatchStockByMaterial(materialId);
+        if (response.code === 200) {
+          batchStockList.value = response.data || [];
+          // 如果只有一个批次，自动选择
+          if (batchStockList.value.length === 1) {
+            form.batchNumber = batchStockList.value[0].batchNumber;
+            form.warehouseLocation = batchStockList.value[0].warehouseLocation || '';
+          }
+        } else {
+          ElMessage.error(response.msg || '获取批次库存失败');
+        }
+      } catch {
+        ElMessage.error('获取批次库存失败');
+      }
+    };
+
+    // 批次变更时的处理
+    const onBatchChange = (batchNumber) => {
+      if (batchNumber) {
+        const selectedBatch = batchStockList.value.find((b) => b.batchNumber === batchNumber);
+        if (selectedBatch) {
+          form.warehouseLocation = selectedBatch.warehouseLocation || '';
+        }
+      } else {
+        form.warehouseLocation = '';
       }
     };
 
@@ -817,6 +924,7 @@ export default {
       projects,
       consumeRecords,
       materialLoading,
+      batchStockList,
       form,
       rules,
       selectedMaterial,
@@ -829,6 +937,7 @@ export default {
       searchMaterials,
       onMaterialChange,
       onTypeChange,
+      onBatchChange,
       disabledFutureDate,
       disabledPastDate,
       getExpiryTagType,
@@ -1009,6 +1118,55 @@ export default {
   font-size: 12px;
   color: #909399;
   margin-top: 4px;
+}
+
+.hint-text.warning-text {
+  color: #f56c6c;
+}
+
+/* 批次选项样式 */
+.batch-option {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 0;
+}
+
+.batch-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.batch-number {
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--text-primary, #303133);
+}
+
+.batch-stock {
+  font-size: 12px;
+  color: #67c23a;
+  font-weight: 500;
+}
+
+.batch-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-secondary, #909399);
+}
+
+.batch-info .info-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.expiry-tag {
+  margin-left: 4px;
 }
 
 /* 有效期提示 */

@@ -133,6 +133,14 @@ export function getConsumeRecordsByProject(projectId) {
   });
 }
 
+// 获取材料的批次库存列表
+export function getBatchStockByMaterial(materialId) {
+  return request({
+    url: `/inventory/batch-stock/${materialId}`,
+    method: 'get',
+  });
+}
+
 // ==================== 兼容旧接口（保留但标记为废弃） ====================
 
 // 获取库存统计（旧接口，兼容用）
