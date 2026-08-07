@@ -2,7 +2,7 @@
   <div class="expiry-warning">
     <!-- 顶部区域：页面标题 -->
     <div class="header-section">
-      <h1 class="page-title">过期预警</h1>
+      <h1 class="page-title">{{ $t('warning.expiryTitle') }}</h1>
     </div>
 
     <!-- 统计卡片区域 -->
@@ -16,7 +16,7 @@
               </div>
               <div class="stat-info">
                 <div class="stat-value">{{ stats.overdue }}</div>
-                <div class="stat-label">已过期</div>
+                <div class="stat-label">{{ $t('warning.expired') }}</div>
               </div>
             </div>
           </el-card>
@@ -29,7 +29,7 @@
               </div>
               <div class="stat-info">
                 <div class="stat-value">{{ stats.nearExpiry }}</div>
-                <div class="stat-label">即将过期</div>
+                <div class="stat-label">{{ $t('warning.nearExpiry') }}</div>
               </div>
             </div>
           </el-card>
@@ -42,7 +42,7 @@
               </div>
               <div class="stat-info">
                 <div class="stat-value">{{ stats.total }}</div>
-                <div class="stat-label">预警总数</div>
+                <div class="stat-label">{{ $t('warning.totalWarnings') }}</div>
               </div>
             </div>
           </el-card>
@@ -57,7 +57,7 @@
         <div class="search-box">
           <el-input
             v-model="searchForm.keyword"
-            placeholder="搜索材料名称、批次号"
+            :placeholder="$t('warning.expirySearchPlaceholder')"
             size="default"
             clearable
             @keyup.enter="handleSearch"
@@ -72,14 +72,14 @@
         <!-- 过期状态筛选 -->
         <el-select
           v-model="searchForm.expiryStatus"
-          placeholder="过期状态"
+          :placeholder="$t('warning.expiryStatus')"
           size="default"
           clearable
           class="filter-select"
         >
-          <el-option label="已过期" value="overdue" />
-          <el-option label="即将过期" value="near" />
-          <el-option label="正常" value="normal" />
+          <el-option :label="$t('warning.expired')" value="overdue" />
+          <el-option :label="$t('warning.nearExpiry')" value="near" />
+          <el-option :label="$t('warning.levelNormal')" value="normal" />
         </el-select>
 
         <!-- 日期范围选择器 -->
@@ -87,16 +87,16 @@
           <el-date-picker
             v-model="searchForm.startDate"
             type="date"
-            placeholder="开始日期"
+            :placeholder="$t('common.startDate')"
             size="default"
             value-format="YYYY-MM-DD"
             class="date-picker"
           />
-          <span class="date-separator">至</span>
+          <span class="date-separator">{{ $t('common.to') }}</span>
           <el-date-picker
             v-model="searchForm.endDate"
             type="date"
-            placeholder="结束日期"
+            :placeholder="$t('common.endDate')"
             size="default"
             value-format="YYYY-MM-DD"
             class="date-picker"
@@ -107,11 +107,11 @@
         <div class="filter-actions">
           <el-button type="primary" size="default" @click="handleSearch" class="filter-btn">
             <el-icon><Filter /></el-icon>
-            <span>筛选</span>
+            <span>{{ $t('common.filter') }}</span>
           </el-button>
           <el-button size="default" @click="resetFilter" class="reset-btn">
             <el-icon><Refresh /></el-icon>
-            <span>重置</span>
+            <span>{{ $t('common.reset') }}</span>
           </el-button>
         </div>
       </div>
@@ -120,11 +120,9 @@
     <!-- 数据操作工具栏 -->
     <div class="toolbar-section">
       <div class="toolbar-left">
-        <span class="total-text"
-          >共 <span class="total-number">{{ filteredWarnings.length }}</span> 条记录</span
-        >
+        <span class="total-text">{{ totalCountText }}</span>
         <el-checkbox v-model="showProcessed" class="show-processed-checkbox">
-          显示已处理
+          {{ $t('warning.showProcessed') }}
         </el-checkbox>
         <el-button
           v-if="getProcessedWarnings().length > 0"
@@ -133,7 +131,7 @@
           size="small"
           @click="clearProcessed"
         >
-          清空处理记录
+          {{ $t('warning.clearProcessed') }}
         </el-button>
       </div>
     </div>
@@ -146,21 +144,21 @@
         stripe
         border
         class="warning-table"
-        empty-text="暂无数据"
+        :empty-text="$t('common.noData')"
       >
         <!-- 材料名称列 -->
         <el-table-column
           prop="materialName"
-          label="材料名称"
+          :label="$t('material.name')"
           min-width="150"
           show-overflow-tooltip
         />
 
         <!-- 批次号列 -->
-        <el-table-column prop="batchNo" label="批次号" width="120" />
+        <el-table-column prop="batchNo" :label="$t('warning.batchNo')" width="120" />
 
         <!-- 过期日期列 -->
-        <el-table-column prop="expiryDate" label="过期日期" width="120">
+        <el-table-column prop="expiryDate" :label="$t('warning.expiryDate')" width="120">
           <template #default="scope">
             <span :class="getExpiryClass(scope.row.expiryDate)">
               {{ formatDate(scope.row.expiryDate) }}
@@ -169,31 +167,31 @@
         </el-table-column>
 
         <!-- 数量列 -->
-        <el-table-column prop="quantity" label="数量(kg)" width="100" align="right" />
+        <el-table-column prop="quantity" :label="$t('warning.quantity')" width="100" align="right" />
 
         <!-- 剩余天数列 -->
-        <el-table-column prop="daysUntilExpiry" label="剩余天数" width="100" align="center">
+        <el-table-column prop="daysUntilExpiry" :label="$t('warning.remainingDays')" width="100" align="center">
           <template #default="scope">
             <el-tag :type="getExpiryTagType(scope.row.daysUntilExpiry)" size="small">
-              {{ scope.row.daysUntilExpiry }}天
+              {{ $t('warning.daysFormat', { days: scope.row.daysUntilExpiry }) }}
             </el-tag>
           </template>
         </el-table-column>
 
         <!-- 仓库位置列 -->
-        <el-table-column prop="warehouseLocation" label="仓库位置" width="120" />
+        <el-table-column prop="warehouseLocation" :label="$t('warning.warehouseLocation')" width="120" />
 
         <!-- 风险分数列 -->
-        <el-table-column prop="score" label="风险分数" width="100" align="center">
+        <el-table-column prop="score" :label="$t('warning.riskScore')" width="100" align="center">
           <template #default="scope">
             <el-tag :type="getScoreType(scope.row.score)" size="small">
-              {{ scope.row.score }}分
+              {{ $t('warning.scoreFormat', { score: scope.row.score }) }}
             </el-tag>
           </template>
         </el-table-column>
 
         <!-- 固定操作列 -->
-        <el-table-column label="操作" width="120" fixed="right" align="center">
+        <el-table-column :label="$t('common.actions')" width="120" fixed="right" align="center">
           <template #default="scope">
             <el-button
               type="primary"
@@ -203,7 +201,7 @@
               class="action-button"
             >
               <el-icon><Edit /></el-icon>
-              <span>处理</span>
+              <span>{{ $t('common.process') }}</span>
             </el-button>
           </template>
         </el-table-column>
@@ -215,6 +213,7 @@
 <script>
 import { ref, reactive, onMounted, computed } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { ElMessage } from 'element-plus';
 import { Timer, Filter, Refresh, Search, Edit } from '@element-plus/icons-vue';
 import { getExpiringMaterials, getExpiredMaterials } from '@/api/expiryWarning';
@@ -230,6 +229,7 @@ export default {
   },
   setup() {
     const router = useRouter();
+    const { t } = useI18n();
 
     // 加载状态
     const loading = ref(false);
@@ -266,7 +266,7 @@ export default {
     // 清除所有已处理记录
     const clearProcessed = () => {
       localStorage.removeItem('processedExpiryWarnings');
-      ElMessage.success('已清空处理记录');
+      ElMessage.success(t('warning.cleared'));
       fetchWarnings();
     };
 
@@ -310,6 +310,11 @@ export default {
       };
     });
 
+    // 总数文本
+    const totalCountText = computed(() => {
+      return t('warning.totalCount', { count: filteredWarnings.value.length });
+    });
+
     // 获取过期预警数据
     const fetchWarnings = async () => {
       try {
@@ -328,7 +333,7 @@ export default {
             const material = item.material || {};
             data.push({
               id: record.id,
-              materialName: material.name || '未知材料',
+              materialName: material.name || t('warning.unknownMaterial'),
               batchNo: record.batchNumber || '-',
               expiryDate: record.expiryDate,
               quantity: record.quantity || 0,
@@ -346,7 +351,7 @@ export default {
             const material = item.material || {};
             data.push({
               id: record.id,
-              materialName: material.name || '未知材料',
+              materialName: material.name || t('warning.unknownMaterial'),
               batchNo: record.batchNumber || '-',
               expiryDate: record.expiryDate,
               quantity: record.quantity || 0,
@@ -430,7 +435,7 @@ export default {
     const handleAction = (row) => {
       // 标记为已处理
       saveProcessedWarning(row.id);
-      ElMessage.success(`已处理材料: ${row.materialName}`);
+      ElMessage.success(t('warning.processedMaterial', { name: row.materialName }));
       // 刷新列表，已处理的将被过滤掉
       fetchWarnings();
     };
@@ -449,6 +454,7 @@ export default {
       filteredWarnings,
       stats,
       showProcessed,
+      totalCountText,
       formatDate,
       getExpiryClass,
       getExpiryTagType,

@@ -2,7 +2,7 @@
   <div class="inventory-warning">
     <!-- 顶部区域：页面标题 -->
     <div class="header-section">
-      <h1 class="page-title">库存预警</h1>
+      <h1 class="page-title">{{ $t('warning.inventoryTitle') }}</h1>
     </div>
 
     <!-- 统计卡片区域 -->
@@ -16,7 +16,7 @@
               </div>
               <div class="stat-info">
                 <div class="stat-value">{{ stats.danger }}</div>
-                <div class="stat-label">库存不足</div>
+                <div class="stat-label">{{ $t('warning.stockDanger') }}</div>
               </div>
             </div>
           </el-card>
@@ -29,7 +29,7 @@
               </div>
               <div class="stat-info">
                 <div class="stat-value">{{ stats.warning }}</div>
-                <div class="stat-label">库存偏低</div>
+                <div class="stat-label">{{ $t('warning.stockWarning') }}</div>
               </div>
             </div>
           </el-card>
@@ -42,7 +42,7 @@
               </div>
               <div class="stat-info">
                 <div class="stat-value">{{ stats.total }}</div>
-                <div class="stat-label">预警总数</div>
+                <div class="stat-label">{{ $t('warning.totalWarnings') }}</div>
               </div>
             </div>
           </el-card>
@@ -57,7 +57,7 @@
         <div class="search-box">
           <el-input
             v-model="searchForm.keyword"
-            placeholder="搜索材料名称、类型、品牌"
+            :placeholder="$t('warning.searchPlaceholder')"
             size="default"
             clearable
             @keyup.enter="handleSearch"
@@ -72,13 +72,13 @@
         <!-- 库存状态筛选 -->
         <el-select
           v-model="searchForm.stockStatus"
-          placeholder="库存状态"
+          :placeholder="$t('warning.stockStatus')"
           size="default"
           clearable
           class="filter-select"
         >
-          <el-option label="库存不足" value="danger" />
-          <el-option label="库存偏低" value="warning" />
+          <el-option :label="$t('warning.stockDanger')" value="danger" />
+          <el-option :label="$t('warning.stockWarning')" value="warning" />
         </el-select>
 
         <!-- 日期范围选择器 -->
@@ -86,16 +86,16 @@
           <el-date-picker
             v-model="searchForm.startDate"
             type="date"
-            placeholder="开始日期"
+            :placeholder="$t('common.startDate')"
             size="default"
             value-format="YYYY-MM-DD"
             class="date-picker"
           />
-          <span class="date-separator">至</span>
+          <span class="date-separator">{{ $t('common.to') }}</span>
           <el-date-picker
             v-model="searchForm.endDate"
             type="date"
-            placeholder="结束日期"
+            :placeholder="$t('common.endDate')"
             size="default"
             value-format="YYYY-MM-DD"
             class="date-picker"
@@ -106,11 +106,11 @@
         <div class="filter-actions">
           <el-button type="primary" size="default" @click="handleSearch" class="filter-btn">
             <el-icon><Filter /></el-icon>
-            <span>筛选</span>
+            <span>{{ $t('common.filter') }}</span>
           </el-button>
           <el-button size="default" @click="resetFilter" class="reset-btn">
             <el-icon><Refresh /></el-icon>
-            <span>重置</span>
+            <span>{{ $t('common.reset') }}</span>
           </el-button>
         </div>
       </div>
@@ -119,13 +119,9 @@
     <!-- 数据操作工具栏 -->
     <div class="toolbar-section">
       <div class="toolbar-left">
-        <span class="total-text"
-          >共
-          <span class="total-number">{{ filteredWarnings.length }}</span>
-          条记录</span
-        >
+        <span class="total-text">{{ totalCountText }}</span>
         <el-checkbox v-model="showProcessed" class="show-processed-checkbox">
-          显示已处理
+          {{ $t('warning.showProcessed') }}
         </el-checkbox>
         <el-button
           v-if="getProcessedWarnings().length > 0"
@@ -134,7 +130,7 @@
           size="small"
           @click="clearProcessed"
         >
-          清空处理记录
+          {{ $t('warning.clearProcessed') }}
         </el-button>
       </div>
     </div>
@@ -147,24 +143,24 @@
         stripe
         border
         class="warning-table"
-        empty-text="暂无数据"
+        :empty-text="$t('common.noData')"
       >
         <!-- 材料名称列 -->
         <el-table-column
           prop="materialName"
-          label="材料名称"
+          :label="$t('material.name')"
           min-width="150"
           show-overflow-tooltip
         />
 
         <!-- 类型列 -->
-        <el-table-column prop="type" label="类型" width="100" />
+        <el-table-column prop="type" :label="$t('common.type')" width="100" />
 
         <!-- 品牌列 -->
-        <el-table-column prop="brand" label="品牌" width="120" />
+        <el-table-column prop="brand" :label="$t('material.brand')" width="120" />
 
         <!-- 当前库存列 -->
-        <el-table-column prop="currentStock" label="当前库存(kg)" width="120" align="right">
+        <el-table-column prop="currentStock" :label="$t('warning.currentStock')" width="120" align="right">
           <template #default="scope">
             <span :class="getStockClass(scope.row.currentStock)">
               {{ scope.row.currentStock }}
@@ -173,10 +169,10 @@
         </el-table-column>
 
         <!-- 最低库存列 -->
-        <el-table-column prop="minStock" label="最低库存(kg)" width="120" align="right" />
+        <el-table-column prop="minStock" :label="$t('warning.minStock')" width="120" align="right" />
 
         <!-- 风险分数列 -->
-        <el-table-column prop="score" label="风险分数" width="100" align="center">
+        <el-table-column prop="score" :label="$t('warning.riskScore')" width="100" align="center">
           <template #default="scope">
             <el-tag :type="getScoreType(scope.row.score)" size="small">
               {{ scope.row.score }}分
@@ -185,7 +181,7 @@
         </el-table-column>
 
         <!-- 状态列 -->
-        <el-table-column prop="status" label="状态" width="100" align="center">
+        <el-table-column prop="status" :label="$t('common.status')" width="100" align="center">
           <template #default="scope">
             <el-tag :type="getStatusType(scope.row.status)" size="small">
               {{ scope.row.status }}
@@ -194,7 +190,7 @@
         </el-table-column>
 
         <!-- 固定操作列 -->
-        <el-table-column label="操作" width="120" fixed="right" align="center">
+        <el-table-column :label="$t('common.actions')" width="120" fixed="right" align="center">
           <template #default="scope">
             <el-button
               type="primary"
@@ -204,7 +200,7 @@
               class="action-button"
             >
               <el-icon><Edit /></el-icon>
-              <span>处理</span>
+              <span>{{ $t('common.process') }}</span>
             </el-button>
           </template>
         </el-table-column>
@@ -216,6 +212,7 @@
 <script>
 import { ref, reactive, onMounted, computed } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { ElMessage } from 'element-plus';
 import { Box, Filter, Refresh, Search, Edit } from '@element-plus/icons-vue';
 import { getFourDimensionWarnings } from '@/api/dashboard';
@@ -231,6 +228,7 @@ export default {
   },
   setup() {
     const router = useRouter();
+    const { t } = useI18n();
 
     // 加载状态
     const loading = ref(false);
@@ -267,7 +265,7 @@ export default {
     // 清除所有已处理记录
     const clearProcessed = () => {
       localStorage.removeItem('processedInventoryWarnings');
-      ElMessage.success('已清空处理记录');
+      ElMessage.success(t('warning.cleared'));
       fetchWarnings();
     };
 
@@ -311,6 +309,11 @@ export default {
       };
     });
 
+    // 总数文本
+    const totalCountText = computed(() => {
+      return t('warning.totalCount', { count: filteredWarnings.value.length });
+    });
+
     // 获取库存预警数据
     const fetchWarnings = async () => {
       try {
@@ -320,11 +323,11 @@ export default {
           warnings.value = data.map((w) => {
             const currentStock = w.currentStock || 0;
             const minStock = 10;
-            let status = '正常';
+            let status = t('warning.levelNormal');
             if (currentStock < 5) {
-              status = '库存不足';
+              status = t('warning.stockDanger');
             } else if (currentStock < minStock) {
-              status = '库存偏低';
+              status = t('warning.stockWarning');
             }
             return {
               materialId: w.materialId,
@@ -354,9 +357,9 @@ export default {
     // 获取状态标签类型
     const getStatusType = (status) => {
       const typeMap = {
-        库存不足: 'danger',
-        库存偏低: 'warning',
-        正常: 'success',
+        [t('warning.stockDanger')]: 'danger',
+        [t('warning.stockWarning')]: 'warning',
+        [t('warning.levelNormal')]: 'success',
       };
       return typeMap[status] || 'info';
     };
@@ -385,7 +388,7 @@ export default {
     const handleAction = (row) => {
       // 标记为已处理
       saveProcessedWarning(row.materialId);
-      ElMessage.success(`已处理材料: ${row.materialName}`);
+      ElMessage.success(t('warning.processedMaterial', { name: row.materialName }));
       // 刷新列表，已处理的将被过滤掉
       fetchWarnings();
     };
@@ -404,6 +407,7 @@ export default {
       filteredWarnings,
       stats,
       showProcessed,
+      totalCountText,
       getStockClass,
       getStatusType,
       getScoreType,

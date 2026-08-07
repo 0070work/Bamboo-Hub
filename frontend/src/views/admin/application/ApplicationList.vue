@@ -2,7 +2,7 @@
   <div class="application-list">
     <h1 class="page-title">
       <el-icon><Check /></el-icon>
-      <span>耗材申请审批</span>
+      <span>{{ $t('application.title') }}</span>
     </h1>
 
     <el-card class="modern-card">
@@ -11,13 +11,13 @@
         <div class="function-container">
           <el-input
             v-model="searchForm.keyword"
-            placeholder="搜索申请人、材料名称、项目名称"
+            :placeholder="$t('application.searchPlaceholder')"
             size="large"
             class="search-input"
             prefix-icon="Search"
           />
           <el-button type="primary" size="large" @click="handleSearch" class="search-button">
-            搜索
+            {{ $t('common.search') }}
           </el-button>
           <el-button
             type="primary"
@@ -35,20 +35,20 @@
             plain
             class="reset-filter-button"
             @click="resetFilter"
-            title="重置筛选"
+            :title="$t('common.reset')"
           >
             <el-icon><Refresh /></el-icon>
           </el-button>
           <el-dropdown class="export-dropdown">
             <el-button type="primary" size="large" class="export-button">
               <el-icon><Download /></el-icon>
-              <span>导出Excel</span>
+              <span>{{ $t('common.export') }}</span>
               <el-icon class="el-icon--right"><ArrowDown /></el-icon>
             </el-button>
             <template #dropdown>
               <el-dropdown-menu>
-                <el-dropdown-item @click="handleExport()">全部导出</el-dropdown-item>
-                <el-dropdown-item @click="showExportDialog()">按日期导出</el-dropdown-item>
+                <el-dropdown-item @click="handleExport()">{{ $t('common.exportAll') }}</el-dropdown-item>
+                <el-dropdown-item @click="showExportDialog()">{{ $t('common.exportByDate') }}</el-dropdown-item>
               </el-dropdown-menu>
             </template>
           </el-dropdown>
@@ -57,7 +57,7 @@
         <!-- 右侧筛选面板 -->
         <div class="filter-sidebar" :class="{ active: showAdvancedFilter }">
           <div class="filter-sidebar-header">
-            <h3 class="filter-sidebar-title">筛选条件</h3>
+            <h3 class="filter-sidebar-title">{{ $t('application.filterTitle') }}</h3>
             <el-button
               type="text"
               size="small"
@@ -70,35 +70,35 @@
           <div class="filter-sidebar-content">
             <el-form :model="searchForm" class="sidebar-filter-form">
               <!-- 申请人 -->
-              <el-form-item label="申请人" class="sidebar-filter-item">
+              <el-form-item :label="$t('application.applicant')" class="sidebar-filter-item">
                 <el-input
                   v-model="searchForm.applicant"
-                  placeholder="请输入申请人姓名"
+                  :placeholder="$t('application.applicant')"
                   size="small"
                 />
               </el-form-item>
 
               <!-- 状态 -->
-              <el-form-item label="状态" class="sidebar-filter-item">
+              <el-form-item :label="$t('common.status')" class="sidebar-filter-item">
                 <el-select
                   v-model="searchForm.status"
-                  placeholder="请选择状态"
+                  :placeholder="$t('common.status')"
                   clearable
                   size="small"
                 >
-                  <el-option label="待审批" value="待审批"></el-option>
-                  <el-option label="已批准" value="已批准"></el-option>
-                  <el-option label="已拒绝" value="已拒绝"></el-option>
-                  <el-option label="已完成" value="已完成"></el-option>
+                  <el-option :label="$t('application.statusPending')" value="待审批"></el-option>
+                  <el-option :label="$t('application.statusApproved')" value="已批准"></el-option>
+                  <el-option :label="$t('application.statusRejected')" value="已拒绝"></el-option>
+                  <el-option :label="$t('application.statusCompleted')" value="已完成"></el-option>
                 </el-select>
               </el-form-item>
             </el-form>
           </div>
           <div class="filter-sidebar-footer">
             <el-button size="small" @click="resetFilter" class="reset-filter-btn"
-              >重置筛选</el-button
+              >{{ $t('common.reset') }}</el-button
             >
-            <el-button type="primary" size="small" @click="applyFilter">应用筛选</el-button>
+            <el-button type="primary" size="small" @click="applyFilter">{{ $t('application.applyFilter') }}</el-button>
           </div>
         </div>
 
@@ -113,31 +113,31 @@
       <!-- 操作按钮 -->
       <div class="action-section mb-24 flex-between">
         <div class="total-count">
-          共 <span class="text-primary">{{ total }}</span> 条记录
+          {{ $t('common.totalCount', { count: total }) }}
         </div>
       </div>
 
       <!-- 申请列表 -->
       <el-table :data="tableData" style="width: 100%" v-loading="loading" class="modern-table">
-        <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="applicant" label="申请人" min-width="120" />
-        <el-table-column prop="materialName" label="材料名称" min-width="150" />
-        <el-table-column prop="quantity" label="申请数量" width="100" />
-        <el-table-column prop="unit" label="单位" width="80" />
-        <el-table-column prop="projectName" label="项目名称" min-width="150" />
-        <el-table-column prop="status" label="状态" width="100">
+        <el-table-column prop="id" :label="$t('common.id')" width="80" />
+        <el-table-column prop="applicant" :label="$t('application.applicant')" min-width="120" />
+        <el-table-column prop="materialName" :label="$t('material.name')" min-width="150" />
+        <el-table-column prop="quantity" :label="$t('application.quantity')" width="100" />
+        <el-table-column prop="unit" :label="$t('common.unit')" width="80" />
+        <el-table-column prop="projectName" :label="$t('project.name')" min-width="150" />
+        <el-table-column prop="status" :label="$t('common.status')" width="100">
           <template #default="scope">
             <el-tag :type="getStatusTagType(scope.row.status)" class="status-tag">
               {{ scope.row.status }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" label="申请时间" width="180">
+        <el-table-column prop="createTime" :label="$t('application.applyTime')" width="180">
           <template #default="scope">
             {{ scope.row.createTime ? scope.row.createTime.replace('T', ' ') : '' }}
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="180" fixed="right">
+        <el-table-column :label="$t('common.actions')" width="180" fixed="right">
           <template #default="scope">
             <div class="table-actions gap-8">
               <el-button
@@ -148,7 +148,7 @@
                 class="view-button"
               >
                 <el-icon><View /></el-icon>
-                <span>查看</span>
+                <span>{{ $t('application.view') }}</span>
               </el-button>
               <el-button
                 v-if="scope.row.status === '待审批' || scope.row.status === 'pending'"
@@ -159,7 +159,7 @@
                 class="approve-button"
               >
                 <el-icon><Check /></el-icon>
-                <span>审批</span>
+                <span>{{ $t('common.pass') }}</span>
               </el-button>
             </div>
           </template>
@@ -183,19 +183,19 @@
     </el-card>
 
     <!-- 审批对话框 -->
-    <el-dialog v-model="dialogVisible" title="审批申请" width="500px" class="modern-dialog">
+    <el-dialog v-model="dialogVisible" :title="$t('application.approveTitle')" width="500px" class="modern-dialog">
       <el-form :model="approvalForm" label-width="100px" class="modern-form">
-        <el-form-item label="审批结果" class="form-item">
+        <el-form-item :label="$t('application.approveResult')" class="form-item">
           <el-radio-group v-model="approvalForm.result">
-            <el-radio label="已批准">批准</el-radio>
-            <el-radio label="已拒绝">拒绝</el-radio>
+            <el-radio label="已批准">{{ $t('common.approve') }}</el-radio>
+            <el-radio label="已拒绝">{{ $t('common.reject') }}</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="审批意见" class="form-item">
+        <el-form-item :label="$t('application.approveComment')" class="form-item">
           <el-input
             v-model="approvalForm.comment"
             type="textarea"
-            placeholder="请输入审批意见"
+            :placeholder="$t('application.approveComment')"
             :rows="4"
             class="modern-textarea"
           ></el-input>
@@ -204,10 +204,10 @@
       <template #footer>
         <span class="dialog-footer">
           <el-button size="large" @click="dialogVisible = false" class="modern-button"
-            >取消</el-button
+            >{{ $t('common.cancel') }}</el-button
           >
           <el-button size="large" type="primary" @click="submitApproval" class="modern-button"
-            >确定</el-button
+            >{{ $t('common.confirm') }}</el-button
           >
         </span>
       </template>
@@ -216,48 +216,48 @@
     <!-- 导出日期筛选对话框 -->
     <el-dialog
       v-model="exportDialogVisible"
-      title="按日期导出"
+      :title="$t('common.exportByDate')"
       width="500px"
       :before-close="closeExportDialog"
       class="export-dialog"
     >
       <el-form :model="exportDateRange" class="export-form">
-        <el-form-item label="起始日期">
+        <el-form-item :label="$t('common.startDate')">
           <el-date-picker
             v-model="exportDateRange.startDate"
             type="date"
-            placeholder="选择起始日期"
+            :placeholder="$t('common.startDate')"
             size="large"
             style="width: 100%"
             @change="onStartDateChange"
           />
         </el-form-item>
-        <el-form-item label="时间范围">
+        <el-form-item :label="$t('application.timeRange')">
           <el-radio-group
             v-model="exportDateRange.rangeType"
             @change="onRangeTypeChange"
             class="range-group"
           >
-            <el-radio label="custom">自定义结束日期</el-radio>
-            <el-radio label="7days">7天</el-radio>
-            <el-radio label="30days">30天</el-radio>
-            <el-radio label="90days">90天</el-radio>
+            <el-radio label="custom">{{ $t('application.customEndDate') }}</el-radio>
+            <el-radio label="7days">{{ $t('application.7days') }}</el-radio>
+            <el-radio label="30days">{{ $t('application.30days') }}</el-radio>
+            <el-radio label="90days">{{ $t('application.90days') }}</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="结束日期" v-if="exportDateRange.rangeType === 'custom'">
+        <el-form-item :label="$t('common.endDate')" v-if="exportDateRange.rangeType === 'custom'">
           <el-date-picker
             v-model="exportDateRange.endDate"
             type="date"
-            placeholder="选择结束日期"
+            :placeholder="$t('common.endDate')"
             size="large"
             style="width: 100%"
           />
         </el-form-item>
-        <el-form-item label="结束日期" v-else>
+        <el-form-item :label="$t('common.endDate')" v-else>
           <el-input
             v-model="computedEndDate"
             readonly
-            placeholder="自动计算的结束日期"
+            :placeholder="$t('application.autoEndDate')"
             size="large"
             style="width: 100%"
           />
@@ -265,8 +265,8 @@
       </el-form>
       <template #footer>
         <div class="dialog-footer gap-12">
-          <el-button size="large" @click="closeExportDialog">取消</el-button>
-          <el-button type="primary" size="large" @click="confirmExportByDate">确定</el-button>
+          <el-button size="large" @click="closeExportDialog">{{ $t('common.cancel') }}</el-button>
+          <el-button type="primary" size="large" @click="confirmExportByDate">{{ $t('common.confirm') }}</el-button>
         </div>
       </template>
     </el-dialog>
@@ -275,6 +275,7 @@
 
 <script>
 import { ref, reactive, onMounted } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { ElMessage, ElMessageBox } from 'element-plus';
 
 import { getApplicationList, approveApplication } from '@/api/application';
@@ -282,6 +283,7 @@ import { getApplicationList, approveApplication } from '@/api/application';
 export default {
   name: 'ApplicationList',
   setup() {
+    const { t } = useI18n();
     // 表格数据
     const tableData = ref([]);
     const loading = ref(false);
@@ -353,10 +355,10 @@ export default {
           tableData.value = response.data;
           total.value = response.count;
         } else {
-          ElMessage.error(response.msg || '获取申请列表失败');
+          ElMessage.error(response.msg || t('application.fetchFailed'));
         }
       } catch {
-        ElMessage.error('获取申请列表失败');
+        ElMessage.error(t('application.fetchFailed'));
       } finally {
         loading.value = false;
       }
@@ -400,10 +402,10 @@ export default {
     // 处理导出
     const handleExport = () => {
       if (tableData.value.length === 0) {
-        ElMessage.warning('暂无数据可导出');
+        ElMessage.warning(t('common.noDataToExport'));
         return;
       }
-      ElMessage.success('导出功能开发中');
+      ElMessage.success(t('application.exportDeveloping'));
     };
 
     // 计算结束日期
@@ -462,23 +464,23 @@ export default {
 
     // 确认导出
     const confirmExportByDate = () => {
-      ElMessage.success('按日期导出功能开发中');
+      ElMessage.success(t('application.exportByDateDeveloping'));
       exportDialogVisible.value = false;
     };
 
     // 查看详情
     const handleView = (row) => {
       ElMessageBox.alert(
-        `<strong>申请人：</strong>${row.applicant}<br/>
-        <strong>材料名称：</strong>${row.materialName}<br/>
-        <strong>申请数量：</strong>${row.quantity}${row.unit}<br/>
-        <strong>项目名称：</strong>${row.projectName}<br/>
-        <strong>申请理由：</strong>${row.reason}<br/>
-        <strong>申请时间：</strong>${row.createTime}`,
-        '申请详情',
+        `<strong>${t('application.applicant')}：</strong>${row.applicant}<br/>
+        <strong>${t('material.name')}：</strong>${row.materialName}<br/>
+        <strong>${t('application.quantity')}：</strong>${row.quantity}${row.unit}<br/>
+        <strong>${t('project.name')}：</strong>${row.projectName}<br/>
+        <strong>${t('application.reason')}：</strong>${row.reason}<br/>
+        <strong>${t('application.applyTime')}：</strong>${row.createTime}`,
+        t('application.detailTitle'),
         {
           dangerouslyUseHTMLString: true,
-          confirmButtonText: '确定',
+          confirmButtonText: t('common.confirm'),
         },
       );
     };
@@ -509,14 +511,14 @@ export default {
 
         const response = await approveApplication(params);
         if (response.code === 200) {
-          ElMessage.success('审批成功');
+          ElMessage.success(t('application.approveSuccess'));
           dialogVisible.value = false;
           fetchApplicationList();
         } else {
-          ElMessage.error(response.msg || '审批失败');
+          ElMessage.error(response.msg || t('application.approveFailed'));
         }
       } catch {
-        ElMessage.error('审批失败');
+        ElMessage.error(t('application.approveFailed'));
       }
     };
 

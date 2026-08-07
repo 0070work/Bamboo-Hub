@@ -3,31 +3,31 @@
     <div class="page-header">
       <h2 class="page-title">
         <el-icon class="title-icon"><DataAnalysis /></el-icon>
-        周报
+        {{ $t('dailyReport.title') }}
       </h2>
-      <p class="page-description">查看指定周期的库存和申请统计数据</p>
+      <p class="page-description">{{ $t('dailyReport.weeklyOverview') }}</p>
     </div>
 
     <el-card class="modern-card">
       <!-- 搜索条件 -->
       <el-form :model="searchForm" class="search-form">
         <div class="search-row">
-          <el-form-item label="选择周期开始" class="search-item">
+          <el-form-item :label="$t('dailyReport.weekStart')" class="search-item">
             <el-date-picker
               v-model="searchForm.startDate"
               type="date"
-              placeholder="选择开始日期"
+              :placeholder="$t('dailyReport.selectStartDate')"
               format="YYYY-MM-DD"
               value-format="YYYY-MM-DD"
               size="large"
               class="modern-datepicker"
             />
           </el-form-item>
-          <el-form-item label="选择周期结束" class="search-item">
+          <el-form-item :label="$t('dailyReport.weekEnd')" class="search-item">
             <el-date-picker
               v-model="searchForm.endDate"
               type="date"
-              placeholder="选择结束日期"
+              :placeholder="$t('dailyReport.selectEndDate')"
               format="YYYY-MM-DD"
               value-format="YYYY-MM-DD"
               size="large"
@@ -35,17 +35,17 @@
             />
           </el-form-item>
           <div class="search-actions">
-            <el-button @click="fetchWeeklyReport" size="large" type="primary" class="modern-button">
+             <el-button @click="fetchWeeklyReport" size="large" type="primary" class="modern-button">
               <el-icon><Search /></el-icon>
-              查询
+              {{ $t('common.search') }}
             </el-button>
             <el-button @click="resetToThisWeek" size="large" class="modern-button">
               <el-icon><Calendar /></el-icon>
-              本周
+              {{ $t('dailyReport.thisWeek') }}
             </el-button>
             <el-button @click="exportToExcel" size="large" type="success" class="modern-button" :disabled="!report">
               <el-icon><Download /></el-icon>
-              导出Excel
+              {{ $t('common.export') }}
             </el-button>
           </div>
         </div>
@@ -61,7 +61,7 @@
                 <el-icon class="icon-lg"><ArrowUp /></el-icon>
               </div>
               <div class="stat-content">
-                <div class="stat-title">入库数量</div>
+                <div class="stat-title">{{ $t('dailyReport.totalInbound') }}</div>
                 <div class="stat-value">{{ report.totalInbound || 0 }}</div>
                 <div class="stat-desc">周期内入库总量</div>
               </div>
@@ -72,7 +72,7 @@
                 <el-icon class="icon-lg"><ArrowDown /></el-icon>
               </div>
               <div class="stat-content">
-                <div class="stat-title">出库数量</div>
+                <div class="stat-title">{{ $t('dailyReport.totalOutbound') }}</div>
                 <div class="stat-value">{{ report.totalOutbound || 0 }}</div>
                 <div class="stat-desc">周期内出库总量</div>
               </div>
@@ -83,7 +83,7 @@
                 <el-icon class="icon-lg"><TrendCharts /></el-icon>
               </div>
               <div class="stat-content">
-                <div class="stat-title">库存净变</div>
+                <div class="stat-title">{{ $t('dailyReport.inventoryChange') }}</div>
                 <div class="stat-value">{{ report.totalStockChange || 0 }}</div>
                 <div class="stat-desc">入库-出库</div>
               </div>
@@ -94,7 +94,7 @@
                 <el-icon class="icon-lg"><Money /></el-icon>
               </div>
               <div class="stat-content">
-                <div class="stat-title">总消耗成本</div>
+                <div class="stat-title">{{ $t('dailyReport.totalCost') }}</div>
                 <div class="stat-value">¥{{ report.totalOutboundCost || 0 }}</div>
                 <div class="stat-desc">周期内出库成本</div>
               </div>
@@ -108,7 +108,7 @@
                 <el-icon class="icon-lg"><Timer /></el-icon>
               </div>
               <div class="stat-content">
-                <div class="stat-title">待审批</div>
+                <div class="stat-title">{{ $t('dailyReport.pendingApplications') }}</div>
                 <div class="stat-value">{{ report.pendingApplications || 0 }}</div>
                 <div class="stat-desc">周期末待处理</div>
               </div>
@@ -119,7 +119,7 @@
                 <el-icon class="icon-lg"><CircleCheck /></el-icon>
               </div>
               <div class="stat-content">
-                <div class="stat-title">已批准</div>
+                <div class="stat-title">{{ $t('dailyReport.approvedApplications') }}</div>
                 <div class="stat-value">{{ report.approvedApplications || 0 }}</div>
                 <div class="stat-desc">周期内批准数</div>
               </div>
@@ -130,7 +130,7 @@
                 <el-icon class="icon-lg"><Operation /></el-icon>
               </div>
               <div class="stat-content">
-                <div class="stat-title">活跃项目</div>
+                <div class="stat-title">{{ $t('dailyReport.activeProjects') }}</div>
                 <div class="stat-value">{{ report.activeProjects || 0 }}</div>
                 <div class="stat-desc">进行中项目</div>
               </div>
@@ -141,7 +141,7 @@
                 <el-icon class="icon-lg"><Plus /></el-icon>
               </div>
               <div class="stat-content">
-                <div class="stat-title">新增项目</div>
+                <div class="stat-title">{{ $t('dailyReport.newProjects') }}</div>
                 <div class="stat-value">{{ report.newProjectsToday || 0 }}</div>
                 <div class="stat-desc">周期内新增</div>
               </div>
@@ -153,29 +153,29 @@
             <div class="table-section">
               <div class="table-header">
                 <el-icon><Goods /></el-icon>
-                <span>材料使用情况</span>
+                <span>{{ $t('dailyReport.materialUsage') }}</span>
               </div>
               <el-table :data="materialUsageList" style="width: 100%" class="modern-table">
-                <el-table-column prop="name" label="材料名称" min-width="180" />
-                <el-table-column prop="usage" label="使用量" width="120" />
+                <el-table-column prop="name" :label="$t('material.name')" min-width="180" />
+                <el-table-column prop="usage" :label="$t('common.amount')" width="120" />
               </el-table>
             </div>
 
             <div class="table-section">
               <div class="table-header">
                 <el-icon><Briefcase /></el-icon>
-                <span>项目使用情况</span>
+                <span>{{ $t('dailyReport.projectUsage') }}</span>
               </div>
               <el-table :data="projectUsageList" style="width: 100%" class="modern-table">
-                <el-table-column prop="name" label="项目名称" min-width="180" />
-                <el-table-column prop="usage" label="使用量" width="120" />
+                <el-table-column prop="name" :label="$t('project.name')" min-width="180" />
+                <el-table-column prop="usage" :label="$t('common.amount')" width="120" />
               </el-table>
             </div>
           </div>
         </div>
 
         <div v-else class="no-data">
-          <el-empty description="暂无报告数据，请选择日期查询" />
+          <el-empty :description="$t('dailyReport.noData')" />
         </div>
       </div>
     </el-card>
@@ -184,6 +184,7 @@
 
 <script>
 import { ref, reactive, computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { ElMessage } from 'element-plus';
 
 import { getWeeklyReport } from '@/api/dailyReport';
@@ -224,6 +225,7 @@ export default {
     Download,
   },
   setup() {
+    const { t } = useI18n();
     const report = ref(null);
     const loading = ref(false);
 
@@ -247,12 +249,12 @@ export default {
         const response = await getWeeklyReport(searchForm.startDate, searchForm.endDate);
         if (response.code === 200) {
           report.value = response.data;
-          ElMessage.success('获取周报成功');
+          ElMessage.success(t('dailyReport.fetchSuccess'));
         } else {
-          ElMessage.error(response.msg || '获取周报失败');
+          ElMessage.error(response.msg || t('dailyReport.fetchFailed'));
         }
       } catch (error) {
-        ElMessage.error('获取周报失败');
+        ElMessage.error(t('dailyReport.fetchFailed'));
         console.error(error);
       } finally {
         loading.value = false;
@@ -286,7 +288,7 @@ export default {
     // 导出Excel
     const exportToExcel = () => {
       if (!report.value) {
-        ElMessage.warning('请先查询数据');
+        ElMessage.warning(t('common.warning'));
         return;
       }
 
@@ -295,37 +297,37 @@ export default {
 
       // 1. 汇总数据sheet
       const summaryData = [
-        ['周报汇总数据'],
-        ['统计周期', `${searchForm.startDate} 至 ${searchForm.endDate}`],
+        [t('dailyReport.exportTitle')],
+        [t('dailyReport.dateRange'), `${searchForm.startDate} 至 ${searchForm.endDate}`],
         [],
-        ['统计项', '数值', '说明'],
-        ['入库数量', report.value.totalInbound || 0, '周期内入库总量'],
-        ['出库数量', report.value.totalOutbound || 0, '周期内出库总量'],
-        ['库存净变', report.value.totalStockChange || 0, '入库-出库'],
-        ['总消耗成本', report.value.totalOutboundCost || 0, '周期内出库成本'],
-        ['待审批申请', report.value.pendingApplications || 0, '周期末待处理'],
-        ['已批准申请', report.value.approvedApplications || 0, '周期内批准数'],
-        ['活跃项目', report.value.activeProjects || 0, '进行中项目'],
-        ['新增项目', report.value.newProjectsToday || 0, '周期内新增'],
+        [t('common.name'), t('common.amount'), t('common.description')],
+        [t('dailyReport.totalInbound'), report.value.totalInbound || 0, '周期内入库总量'],
+        [t('dailyReport.totalOutbound'), report.value.totalOutbound || 0, '周期内出库总量'],
+        [t('dailyReport.inventoryChange'), report.value.totalStockChange || 0, '入库-出库'],
+        [t('dailyReport.totalCost'), report.value.totalOutboundCost || 0, '周期内出库成本'],
+        [t('dailyReport.pendingApplications'), report.value.pendingApplications || 0, '周期末待处理'],
+        [t('dailyReport.approvedApplications'), report.value.approvedApplications || 0, '周期内批准数'],
+        [t('dailyReport.activeProjects'), report.value.activeProjects || 0, '进行中项目'],
+        [t('dailyReport.newProjects'), report.value.newProjectsToday || 0, '周期内新增'],
       ];
       const summaryWs = XLSX.utils.aoa_to_sheet(summaryData);
-      XLSX.utils.book_append_sheet(wb, summaryWs, '汇总数据');
+      XLSX.utils.book_append_sheet(wb, summaryWs, t('dailyReport.weeklyOverview'));
 
       // 2. 材料使用情况sheet
-      const materialData = [['材料名称', '使用量']];
+      const materialData = [[t('material.name'), t('common.amount')]];
       materialUsageList.value.forEach(item => {
         materialData.push([item.name, item.usage]);
       });
       const materialWs = XLSX.utils.aoa_to_sheet(materialData);
-      XLSX.utils.book_append_sheet(wb, materialWs, '材料使用情况');
+      XLSX.utils.book_append_sheet(wb, materialWs, t('dailyReport.materialUsage'));
 
       // 3. 项目使用情况sheet
-      const projectData = [['项目名称', '使用量']];
+      const projectData = [[t('project.name'), t('common.amount')]];
       projectUsageList.value.forEach(item => {
         projectData.push([item.name, item.usage]);
       });
       const projectWs = XLSX.utils.aoa_to_sheet(projectData);
-      XLSX.utils.book_append_sheet(wb, projectWs, '项目使用情况');
+      XLSX.utils.book_append_sheet(wb, projectWs, t('dailyReport.projectUsage'));
 
       // 生成文件名
       const fileName = `周报_${searchForm.startDate}_${searchForm.endDate}.xlsx`;
@@ -333,13 +335,14 @@ export default {
       // 下载文件
       XLSX.writeFile(wb, fileName);
 
-      ElMessage.success('导出成功');
+      ElMessage.success(t('common.success'));
     };
 
     // 初始化加载本周的数据
     fetchWeeklyReport();
 
     return {
+      t,
       report,
       loading,
       searchForm,

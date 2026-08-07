@@ -2,7 +2,7 @@
   <div class="password-approval">
     <!-- 顶部区域：页面标题 -->
     <div class="header-section">
-      <h1 class="page-title">密码重置审批</h1>
+      <h1 class="page-title">{{ $t('passwordApproval.title') }}</h1>
     </div>
 
     <el-card class="approval-card" shadow="never">
@@ -13,7 +13,7 @@
           <div class="search-box">
             <el-input
               v-model="searchForm.keyword"
-              placeholder="搜索关键词（用户名/邮箱/手机号）"
+              :placeholder="$t('passwordApproval.searchPlaceholder')"
               size="default"
               clearable
               @keyup.enter="handleSearch"
@@ -28,14 +28,14 @@
           <!-- 状态筛选 -->
           <el-select
             v-model="searchForm.status"
-            placeholder="审批状态"
+            :placeholder="$t('passwordApproval.approvalStatus')"
             size="default"
             clearable
             class="filter-select"
           >
-            <el-option label="待审批" value="pending" />
-            <el-option label="已批准" value="approved" />
-            <el-option label="已拒绝" value="rejected" />
+            <el-option :label="$t('application.statusPending')" value="pending" />
+            <el-option :label="$t('application.statusApproved')" value="approved" />
+            <el-option :label="$t('application.statusRejected')" value="rejected" />
           </el-select>
 
           <!-- 日期范围 -->
@@ -43,16 +43,16 @@
             <el-date-picker
               v-model="searchForm.startDate"
               type="date"
-              placeholder="开始日期"
+              :placeholder="$t('common.startDate')"
               size="default"
               value-format="YYYY-MM-DD"
               class="date-picker"
             />
-            <span class="date-separator">至</span>
+            <span class="date-separator">{{ $t('common.to') }}</span>
             <el-date-picker
               v-model="searchForm.endDate"
               type="date"
-              placeholder="结束日期"
+              :placeholder="$t('common.endDate')"
               size="default"
               value-format="YYYY-MM-DD"
               class="date-picker"
@@ -63,11 +63,11 @@
           <div class="filter-actions">
             <el-button type="primary" size="default" @click="handleSearch" class="filter-btn">
               <el-icon><Filter /></el-icon>
-              <span>筛选</span>
+              <span>{{ $t('common.filter') }}</span>
             </el-button>
             <el-button size="default" @click="resetFilter" class="reset-btn">
               <el-icon><Refresh /></el-icon>
-              <span>重置</span>
+              <span>{{ $t('common.reset') }}</span>
             </el-button>
           </div>
         </div>
@@ -77,7 +77,7 @@
       <div class="toolbar-section">
         <div class="toolbar-left">
           <span class="total-text">
-            共 <span class="total-number">{{ pagination.total }}</span> 条记录
+            {{ $t('common.totalCount', { count: pagination.total }) }}
           </span>
           <el-badge
             :value="pendingCount"
@@ -86,7 +86,7 @@
             v-if="pendingCount > 0"
             class="pending-badge"
           >
-            <span class="pending-text">待审批</span>
+            <span class="pending-text">{{ $t('application.statusPending') }}</span>
           </el-badge>
         </div>
       </div>
@@ -98,29 +98,29 @@
         border
         v-loading="loading"
         class="approval-table"
-        empty-text="暂无数据"
+        :empty-text="$t('common.noData')"
       >
         <!-- ID列 -->
-        <el-table-column prop="id" label="ID" width="80" sortable />
+        <el-table-column prop="id" :label="$t('common.id')" width="80" sortable />
 
         <!-- 用户名列 -->
-        <el-table-column prop="username" label="用户名" width="120" />
+        <el-table-column prop="username" :label="$t('common.username')" width="120" />
 
         <!-- 邮箱列 -->
-        <el-table-column prop="email" label="邮箱" min-width="180" show-overflow-tooltip />
+        <el-table-column prop="email" :label="$t('common.email')" min-width="180" show-overflow-tooltip />
 
         <!-- 手机号列 -->
-        <el-table-column prop="phone" label="手机号" width="130" />
+        <el-table-column prop="phone" :label="$t('common.phone')" width="130" />
 
         <!-- 申请时间列 -->
-        <el-table-column prop="requestTime" label="申请时间" width="160" sortable>
+        <el-table-column prop="requestTime" :label="$t('application.applyTime')" width="160" sortable>
           <template #default="scope">
             {{ scope.row.requestTime ? scope.row.requestTime.replace('T', ' ') : '' }}
           </template>
         </el-table-column>
 
         <!-- 状态列 -->
-        <el-table-column prop="status" label="状态" width="100" align="center">
+        <el-table-column prop="status" :label="$t('common.status')" width="100" align="center">
           <template #default="scope">
             <el-tag :type="getStatusType(scope.row.status)" size="small">
               {{ getStatusText(scope.row.status) }}
@@ -129,7 +129,7 @@
         </el-table-column>
 
         <!-- 固定操作列 -->
-        <el-table-column label="操作" width="150" fixed="right" align="center">
+        <el-table-column :label="$t('common.actions')" width="150" fixed="right" align="center">
           <template #default="scope">
             <div class="action-links">
               <el-button
@@ -139,7 +139,7 @@
                 class="action-link"
                 @click="viewDetail(scope.row)"
               >
-                查看
+                {{ $t('application.view') }}
               </el-button>
               <el-button
                 v-if="scope.row.status === 'pending'"
@@ -149,7 +149,7 @@
                 class="action-link"
                 @click="handleApprove(scope.row)"
               >
-                审批
+                {{ $t('common.pass') }}
               </el-button>
             </div>
           </template>
@@ -159,7 +159,7 @@
       <!-- 空状态 -->
       <el-empty
         v-if="passwordResetList.length === 0 && !loading"
-        description="暂无数据"
+        :description="$t('common.noData')"
         class="empty-state"
       />
 
@@ -167,7 +167,7 @@
       <div class="pagination-section">
         <div class="pagination-left">
           <span class="total-text">
-            共 <span class="total-number">{{ pagination.total }}</span> 条
+            {{ $t('common.totalCount', { count: pagination.total }) }}
           </span>
         </div>
         <el-pagination
@@ -186,56 +186,56 @@
     <!-- 审批对话框 -->
     <el-dialog
       v-model="approvalDialogVisible"
-      title="密码重置审批"
+      :title="$t('passwordApproval.title')"
       width="500px"
       class="approval-dialog"
     >
       <el-form :model="approvalForm" label-width="80px" class="approval-form">
-        <el-form-item label="审批结果">
+        <el-form-item :label="$t('passwordApproval.approveResult')">
           <el-radio-group v-model="approvalForm.result">
-            <el-radio label="approved">批准</el-radio>
-            <el-radio label="rejected">拒绝</el-radio>
+            <el-radio label="approved">{{ $t('common.approve') }}</el-radio>
+            <el-radio label="rejected">{{ $t('common.reject') }}</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="审批意见">
+        <el-form-item :label="$t('passwordApproval.approveComment')">
           <el-input
             v-model="approvalForm.remark"
             type="textarea"
             :rows="3"
-            placeholder="请输入审批意见"
+            :placeholder="$t('passwordApproval.approveComment')"
           />
         </el-form-item>
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="approvalDialogVisible = false">取消</el-button>
-          <el-button type="primary" @click="submitApproval">确定</el-button>
+          <el-button @click="approvalDialogVisible = false">{{ $t('common.cancel') }}</el-button>
+          <el-button type="primary" @click="submitApproval">{{ $t('common.confirm') }}</el-button>
         </div>
       </template>
     </el-dialog>
 
     <!-- 查看详情对话框 -->
-    <el-dialog v-model="detailDialogVisible" title="申请详情" width="600px" class="detail-dialog">
+    <el-dialog v-model="detailDialogVisible" :title="$t('passwordApproval.detailTitle')" width="600px" class="detail-dialog">
       <el-descriptions :column="1" border v-if="currentDetail" class="detail-descriptions">
-        <el-descriptions-item label="申请编号">{{ currentDetail.id }}</el-descriptions-item>
-        <el-descriptions-item label="用户名">{{ currentDetail.username }}</el-descriptions-item>
-        <el-descriptions-item label="邮箱">{{ currentDetail.email }}</el-descriptions-item>
-        <el-descriptions-item label="手机号">{{ currentDetail.phone }}</el-descriptions-item>
-        <el-descriptions-item label="申请时间">{{
+        <el-descriptions-item :label="$t('passwordApproval.requestId')">{{ currentDetail.id }}</el-descriptions-item>
+        <el-descriptions-item :label="$t('common.username')">{{ currentDetail.username }}</el-descriptions-item>
+        <el-descriptions-item :label="$t('common.email')">{{ currentDetail.email }}</el-descriptions-item>
+        <el-descriptions-item :label="$t('common.phone')">{{ currentDetail.phone }}</el-descriptions-item>
+        <el-descriptions-item :label="$t('application.applyTime')">{{
           currentDetail.requestTime
         }}</el-descriptions-item>
-        <el-descriptions-item label="状态">
+        <el-descriptions-item :label="$t('common.status')">
           <el-tag :type="getStatusType(currentDetail.status)" size="small">
             {{ getStatusText(currentDetail.status) }}
           </el-tag>
         </el-descriptions-item>
-        <el-descriptions-item label="申请原因" v-if="currentDetail.reason">
+        <el-descriptions-item :label="$t('passwordApproval.requestReason')" v-if="currentDetail.reason">
           {{ currentDetail.reason }}
         </el-descriptions-item>
       </el-descriptions>
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="detailDialogVisible = false">关闭</el-button>
+          <el-button @click="detailDialogVisible = false">{{ $t('common.close') }}</el-button>
         </div>
       </template>
     </el-dialog>
@@ -244,6 +244,7 @@
 
 <script>
 import { ref, reactive, onMounted } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { ElMessage } from 'element-plus';
 import { Key, Filter, Refresh, Search } from '@element-plus/icons-vue';
 import { getPendingResetRequests, approvePasswordReset, rejectPasswordReset } from '@/api/user';
@@ -257,6 +258,7 @@ export default {
     Search,
   },
   setup() {
+    const { t } = useI18n();
     // 加载状态
     const loading = ref(false);
 
@@ -311,11 +313,11 @@ export default {
             (item) => item.status === 'pending',
           ).length;
         } else {
-          ElMessage.error(response.msg || '获取密码重置列表失败');
+          ElMessage.error(response.msg || t('passwordApproval.fetchFailed'));
         }
       } catch (error) {
-        console.error('获取密码重置列表失败:', error);
-        ElMessage.error('获取密码重置列表失败，请检查网络连接');
+        console.error(t('passwordApproval.fetchFailed'), error);
+        ElMessage.error(t('passwordApproval.fetchFailedNetwork'));
       } finally {
         loading.value = false;
       }
@@ -337,9 +339,9 @@ export default {
     // 获取状态中文文本
     const getStatusText = (status) => {
       const textMap = {
-        pending: '待审批',
-        approved: '已批准',
-        rejected: '已拒绝',
+        pending: t('application.statusPending'),
+        approved: t('application.statusApproved'),
+        rejected: t('application.statusRejected'),
       };
       return textMap[status] || status;
     };
@@ -357,7 +359,7 @@ export default {
       searchForm.endDate = '';
       pagination.page = 1;
       fetchPasswordResetList();
-      ElMessage.success('筛选条件已重置');
+      ElMessage.success(t('passwordApproval.filterReset'));
     };
 
     // 分页
@@ -392,15 +394,15 @@ export default {
           });
         }
         if (response.code === 200) {
-          ElMessage.success('审批成功');
+          ElMessage.success(t('passwordApproval.approveSuccess'));
           fetchPasswordResetList();
           approvalDialogVisible.value = false;
         } else {
-          ElMessage.error(response.msg || '审批失败');
+          ElMessage.error(response.msg || t('passwordApproval.approveFailed'));
         }
       } catch (error) {
-        console.error('审批失败:', error);
-        ElMessage.error('审批失败');
+        console.error(t('passwordApproval.approveFailed'), error);
+        ElMessage.error(t('passwordApproval.approveFailed'));
       }
     };
 

@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { ElMessage } from 'element-plus';
-import { useI18n } from 'vue-i18n';
+import i18n from '@/i18n';
 import Register from '@/views/Register.vue';
 import ForgotPassword from '@/views/ForgotPassword.vue';
 import Home from '@/views/Home.vue';
@@ -284,7 +284,7 @@ const router = createRouter({
 });
 
 router.beforeEach((to, from, next) => {
-  const { t } = useI18n();
+  const t = i18n.global.t;
 
   if (to.meta.title) {
     document.title = t(to.meta.title) + ' - ' + t('common.appFullName');
