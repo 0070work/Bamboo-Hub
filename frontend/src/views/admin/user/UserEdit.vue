@@ -2,37 +2,37 @@
   <div class="user-edit">
     <div class="page-title">
       <el-icon><Edit /></el-icon>
-      <span>编辑用户</span>
+      <span>{{ $t('userMgmt.editTitle') }}</span>
     </div>
 
     <el-card class="user-card">
       <el-form ref="formRef" :model="form" :rules="rules" class="user-form">
         <div class="form-grid">
-          <el-form-item label="用户名" prop="username" class="form-item">
-            <el-input v-model="form.username" placeholder="请输入用户名" size="large" disabled />
+          <el-form-item :label="$t('userMgmt.username')" prop="username" class="form-item">
+            <el-input v-model="form.username" :placeholder="$t('userMgmt.usernamePlaceholder')" size="large" disabled />
           </el-form-item>
 
-          <el-form-item label="真实姓名" prop="realName" class="form-item">
-            <el-input v-model="form.realName" placeholder="请输入真实姓名" size="large" />
+          <el-form-item :label="$t('userMgmt.realName')" prop="realName" class="form-item">
+            <el-input v-model="form.realName" :placeholder="$t('userMgmt.realNamePlaceholder')" size="large" />
           </el-form-item>
 
-          <el-form-item label="邮箱" prop="email" class="form-item">
-            <el-input v-model="form.email" type="email" placeholder="请输入邮箱" size="large" />
+          <el-form-item :label="$t('userMgmt.email')" prop="email" class="form-item">
+            <el-input v-model="form.email" type="email" :placeholder="$t('userMgmt.emailPlaceholder')" size="large" />
           </el-form-item>
 
-          <el-form-item label="手机号" prop="phone" class="form-item">
-            <el-input v-model="form.phone" placeholder="请输入手机号" size="large" />
+          <el-form-item :label="$t('userMgmt.phone')" prop="phone" class="form-item">
+            <el-input v-model="form.phone" :placeholder="$t('userMgmt.phonePlaceholder')" size="large" />
           </el-form-item>
 
-          <el-form-item label="角色" prop="role" class="form-item">
+          <el-form-item :label="$t('userMgmt.role')" prop="role" class="form-item">
             <el-select
               v-model="form.role"
-              placeholder="请选择角色"
+              :placeholder="$t('userMgmt.rolePlaceholder')"
               size="large"
               style="width: 100%"
             >
-              <el-option label="管理员" value="admin" />
-              <el-option label="普通用户" value="user" />
+              <el-option :label="$t('userMgmt.admin')" value="admin" />
+              <el-option :label="$t('userMgmt.user')" value="user" />
             </el-select>
           </el-form-item>
         </div>
@@ -46,11 +46,11 @@
             class="submit-button"
           >
             <el-icon><Check /></el-icon>
-            <span>更新</span>
+            <span>{{ $t('common.save') }}</span>
           </el-button>
           <el-button type="danger" size="large" @click="onCancel" class="cancel-button">
             <el-icon><ArrowLeft /></el-icon>
-            <span>取消</span>
+            <span>{{ $t('common.cancel') }}</span>
           </el-button>
         </div>
       </el-form>
@@ -59,8 +59,9 @@
 </template>
 
 <script>
-import { ref, reactive, onMounted } from 'vue';
+import { ref, reactive, onMounted, computed } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { ElMessage } from 'element-plus';
 
 import { getUserById, updateUser } from '@/api/user';
@@ -71,6 +72,7 @@ export default {
   setup(props) {
     const router = useRouter();
     const route = useRoute();
+    const { t } = useI18n();
     const formRef = ref(null);
     const loading = ref(false);
 
@@ -83,24 +85,24 @@ export default {
       role: 'user',
     });
 
-    const rules = {
-      realName: [{ required: true, message: '请输入真实姓名', trigger: 'blur' }],
+    const rules = computed(() => ({
+      realName: [{ required: true, message: t('userMgmt.realNameRequired'), trigger: 'blur' }],
       email: [
-        { required: true, message: '请输入邮箱', trigger: 'blur' },
-        { type: 'email', message: '请输入正确的邮箱格式', trigger: 'blur' },
+        { required: true, message: t('userMgmt.emailRequired'), trigger: 'blur' },
+        { type: 'email', message: t('userMgmt.emailFormat'), trigger: 'blur' },
       ],
       phone: [
-        { required: true, message: '请输入手机号', trigger: 'blur' },
-        { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号格式', trigger: 'blur' },
+        { required: true, message: t('userMgmt.phoneRequired'), trigger: 'blur' },
+        { pattern: /^1[3-9]\d{9}$/, message: t('userMgmt.phoneFormat'), trigger: 'blur' },
       ],
-      role: [{ required: true, message: '请选择角色', trigger: 'change' }],
-    };
+      role: [{ required: true, message: t('userMgmt.roleRequired'), trigger: 'change' }],
+    }));
 
     // 获取用户详情
     const fetchUserDetail = () => {
       const userId = props.id || route.params.id;
       if (!userId) {
-        ElMessage.error('参数错误');
+        ElMessage.error(t('userMgmt.paramError'));
         router.push('/users');
         return;
       }
@@ -110,12 +112,12 @@ export default {
           if (response.code === 200 && response.data) {
             Object.assign(form, response.data);
           } else {
-            ElMessage.error(response.msg || '获取用户信息失败');
+            ElMessage.error(response.msg || t('userMgmt.fetchUserFailed'));
             router.push('/users');
           }
         })
         .catch(() => {
-          ElMessage.error('获取用户信息失败');
+          ElMessage.error(t('userMgmt.fetchUserFailed'));
           router.push('/users');
         });
     };
@@ -127,15 +129,15 @@ export default {
           updateUser(form)
             .then((response) => {
               if (response.code === 200) {
-                ElMessage.success('更新成功');
+                ElMessage.success(t('userMgmt.editSuccess'));
                 router.push('/users');
               } else {
-                ElMessage.error(response.msg || '更新失败');
+                ElMessage.error(response.msg || t('userMgmt.editFailed'));
               }
             })
             .catch((error) => {
-              console.error('更新失败:', error);
-              ElMessage.error('更新失败');
+              console.error(t('userMgmt.editFailed'), error);
+              ElMessage.error(t('userMgmt.editFailed'));
             })
             .finally(() => {
               loading.value = false;

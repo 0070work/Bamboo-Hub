@@ -2,29 +2,29 @@
   <div class="material-add">
     <div class="page-title">
       <el-icon><Plus /></el-icon>
-      <span>添加材料</span>
+      <span>{{ $t('material.addTitle') }}</span>
     </div>
 
     <el-card class="material-card">
       <el-form ref="formRef" :model="form" :rules="rules" class="material-form">
         <div class="form-grid">
-          <el-form-item label="材料名称" prop="name" class="form-item">
-            <el-input v-model="form.name" placeholder="请输入材料名称" size="large" />
+          <el-form-item :label="$t('material.name')" prop="name" class="form-item">
+            <el-input v-model="form.name" :placeholder="$t('material.namePlaceholder')" size="large" />
           </el-form-item>
 
-          <el-form-item label="材料类型" prop="type" class="form-item">
-            <el-input v-model="form.type" placeholder="请输入材料类型" size="large" />
+          <el-form-item :label="$t('material.category')" prop="type" class="form-item">
+            <el-input v-model="form.type" :placeholder="$t('material.categoryPlaceholder')" size="large" />
           </el-form-item>
 
-          <el-form-item label="品牌" prop="brand" class="form-item">
-            <el-input v-model="form.brand" placeholder="请输入品牌" size="large" />
+          <el-form-item :label="$t('material.brand')" prop="brand" class="form-item">
+            <el-input v-model="form.brand" :placeholder="$t('material.brandPlaceholder')" size="large" />
           </el-form-item>
 
-          <el-form-item label="颜色" prop="color" class="form-item">
-            <el-input v-model="form.color" placeholder="请输入颜色" size="large" />
+          <el-form-item :label="$t('material.color')" prop="color" class="form-item">
+            <el-input v-model="form.color" :placeholder="$t('material.colorPlaceholder')" size="large" />
           </el-form-item>
 
-          <el-form-item label="重量(kg)" prop="weight" class="form-item">
+          <el-form-item :label="$t('material.weight')" prop="weight" class="form-item">
             <el-input-number
               v-model="form.weight"
               :min="0"
@@ -35,7 +35,7 @@
             />
           </el-form-item>
 
-          <el-form-item label="熔点(°C)" prop="meltingPoint" class="form-item">
+          <el-form-item :label="$t('material.meltingPoint')" prop="meltingPoint" class="form-item">
             <el-input-number
               v-model="form.meltingPoint"
               :min="0"
@@ -46,7 +46,7 @@
             />
           </el-form-item>
 
-          <el-form-item label="直径(mm)" prop="diameter" class="form-item">
+          <el-form-item :label="$t('material.diameter')" prop="diameter" class="form-item">
             <el-input-number
               v-model="form.diameter"
               :min="0"
@@ -57,7 +57,7 @@
             />
           </el-form-item>
 
-          <el-form-item label="单价" prop="unitPrice" class="form-item">
+          <el-form-item :label="$t('material.price')" prop="unitPrice" class="form-item">
             <el-input-number
               v-model="form.unitPrice"
               :min="0"
@@ -68,7 +68,7 @@
             />
           </el-form-item>
 
-          <el-form-item label="供应商 ID" prop="supplierId" class="form-item">
+          <el-form-item :label="$t('material.supplierId')" prop="supplierId" class="form-item">
             <el-input-number
               v-model="form.supplierId"
               :min="0"
@@ -78,12 +78,12 @@
             />
           </el-form-item>
 
-          <el-form-item label="描述" prop="description" class="form-item full-width">
+          <el-form-item :label="$t('material.description')" prop="description" class="form-item full-width">
             <el-input
               v-model="form.description"
               type="textarea"
               :rows="4"
-              placeholder="请输入材料描述"
+              :placeholder="$t('material.descriptionPlaceholder')"
               size="large"
             />
           </el-form-item>
@@ -98,11 +98,11 @@
             class="submit-button"
           >
             <el-icon><Check /></el-icon>
-            <span>提交</span>
+            <span>{{ $t('common.submit') }}</span>
           </el-button>
           <el-button type="danger" size="large" @click="onCancel" class="cancel-button">
             <el-icon><ArrowLeft /></el-icon>
-            <span>取消</span>
+            <span>{{ $t('common.cancel') }}</span>
           </el-button>
         </div>
       </el-form>
@@ -112,6 +112,7 @@
 
 <script>
 import { ref, reactive } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
 
@@ -120,6 +121,7 @@ import { addMaterial } from '@/api/material';
 export default {
   name: 'MaterialAddView',
   setup() {
+    const { t } = useI18n();
     const router = useRouter();
     const formRef = ref(null);
     const loading = ref(false);
@@ -138,11 +140,11 @@ export default {
     });
 
     const rules = {
-      name: [{ required: true, message: '请输入材料名称', trigger: 'blur' }],
-      type: [{ required: true, message: '请输入材料类型', trigger: 'blur' }],
-      meltingPoint: [{ required: false, message: '请输入熔点', trigger: 'blur' }],
-      diameter: [{ required: false, message: '请输入直径', trigger: 'blur' }],
-      unitPrice: [{ required: true, message: '请输入单价', trigger: 'blur' }],
+      name: [{ required: true, message: t('material.nameRequired'), trigger: 'blur' }],
+      type: [{ required: true, message: t('material.categoryRequired'), trigger: 'blur' }],
+      meltingPoint: [{ required: false, message: t('material.meltingPointRequired'), trigger: 'blur' }],
+      diameter: [{ required: false, message: t('material.diameterRequired'), trigger: 'blur' }],
+      unitPrice: [{ required: true, message: t('material.priceRequired'), trigger: 'blur' }],
     };
 
     const onSubmit = () => {
@@ -160,15 +162,15 @@ export default {
           addMaterial(submitData)
             .then((response) => {
               if (response.code === 200) {
-                ElMessage.success('添加成功');
+                ElMessage.success(t('material.addSuccess'));
                 router.push('/materials');
               } else {
-                ElMessage.error(response.msg || '添加失败');
+                ElMessage.error(response.msg || t('material.addFailed'));
               }
             })
             .catch((error) => {
-              console.error('添加失败:', error);
-              ElMessage.error('添加失败');
+              console.error(t('material.addFailed'), error);
+              ElMessage.error(t('material.addFailed'));
             })
             .finally(() => {
               loading.value = false;
@@ -188,6 +190,7 @@ export default {
       loading,
       onSubmit,
       onCancel,
+      t,
     };
   },
 };

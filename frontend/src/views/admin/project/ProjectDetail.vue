@@ -7,7 +7,7 @@
           <el-icon><ArrowLeft /></el-icon>
         </el-button>
         <div class="title-section">
-          <h1 class="page-title">{{ projectDetail.name || '项目详情' }}</h1>
+          <h1 class="page-title">{{ projectDetail.name || $t('project.detailTitle') }}</h1>
           <div class="title-meta">
             <el-tag :type="getStatusType(projectDetail.status)" effect="light" size="small">
               {{ getStatusText(projectDetail.status) }}
@@ -18,7 +18,7 @@
       </div>
       <el-button type="primary" @click="goToMaterials" class="materials-btn">
         <el-icon><Box /></el-icon>
-        <span>材料管理</span>
+        <span>{{ $t('project.materialManage') }}</span>
       </el-button>
     </div>
 
@@ -31,7 +31,7 @@
           </div>
           <div class="stat-info">
             <div class="stat-value">{{ statistics.totalApplications }}</div>
-            <div class="stat-label">总申请数</div>
+            <div class="stat-label">{{ $t('project.totalApplications') }}</div>
           </div>
         </div>
       </el-col>
@@ -42,7 +42,7 @@
           </div>
           <div class="stat-info">
             <div class="stat-value">{{ statistics.pendingApplications }}</div>
-            <div class="stat-label">待审批</div>
+            <div class="stat-label">{{ $t('project.pendingApplications') }}</div>
           </div>
         </div>
       </el-col>
@@ -53,7 +53,7 @@
           </div>
           <div class="stat-info">
             <div class="stat-value">{{ statistics.approvedApplications }}</div>
-            <div class="stat-label">已批准</div>
+            <div class="stat-label">{{ $t('project.approvedApplications') }}</div>
           </div>
         </div>
       </el-col>
@@ -66,7 +66,7 @@
             <div class="stat-value">
               {{ statistics.totalConsumption }}<span class="unit">kg</span>
             </div>
-            <div class="stat-label">总消耗</div>
+            <div class="stat-label">{{ $t('project.totalConsumption') }}</div>
           </div>
         </div>
       </el-col>
@@ -78,16 +78,16 @@
         <div class="card-header">
           <div class="header-title">
             <el-icon><InfoFilled /></el-icon>
-            <span>项目信息</span>
+            <span>{{ $t('project.info') }}</span>
           </div>
         </div>
       </template>
 
       <div class="info-grid">
-        <div class="info-item">
+          <div class="info-item">
           <div class="info-label">
             <el-icon><User /></el-icon>
-            <span>负责人</span>
+            <span>{{ $t('project.manager') }}</span>
           </div>
           <div class="info-value">{{ projectDetail.manager || '-' }}</div>
         </div>
@@ -95,7 +95,7 @@
         <div class="info-item">
           <div class="info-label">
             <el-icon><Calendar /></el-icon>
-            <span>开始日期</span>
+            <span>{{ $t('project.startDate') }}</span>
           </div>
           <div class="info-value">{{ projectDetail.startDate || '-' }}</div>
         </div>
@@ -103,7 +103,7 @@
         <div class="info-item">
           <div class="info-label">
             <el-icon><Calendar /></el-icon>
-            <span>预计完成</span>
+            <span>{{ $t('project.expectedCompletion') }}</span>
           </div>
           <div class="info-value">{{ projectDetail.endDate || '-' }}</div>
         </div>
@@ -111,7 +111,7 @@
         <div class="info-item">
           <div class="info-label">
             <el-icon><Money /></el-icon>
-            <span>项目预算</span>
+            <span>{{ $t('project.budget') }}</span>
           </div>
           <div class="info-value">
             <span class="budget-value">{{ projectDetail.budget || 0 }}</span>
@@ -122,7 +122,7 @@
         <div class="info-item">
           <div class="info-label">
             <el-icon><ShoppingCart /></el-icon>
-            <span>实际消耗</span>
+            <span>{{ $t('project.actualCost') }}</span>
           </div>
           <div class="info-value">
             <span :class="['budget-value', isOverBudget ? 'over-budget' : '']">
@@ -135,7 +135,7 @@
         <div class="info-item">
           <div class="info-label">
             <el-icon><Warning /></el-icon>
-            <span>预算状态</span>
+            <span>{{ $t('project.budgetStatus') }}</span>
           </div>
           <div class="info-value">
             <el-tag :type="isOverBudget ? 'danger' : 'success'" effect="light" size="small">
@@ -147,7 +147,7 @@
         <div class="info-item">
           <div class="info-label">
             <el-icon><Clock /></el-icon>
-            <span>创建时间</span>
+            <span>{{ $t('common.createTime') }}</span>
           </div>
           <div class="info-value">{{ projectDetail.createTime || '-' }}</div>
         </div>
@@ -155,9 +155,9 @@
         <div class="info-item full-width">
           <div class="info-label">
             <el-icon><Document /></el-icon>
-            <span>项目描述</span>
+            <span>{{ $t('project.description') }}</span>
           </div>
-          <div class="info-value description">{{ projectDetail.description || '暂无描述' }}</div>
+          <div class="info-value description">{{ projectDetail.description || $t('project.noDescription') }}</div>
         </div>
       </div>
     </el-card>
@@ -168,15 +168,15 @@
         <div class="card-header">
           <div class="header-title">
             <el-icon><PieChart /></el-icon>
-            <span>预算使用情况</span>
+            <span>{{ $t('project.budgetUsage') }}</span>
           </div>
         </div>
       </template>
       <div class="progress-content">
         <div class="progress-header">
-          <span class="progress-label">已使用 {{ budgetPercentage }}%</span>
+          <span class="progress-label">{{ $t('project.usedPercentage', { percentage: budgetPercentage }) }}</span>
           <span :class="['progress-status', isOverBudget ? 'over' : '']">
-            {{ isOverBudget ? '已超预算' : '预算充足' }}
+            {{ isOverBudget ? $t('project.overBudget') : $t('project.budgetSufficient') }}
           </span>
         </div>
         <el-progress
@@ -186,8 +186,8 @@
           :show-text="false"
         />
         <div class="progress-detail">
-          <span>已消耗: {{ projectDetail.actualCost || 0 }} kg</span>
-          <span>预算: {{ projectDetail.budget }} kg</span>
+          <span>{{ $t('project.consumed') }}: {{ projectDetail.actualCost || 0 }} kg</span>
+          <span>{{ $t('project.budget') }}: {{ projectDetail.budget }} kg</span>
         </div>
       </div>
     </el-card>
@@ -197,6 +197,7 @@
 <script>
 import { ref, reactive, onMounted, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { ElMessage } from 'element-plus';
 import {
   ArrowLeft,
@@ -238,6 +239,7 @@ export default {
   setup() {
     const route = useRoute();
     const router = useRouter();
+    const { t } = useI18n();
     const loading = ref(false);
 
     // 项目详情数据
@@ -269,8 +271,8 @@ export default {
 
     // 计算属性：预算状态文本
     const budgetStatusText = computed(() => {
-      if (!projectDetail.budget) return '未设置预算';
-      return isOverBudget.value ? '超预算' : '预算内';
+      if (!projectDetail.budget) return t('project.budgetNotSet');
+      return isOverBudget.value ? t('project.overBudget') : t('project.withinBudget');
     });
 
     // 计算属性：预算使用百分比
@@ -283,7 +285,7 @@ export default {
     const fetchProjectDetail = async () => {
       const projectId = route.params.id;
       if (!projectId) {
-        ElMessage.error('参数错误');
+        ElMessage.error(t('common.paramError'));
         router.push('/projects');
         return;
       }
@@ -295,7 +297,7 @@ export default {
         if (projectResponse.code === 200) {
           Object.assign(projectDetail, projectResponse.data);
         } else {
-          ElMessage.error(projectResponse.msg || '获取项目详情失败');
+          ElMessage.error(projectResponse.msg || t('project.fetchDetailFailed'));
           router.push('/projects');
           return;
         }
@@ -306,7 +308,7 @@ export default {
           Object.assign(statistics, statisticsResponse.data);
         }
       } catch {
-        ElMessage.error('获取项目信息失败');
+        ElMessage.error(t('project.fetchInfoFailed'));
       } finally {
         loading.value = false;
       }
@@ -328,14 +330,14 @@ export default {
 
     // 状态中英文映射
     const statusMap = {
-      in_progress: '进行中',
-      completed: '已完成',
-      paused: '已暂停',
+      in_progress: 'project.statusInProgress',
+      completed: 'project.statusCompleted',
+      paused: 'project.statusPaused',
     };
 
     // 获取状态中文文本
     const getStatusText = (status) => {
-      return statusMap[status] || status;
+      return t(statusMap[status] || status);
     };
 
     // 获取状态类型

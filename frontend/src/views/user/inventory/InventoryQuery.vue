@@ -2,7 +2,7 @@
   <div class="inventory-query">
     <!-- 顶部区域：页面标题 -->
     <div class="header-section">
-      <h1 class="page-title">库存查询</h1>
+      <h1 class="page-title">{{ $t('userQuery.inventoryTitle') }}</h1>
     </div>
 
     <!-- 搜索与筛选区域 -->
@@ -12,7 +12,7 @@
         <div class="search-box">
           <el-input
             v-model="searchForm.materialName"
-            placeholder="搜索材料名称"
+            :placeholder="$t('userQuery.materialName')"
             size="default"
             clearable
             @keyup.enter="handleSearch"
@@ -27,7 +27,7 @@
         <!-- 项目名称筛选 -->
         <el-input
           v-model="searchForm.projectName"
-          placeholder="项目名称"
+          :placeholder="$t('project.name')"
           size="default"
           clearable
           class="filter-input"
@@ -37,11 +37,11 @@
         <div class="filter-actions">
           <el-button type="primary" size="default" @click="handleSearch" class="filter-btn">
             <el-icon><Filter /></el-icon>
-            <span>筛选</span>
+            <span>{{ $t('common.search') }}</span>
           </el-button>
           <el-button size="default" @click="handleReset" class="reset-btn">
             <el-icon><Refresh /></el-icon>
-            <span>重置</span>
+            <span>{{ $t('common.reset') }}</span>
           </el-button>
         </div>
       </div>
@@ -56,7 +56,7 @@
         border
         row-key="id"
         class="inventory-table"
-        empty-text="暂无数据"
+        :empty-text="$t('common.noData')"
       >
         <!-- ID列 -->
         <el-table-column prop="id" label="ID" width="80" sortable />
@@ -64,7 +64,7 @@
         <!-- 材料名称列 -->
         <el-table-column
           prop="materialName"
-          label="材料名称"
+          :label="$t('userQuery.materialName')"
           min-width="150"
           show-overflow-tooltip
         />
@@ -72,19 +72,19 @@
         <!-- 项目名称列 -->
         <el-table-column
           prop="projectName"
-          label="项目名称"
+          :label="$t('project.name')"
           min-width="150"
           show-overflow-tooltip
         />
 
         <!-- 数量列 -->
-        <el-table-column prop="quantity" label="数量" min-width="100" sortable />
+        <el-table-column prop="quantity" :label="$t('userQuery.currentStock')" min-width="100" sortable />
 
         <!-- 单位列 -->
-        <el-table-column prop="unit" label="单位" min-width="80" />
+        <el-table-column prop="unit" :label="$t('application.unit')" min-width="80" />
 
         <!-- 仓库位置列 -->
-        <el-table-column prop="warehouseLocation" label="仓库位置" min-width="120">
+        <el-table-column prop="warehouseLocation" :label="$t('userQuery.warehouseLocation')" min-width="120">
           <template #default="scope">
             <el-tag
               v-if="scope.row.warehouseLocation && scope.row.warehouseLocation !== '-'"
@@ -98,14 +98,14 @@
         </el-table-column>
 
         <!-- 创建时间列 -->
-        <el-table-column prop="createTime" label="创建时间" min-width="160" sortable>
+        <el-table-column prop="createTime" :label="$t('userQuery.lastUpdateTime')" min-width="160" sortable>
           <template #default="scope">
             {{ scope.row.createTime ? scope.row.createTime.replace('T', ' ') : '' }}
           </template>
         </el-table-column>
 
         <!-- 固定操作列 -->
-        <el-table-column label="操作" width="100" fixed="right" align="center">
+        <el-table-column :label="$t('common.actions')" width="100" fixed="right" align="center">
           <template #default="scope">
             <div class="action-links">
               <el-button
@@ -115,7 +115,7 @@
                 @click="handleView(scope.row)"
                 class="view-link"
               >
-                查看
+                {{ $t('common.detail') }}
               </el-button>
             </div>
           </template>
@@ -125,7 +125,7 @@
       <!-- 空状态 -->
       <el-empty
         v-if="tableData.length === 0 && !loading"
-        description="暂无数据"
+        :description="$t('common.noData')"
         class="empty-state"
       />
     </el-card>
@@ -134,7 +134,7 @@
     <div class="pagination-section">
       <div class="pagination-left">
         <span class="total-text"
-          >共 <span class="total-number">{{ total }}</span> 条</span
+          >{{ $t('common.total') }} <span class="total-number">{{ total }}</span> {{ $t('common.items') }}</span
         >
       </div>
       <el-pagination
@@ -153,6 +153,7 @@
 
 <script>
 import { ref, reactive, onMounted } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { Search, Filter, Refresh } from '@element-plus/icons-vue';
 import { getInventoryList } from '@/api/inventory';
@@ -165,6 +166,8 @@ export default {
     Refresh,
   },
   setup() {
+    const { t } = useI18n();
+
     // 加载状态
     const loading = ref(false);
 
@@ -198,10 +201,10 @@ export default {
           tableData.value = response.data;
           total.value = response.count;
         } else {
-          ElMessage.error(response.msg || '获取库存列表失败');
+          ElMessage.error(response.msg || t('userQuery.fetchFailed'));
         }
       } catch {
-        ElMessage.error('获取库存列表失败');
+        ElMessage.error(t('userQuery.fetchFailed'));
       } finally {
         loading.value = false;
       }
@@ -224,18 +227,18 @@ export default {
     // 查看详情
     const handleView = (row) => {
       ElMessageBox.alert(
-        `<strong>库存记录ID：</strong>${row.id}<br/>
-        <strong>材料名称：</strong>${row.materialName || '无'}<br/>
-        <strong>项目名称：</strong>${row.projectName || '无'}<br/>
-        <strong>数量：</strong>${row.quantity || 0} ${row.unit || ''}<br/>
-        <strong>仓库位置：</strong>${row.warehouseLocation || '-'}<br/>
-        <strong>操作员：</strong>${row.operatorName || '无'}<br/>
-        <strong>创建时间：</strong>${row.createTime ? row.createTime.replace('T', ' ') : '无'}<br/>
-        <strong>备注：</strong>${row.remark || '无'}`,
-        '库存详情',
+        `<strong>${t('userQuery.inventoryDetail')} ID：</strong>${row.id}<br/>
+        <strong>${t('userQuery.materialName')}：</strong>${row.materialName || '无'}<br/>
+        <strong>${t('project.name')}：</strong>${row.projectName || '无'}<br/>
+        <strong>${t('userQuery.currentStock')}：</strong>${row.quantity || 0} ${row.unit || ''}<br/>
+        <strong>${t('userQuery.warehouseLocation')}：</strong>${row.warehouseLocation || '-'}<br/>
+        <strong>${t('userQuery.supplier')}：</strong>${row.operatorName || '无'}<br/>
+        <strong>${t('userQuery.lastUpdateTime')}：</strong>${row.createTime ? row.createTime.replace('T', ' ') : '无'}<br/>
+        <strong>${t('application.remark')}：</strong>${row.remark || '无'}`,
+        t('userQuery.inventoryDetail'),
         {
           dangerouslyUseHTMLString: true,
-          confirmButtonText: '确定',
+          confirmButtonText: t('common.confirm'),
         },
       );
     };

@@ -3,32 +3,32 @@
     <!-- 顶部区域：页面标题与全局操作 -->
     <div class="header-section">
       <div class="header-left">
-        <h1 class="page-title">库存管理</h1>
+        <h1 class="page-title">{{ $t('inventory.title') }}</h1>
       </div>
       <div class="header-actions">
         <el-dropdown class="operation-dropdown" @command="handleOperation">
           <el-button type="primary" size="default" class="add-btn">
             <el-icon><Plus /></el-icon>
-            <span>库存操作</span>
+            <span>{{ $t('inventory.operation') }}</span>
             <el-icon class="el-icon--right"><ArrowDown /></el-icon>
           </el-button>
           <template #dropdown>
             <el-dropdown-menu>
               <el-dropdown-item command="purchase">
                 <el-icon><Download /></el-icon>
-                <span>采购入库</span>
+                <span>{{ $t('inventory.purchaseInbound') }}</span>
               </el-dropdown-item>
               <el-dropdown-item command="return_in">
                 <el-icon><RefreshLeft /></el-icon>
-                <span>归还入库</span>
+                <span>{{ $t('inventory.returnInbound') }}</span>
               </el-dropdown-item>
               <el-dropdown-item command="consume">
                 <el-icon><Upload /></el-icon>
-                <span>领用出库</span>
+                <span>{{ $t('inventory.consumeOutbound') }}</span>
               </el-dropdown-item>
               <el-dropdown-item command="scrap">
                 <el-icon><Delete /></el-icon>
-                <span>报废处理</span>
+                <span>{{ $t('inventory.scrap') }}</span>
               </el-dropdown-item>
             </el-dropdown-menu>
           </template>
@@ -36,13 +36,13 @@
         <el-dropdown class="export-dropdown">
           <el-button type="primary" size="default" plain class="export-btn">
             <el-icon><Download /></el-icon>
-            <span>导出</span>
+            <span>{{ $t('common.export') }}</span>
             <el-icon class="el-icon--right"><ArrowDown /></el-icon>
           </el-button>
           <template #dropdown>
             <el-dropdown-menu>
-              <el-dropdown-item @click="handleExport()">全部导出</el-dropdown-item>
-              <el-dropdown-item @click="showExportDialog()">按日期导出</el-dropdown-item>
+              <el-dropdown-item @click="handleExport()">{{ $t('inventory.exportAll') }}</el-dropdown-item>
+              <el-dropdown-item @click="showExportDialog()">{{ $t('inventory.exportByDate') }}</el-dropdown-item>
             </el-dropdown-menu>
           </template>
         </el-dropdown>
@@ -56,7 +56,7 @@
         <div class="search-box">
           <el-input
             v-model="searchForm.materialName"
-            placeholder="搜索材料名称"
+            :placeholder="$t('inventory.materialNamePlaceholder')"
             size="default"
             clearable
             @keyup.enter="handleSearch"
@@ -72,7 +72,7 @@
         <div class="search-box">
           <el-input
             v-model="searchForm.projectName"
-            placeholder="搜索项目名称"
+            :placeholder="$t('inventory.projectNamePlaceholder')"
             size="default"
             clearable
             @keyup.enter="handleSearch"
@@ -87,16 +87,16 @@
         <!-- 操作类型筛选 -->
         <el-select
           v-model="searchForm.type"
-          placeholder="操作类型"
+          :placeholder="$t('inventory.typePlaceholder')"
           size="default"
           clearable
           class="filter-select"
         >
-          <el-option label="采购入库" value="purchase" />
-          <el-option label="归还入库" value="return_in" />
-          <el-option label="领用出库" value="consume" />
-          <el-option label="项目归还" value="return_out" />
-          <el-option label="报废" value="scrap" />
+          <el-option :label="$t('inventory.purchaseInbound')" value="purchase" />
+          <el-option :label="$t('inventory.returnInbound')" value="return_in" />
+          <el-option :label="$t('inventory.consumeOutbound')" value="consume" />
+          <el-option :label="$t('inventory.returnOutbound')" value="return_out" />
+          <el-option :label="$t('inventory.scrap')" value="scrap" />
         </el-select>
 
         <!-- 日期范围选择器 -->
@@ -104,16 +104,16 @@
           <el-date-picker
             v-model="searchForm.startDate"
             type="date"
-            placeholder="开始日期"
+            :placeholder="$t('inventory.startDatePlaceholder')"
             size="default"
             value-format="YYYY-MM-DD"
             class="date-picker"
           />
-          <span class="date-separator">至</span>
+          <span class="date-separator">{{ $t('inventory.to') }}</span>
           <el-date-picker
             v-model="searchForm.endDate"
             type="date"
-            placeholder="结束日期"
+            :placeholder="$t('inventory.endDatePlaceholder')"
             size="default"
             value-format="YYYY-MM-DD"
             class="date-picker"
@@ -124,11 +124,11 @@
         <div class="filter-actions">
           <el-button type="primary" size="default" @click="handleSearch" class="filter-btn">
             <el-icon><Filter /></el-icon>
-            <span>筛选</span>
+            <span>{{ $t('common.search') }}</span>
           </el-button>
           <el-button size="default" @click="handleReset" class="reset-btn">
             <el-icon><Refresh /></el-icon>
-            <span>重置</span>
+            <span>{{ $t('common.reset') }}</span>
           </el-button>
         </div>
       </div>
@@ -143,18 +143,18 @@
         border
         row-key="id"
         class="inventory-table"
-        empty-text="暂无数据"
+        :empty-text="$t('inventory.noData')"
       >
         <!-- 材料名称列 -->
         <el-table-column
           prop="materialName"
-          label="材料名称"
+          :label="$t('inventory.materialName')"
           min-width="150"
           show-overflow-tooltip
         />
 
         <!-- 批次号列 -->
-        <el-table-column prop="batchNumber" label="批次号" min-width="120">
+        <el-table-column prop="batchNumber" :label="$t('inventory.batchNumber')" min-width="120">
           <template #default="scope">
             <el-tag v-if="scope.row.batchNumber" type="info" size="small">{{
               scope.row.batchNumber
@@ -164,27 +164,27 @@
         </el-table-column>
 
         <!-- 数量列 -->
-        <el-table-column prop="quantity" label="数量" min-width="100" sortable>
+        <el-table-column prop="quantity" :label="$t('inventory.quantity')" min-width="100" sortable>
           <template #default="scope">
             <span :class="getQuantityClass(scope.row)">{{ scope.row.quantity }}</span>
           </template>
         </el-table-column>
 
         <!-- 单位列 -->
-        <el-table-column prop="unit" label="单位" min-width="80" />
+        <el-table-column prop="unit" :label="$t('inventory.unit')" min-width="80" />
 
         <!-- 单价列 -->
-        <el-table-column prop="unitPrice" label="单价" min-width="120">
+        <el-table-column prop="unitPrice" :label="$t('inventory.unitPrice')" min-width="120">
           <template #default="scope">
             <span v-if="scope.row.unitPrice && scope.row.unitPrice > 0"
-              >{{ scope.row.unitPrice }} 元/kg</span
+              >{{ scope.row.unitPrice }} {{ $t('inventory.yuanPerKg') }}</span
             >
             <span v-else class="text-muted">-</span>
           </template>
         </el-table-column>
 
         <!-- 操作类型列 -->
-        <el-table-column prop="type" label="操作类型" min-width="100">
+        <el-table-column prop="type" :label="$t('inventory.type')" min-width="100">
           <template #default="scope">
             <el-tag :type="getTypeTagType(scope.row.type)" size="small">
               {{ getTypeText(scope.row.type) }}
@@ -193,7 +193,7 @@
         </el-table-column>
 
         <!-- 生命周期状态列 -->
-        <el-table-column prop="status" label="状态" min-width="100">
+        <el-table-column prop="status" :label="$t('inventory.status')" min-width="100">
           <template #default="scope">
             <el-tag
               v-if="scope.row.type === 'consume'"
@@ -207,7 +207,7 @@
         </el-table-column>
 
         <!-- 项目名称列 -->
-        <el-table-column prop="projectName" label="关联项目" min-width="150" show-overflow-tooltip>
+        <el-table-column prop="projectName" :label="$t('inventory.relatedProject')" min-width="150" show-overflow-tooltip>
           <template #default="scope">
             <span v-if="scope.row.projectName">{{ scope.row.projectName }}</span>
             <span v-else class="text-muted">-</span>
@@ -215,7 +215,7 @@
         </el-table-column>
 
         <!-- 仓库位置列 -->
-        <el-table-column prop="warehouseLocation" label="库位" min-width="100">
+        <el-table-column prop="warehouseLocation" :label="$t('inventory.location')" min-width="100">
           <template #default="scope">
             <el-tag v-if="scope.row.warehouseLocation" type="info" size="small">{{
               scope.row.warehouseLocation
@@ -225,7 +225,7 @@
         </el-table-column>
 
         <!-- 有效期列 -->
-        <el-table-column prop="expiryDate" label="有效期" min-width="120">
+        <el-table-column prop="expiryDate" :label="$t('inventory.expiryDate')" min-width="120">
           <template #default="scope">
             <el-tag
               v-if="scope.row.expiryDate"
@@ -239,14 +239,14 @@
         </el-table-column>
 
         <!-- 创建时间列 -->
-        <el-table-column prop="createTime" label="创建时间" min-width="160" sortable>
+        <el-table-column prop="createTime" :label="$t('inventory.createTime')" min-width="160" sortable>
           <template #default="scope">
             {{ scope.row.createTime ? scope.row.createTime.replace('T', ' ') : '' }}
           </template>
         </el-table-column>
 
         <!-- 固定操作列 -->
-        <el-table-column label="操作" width="150" fixed="right" align="center">
+        <el-table-column :label="$t('common.actions')" width="150" fixed="right" align="center">
           <template #default="scope">
             <div class="action-links">
               <el-button
@@ -255,7 +255,7 @@
                 size="small"
                 @click="handleEdit(scope.row)"
                 class="edit-link"
-                >编辑</el-button
+                >{{ $t('common.edit') }}</el-button
               >
               <el-button
                 type="danger"
@@ -263,7 +263,7 @@
                 size="small"
                 @click="handleDelete(scope.row)"
                 class="delete-link"
-                >删除</el-button
+                >{{ $t('common.delete') }}</el-button
               >
             </div>
           </template>
@@ -273,10 +273,10 @@
       <!-- 空状态 -->
       <el-empty
         v-if="tableData.length === 0 && !loading"
-        description="暂无数据"
+        :description="$t('inventory.noData')"
         class="empty-state"
       >
-        <el-button type="primary" @click="handleOperation('purchase')">立即新增</el-button>
+        <el-button type="primary" @click="handleOperation('purchase')">{{ $t('inventory.addNow') }}</el-button>
       </el-empty>
     </el-card>
 
@@ -284,7 +284,7 @@
     <div class="pagination-section">
       <div class="pagination-left">
         <span class="total-text"
-          >共 <span class="total-number">{{ pagination.total }}</span> 条</span
+          >{{ $t('inventory.total') }} <span class="total-number">{{ pagination.total }}</span> {{ $t('inventory.items') }}</span
         >
       </div>
       <el-pagination
@@ -300,16 +300,16 @@
     </div>
 
     <!-- 删除确认弹窗 -->
-    <el-dialog v-model="deleteDialogVisible" title="确认删除" width="400px" class="delete-dialog">
+    <el-dialog v-model="deleteDialogVisible" :title="$t('inventory.deleteConfirm')" width="400px" class="delete-dialog">
       <div class="delete-content">
         <el-icon class="warning-icon"><Warning /></el-icon>
-        <p class="delete-message">确定要删除该库存记录吗？</p>
-        <p class="delete-tip">此操作不可恢复</p>
+        <p class="delete-message">{{ $t('inventory.deleteMessage') }}</p>
+        <p class="delete-tip">{{ $t('inventory.deleteTip') }}</p>
       </div>
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="deleteDialogVisible = false">取消</el-button>
-          <el-button type="danger" :loading="deleteLoading" @click="confirmDelete">确定</el-button>
+          <el-button @click="deleteDialogVisible = false">{{ $t('common.cancel') }}</el-button>
+          <el-button type="danger" :loading="deleteLoading" @click="confirmDelete">{{ $t('common.confirm') }}</el-button>
         </div>
       </template>
     </el-dialog>
@@ -317,48 +317,48 @@
     <!-- 导出日期筛选对话框 -->
     <el-dialog
       v-model="exportDialogVisible"
-      title="按日期导出"
+      :title="$t('inventory.exportByDate')"
       width="500px"
       :before-close="closeExportDialog"
       class="export-dialog"
     >
       <el-form :model="exportDateRange" class="export-form">
-        <el-form-item label="起始日期">
+        <el-form-item :label="$t('inventory.startDate')">
           <el-date-picker
             v-model="exportDateRange.startDate"
             type="date"
-            placeholder="选择起始日期"
+            :placeholder="$t('inventory.startDatePlaceholder')"
             size="large"
             style="width: 100%"
             @change="onStartDateChange"
           />
         </el-form-item>
-        <el-form-item label="时间范围">
+        <el-form-item :label="$t('inventory.timeRange')">
           <el-radio-group
             v-model="exportDateRange.rangeType"
             @change="onRangeTypeChange"
             class="range-group"
           >
-            <el-radio label="custom">自定义结束日期</el-radio>
-            <el-radio label="7days">7天</el-radio>
-            <el-radio label="30days">30天</el-radio>
-            <el-radio label="90days">90天</el-radio>
+            <el-radio label="custom">{{ $t('inventory.customEndDate') }}</el-radio>
+            <el-radio label="7days">{{ $t('inventory.7days') }}</el-radio>
+            <el-radio label="30days">{{ $t('inventory.30days') }}</el-radio>
+            <el-radio label="90days">{{ $t('inventory.90days') }}</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="结束日期" v-if="exportDateRange.rangeType === 'custom'">
+        <el-form-item :label="$t('inventory.endDate')" v-if="exportDateRange.rangeType === 'custom'">
           <el-date-picker
             v-model="exportDateRange.endDate"
             type="date"
-            placeholder="选择结束日期"
+            :placeholder="$t('inventory.endDatePlaceholder')"
             size="large"
             style="width: 100%"
           />
         </el-form-item>
-        <el-form-item label="结束日期" v-else>
+        <el-form-item :label="$t('inventory.endDate')" v-else>
           <el-input
             v-model="computedEndDate"
             readonly
-            placeholder="自动计算的结束日期"
+            :placeholder="$t('inventory.autoComputedEndDate')"
             size="large"
             style="width: 100%"
           />
@@ -366,8 +366,8 @@
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button size="large" @click="closeExportDialog">取消</el-button>
-          <el-button type="primary" size="large" @click="confirmExportByDate">确定</el-button>
+          <el-button size="large" @click="closeExportDialog">{{ $t('common.cancel') }}</el-button>
+          <el-button type="primary" size="large" @click="confirmExportByDate">{{ $t('common.confirm') }}</el-button>
         </div>
       </template>
     </el-dialog>
@@ -377,6 +377,7 @@
 <script>
 import { ref, reactive, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { ElMessage } from 'element-plus';
 import {
   Plus,
@@ -409,6 +410,7 @@ export default {
   },
   setup() {
     const router = useRouter();
+    const { t } = useI18n();
 
     // 加载状态
     const loading = ref(false);
@@ -458,11 +460,11 @@ export default {
     // 获取操作类型文本
     const getTypeText = (type) => {
       const typeMap = {
-        purchase: '采购入库',
-        return_in: '归还入库',
-        consume: '领用出库',
-        return_out: '项目归还',
-        scrap: '报废',
+        purchase: t('inventory.purchaseInbound'),
+        return_in: t('inventory.returnInbound'),
+        consume: t('inventory.consumeOutbound'),
+        return_out: t('inventory.returnOutbound'),
+        scrap: t('inventory.scrap'),
       };
       return typeMap[type] || type;
     };
@@ -482,11 +484,11 @@ export default {
     // 获取状态文本
     const getStatusText = (status) => {
       const statusMap = {
-        completed: '已完成',
-        in_use: '使用中',
-        partial_returned: '部分归还',
-        returned: '已归还',
-        scrapped: '已报废',
+        completed: t('inventory.completed'),
+        in_use: t('inventory.inUse'),
+        partial_returned: t('inventory.partialReturned'),
+        returned: t('inventory.returned'),
+        scrapped: t('inventory.scrapped'),
       };
       return statusMap[status] || status;
     };
@@ -520,10 +522,10 @@ export default {
           tableData.value = response.data.map((item) => ({ ...item, selected: false }));
           pagination.total = response.count;
         } else {
-          ElMessage.error(response.msg || '获取库存列表失败');
+          ElMessage.error(response.msg || t('inventory.fetchListFailed'));
         }
       } catch {
-        ElMessage.error('获取库存列表失败');
+        ElMessage.error(t('inventory.fetchListFailed'));
       } finally {
         loading.value = false;
       }
@@ -573,14 +575,14 @@ export default {
       try {
         const response = await deleteInventory(currentRow.value.id);
         if (response.code === 200) {
-          ElMessage.success('删除成功');
+          ElMessage.success(t('inventory.deleteSuccess'));
           deleteDialogVisible.value = false;
           fetchInventoryList();
         } else {
-          ElMessage.error(response.msg || '删除失败');
+          ElMessage.error(response.msg || t('inventory.deleteFailed'));
         }
       } catch {
-        ElMessage.error('删除失败');
+        ElMessage.error(t('inventory.deleteFailed'));
       } finally {
         deleteLoading.value = false;
         currentRow.value = null;
@@ -607,23 +609,23 @@ export default {
     // 导出
     const handleExport = () => {
       if (tableData.value.length === 0) {
-        ElMessage.warning('暂无数据可导出');
+        ElMessage.warning(t('inventory.noDataToExport'));
         return;
       }
 
       const headers = {
-        id: 'ID',
-        materialName: '材料名称',
-        batchNumber: '批次号',
-        quantity: '数量',
-        unit: '单位',
-        unitPrice: '单价',
-        type: '操作类型',
-        status: '状态',
-        projectName: '关联项目',
-        warehouseLocation: '库位',
-        expiryDate: '有效期',
-        createTime: '创建时间',
+        id: t('inventory.id'),
+        materialName: t('inventory.materialName'),
+        batchNumber: t('inventory.batchNumber'),
+        quantity: t('inventory.quantity'),
+        unit: t('inventory.unit'),
+        unitPrice: t('inventory.unitPrice'),
+        type: t('inventory.type'),
+        status: t('inventory.status'),
+        projectName: t('inventory.relatedProject'),
+        warehouseLocation: t('inventory.location'),
+        expiryDate: t('inventory.expiryDate'),
+        createTime: t('inventory.createTime'),
       };
 
       const exportData = tableData.value.map((item) => ({
@@ -633,8 +635,8 @@ export default {
         createTime: item.createTime ? item.createTime.replace('T', ' ') : '',
       }));
 
-      exportExcelWithHeaders(exportData, '库存列表', headers, 'Sheet1');
-      ElMessage.success('导出成功');
+      exportExcelWithHeaders(exportData, t('inventory.inventoryList'), headers, 'Sheet1');
+      ElMessage.success(t('inventory.exportSuccess'));
     };
 
     // 显示导出对话框
@@ -699,13 +701,13 @@ export default {
 
       if (exportDateRange.value.rangeType !== 'custom') {
         if (!exportDateRange.value.startDate) {
-          ElMessage.warning('请选择起始日期');
+          ElMessage.warning(t('inventory.selectStartDate'));
           return;
         }
         exportParams.endDate = computedEndDate.value;
       } else {
         if (!exportDateRange.value.startDate || !exportDateRange.value.endDate) {
-          ElMessage.warning('请选择起始日期和结束日期');
+          ElMessage.warning(t('inventory.selectStartAndEndDate'));
           return;
         }
       }
@@ -749,6 +751,7 @@ export default {
       getStatusTagType,
       getStatusText,
       getExpiryTagType,
+      t,
     };
   },
 };

@@ -2,55 +2,55 @@
   <div class="user-add">
     <div class="page-title">
       <el-icon><Plus /></el-icon>
-      <span>添加用户</span>
+      <span>{{ $t('userMgmt.addTitle') }}</span>
     </div>
 
     <el-card class="user-card">
       <el-form ref="formRef" :model="form" :rules="rules" class="user-form">
         <div class="form-grid">
-          <el-form-item label="用户名" prop="username" class="form-item">
-            <el-input v-model="form.username" placeholder="请输入用户名" size="large" />
+          <el-form-item :label="$t('userMgmt.username')" prop="username" class="form-item">
+            <el-input v-model="form.username" :placeholder="$t('userMgmt.usernamePlaceholder')" size="large" />
           </el-form-item>
 
-          <el-form-item label="真实姓名" prop="realName" class="form-item">
-            <el-input v-model="form.realName" placeholder="请输入真实姓名" size="large" />
+          <el-form-item :label="$t('userMgmt.realName')" prop="realName" class="form-item">
+            <el-input v-model="form.realName" :placeholder="$t('userMgmt.realNamePlaceholder')" size="large" />
           </el-form-item>
 
-          <el-form-item label="密码" prop="password" class="form-item">
+          <el-form-item :label="$t('userMgmt.password')" prop="password" class="form-item">
             <el-input
               v-model="form.password"
               type="password"
-              placeholder="请输入密码"
+              :placeholder="$t('userMgmt.passwordPlaceholder')"
               size="large"
             />
           </el-form-item>
 
-          <el-form-item label="确认密码" prop="confirmPassword" class="form-item">
+          <el-form-item :label="$t('userMgmt.confirmPassword')" prop="confirmPassword" class="form-item">
             <el-input
               v-model="form.confirmPassword"
               type="password"
-              placeholder="请确认密码"
+              :placeholder="$t('userMgmt.confirmPasswordPlaceholder')"
               size="large"
             />
           </el-form-item>
 
-          <el-form-item label="邮箱" prop="email" class="form-item">
-            <el-input v-model="form.email" placeholder="请输入邮箱" size="large" />
+          <el-form-item :label="$t('userMgmt.email')" prop="email" class="form-item">
+            <el-input v-model="form.email" :placeholder="$t('userMgmt.emailPlaceholder')" size="large" />
           </el-form-item>
 
-          <el-form-item label="手机号" prop="phone" class="form-item">
-            <el-input v-model="form.phone" placeholder="请输入手机号" size="large" />
+          <el-form-item :label="$t('userMgmt.phone')" prop="phone" class="form-item">
+            <el-input v-model="form.phone" :placeholder="$t('userMgmt.phonePlaceholder')" size="large" />
           </el-form-item>
 
-          <el-form-item label="角色" prop="role" class="form-item">
+          <el-form-item :label="$t('userMgmt.role')" prop="role" class="form-item">
             <el-select
               v-model="form.role"
-              placeholder="请选择角色"
+              :placeholder="$t('userMgmt.rolePlaceholder')"
               size="large"
               style="width: 100%"
             >
-              <el-option label="管理员" value="admin" />
-              <el-option label="普通用户" value="user" />
+              <el-option :label="$t('userMgmt.admin')" value="admin" />
+              <el-option :label="$t('userMgmt.user')" value="user" />
             </el-select>
           </el-form-item>
         </div>
@@ -64,11 +64,11 @@
             class="submit-button"
           >
             <el-icon><Check /></el-icon>
-            <span>提交</span>
+            <span>{{ $t('common.save') }}</span>
           </el-button>
           <el-button type="danger" size="large" @click="onCancel" class="cancel-button">
             <el-icon><ArrowLeft /></el-icon>
-            <span>取消</span>
+            <span>{{ $t('common.cancel') }}</span>
           </el-button>
         </div>
       </el-form>
@@ -77,8 +77,9 @@
 </template>
 
 <script>
-import { ref, reactive } from 'vue';
+import { ref, reactive, computed } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { ElMessage } from 'element-plus';
 import { addUser } from '@/api/user';
 
@@ -86,6 +87,7 @@ export default {
   name: 'UserAddView',
   setup() {
     const router = useRouter();
+    const { t } = useI18n();
     const formRef = ref(null);
     const loading = ref(false);
 
@@ -102,7 +104,7 @@ export default {
     // 验证密码强度
     const validatePasswordStrength = (rule, value, callback) => {
       if (!value) {
-        callback(new Error('请输入密码'));
+        callback(new Error(t('userMgmt.passwordRequired')));
         return;
       }
       const minLength = 6;
@@ -111,37 +113,37 @@ export default {
       const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(value);
 
       if (value.length < minLength) {
-        callback(new Error(`密码长度至少${minLength}位`));
+        callback(new Error(t('userMgmt.passwordTooShort', { min: minLength })));
         return;
       }
       if (!hasLetter) {
-        callback(new Error('密码必须包含字母'));
+        callback(new Error(t('userMgmt.passwordNeedLetter')));
         return;
       }
       if (!hasNumber) {
-        callback(new Error('密码必须包含数字'));
+        callback(new Error(t('userMgmt.passwordNeedNumber')));
         return;
       }
       if (!hasSpecial) {
-        callback(new Error('密码必须包含特殊字符'));
+        callback(new Error(t('userMgmt.passwordNeedSpecial')));
         return;
       }
       callback();
     };
 
-    const rules = {
-      username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
-      realName: [{ required: true, message: '请输入真实姓名', trigger: 'blur' }],
+    const rules = computed(() => ({
+      username: [{ required: true, message: t('userMgmt.usernameRequired'), trigger: 'blur' }],
+      realName: [{ required: true, message: t('userMgmt.realNameRequired'), trigger: 'blur' }],
       password: [
-        { required: true, message: '请输入密码', trigger: 'blur' },
+        { required: true, message: t('userMgmt.passwordRequired'), trigger: 'blur' },
         { validator: validatePasswordStrength, trigger: 'blur' },
       ],
       confirmPassword: [
-        { required: true, message: '请确认密码', trigger: 'blur' },
+        { required: true, message: t('userMgmt.confirmPasswordRequired'), trigger: 'blur' },
         {
           validator: (rule, value, callback) => {
             if (value !== form.password) {
-              callback(new Error('两次输入密码不一致'));
+              callback(new Error(t('userMgmt.passwordMismatch')));
             } else {
               callback();
             }
@@ -150,15 +152,15 @@ export default {
         },
       ],
       email: [
-        { required: true, message: '请输入邮箱', trigger: 'blur' },
-        { type: 'email', message: '请输入正确的邮箱格式', trigger: 'blur' },
+        { required: true, message: t('userMgmt.emailRequired'), trigger: 'blur' },
+        { type: 'email', message: t('userMgmt.emailFormat'), trigger: 'blur' },
       ],
       phone: [
-        { required: true, message: '请输入手机号', trigger: 'blur' },
-        { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号格式', trigger: 'blur' },
+        { required: true, message: t('userMgmt.phoneRequired'), trigger: 'blur' },
+        { pattern: /^1[3-9]\d{9}$/, message: t('userMgmt.phoneFormat'), trigger: 'blur' },
       ],
-      role: [{ required: true, message: '请选择角色', trigger: 'change' }],
-    };
+      role: [{ required: true, message: t('userMgmt.roleRequired'), trigger: 'change' }],
+    }));
 
     const onSubmit = () => {
       formRef.value.validate((valid) => {
@@ -167,14 +169,14 @@ export default {
           addUser(form)
             .then((response) => {
               if (response.code === 200) {
-                ElMessage.success('添加成功');
+                ElMessage.success(t('userMgmt.addSuccess'));
                 router.push('/users');
               } else {
-                ElMessage.error(response.msg || '添加失败');
+                ElMessage.error(response.msg || t('userMgmt.addFailed'));
               }
             })
             .catch(() => {
-              ElMessage.error('添加失败');
+              ElMessage.error(t('userMgmt.addFailed'));
             })
             .finally(() => {
               loading.value = false;

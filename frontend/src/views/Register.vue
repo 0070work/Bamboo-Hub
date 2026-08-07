@@ -4,8 +4,8 @@
       <!-- 左侧展示区域 -->
       <div class="register-left">
         <div class="left-content">
-          <h1>3D打印材料管理系统</h1>
-          <p class="subtitle">创建新账户，开始管理您的3D打印材料</p>
+          <h1>{{ $t('common.systemName') }}</h1>
+          <p class="subtitle">{{ $t('register.subtitle') }}</p>
           <div class="image-placeholder">
             <img
               src="@/assets/images/login-illustration.png"
@@ -20,8 +20,8 @@
       <div class="register-right">
         <div class="register-box">
           <div class="register-header">
-            <h2>用户注册</h2>
-            <p class="subtitle">请填写以下信息完成注册</p>
+            <h2>{{ $t('register.title') }}</h2>
+            <p class="subtitle">{{ $t('register.subtitle') }}</p>
           </div>
 
           <el-form
@@ -31,10 +31,10 @@
             class="register-form"
             label-position="top"
           >
-            <el-form-item label="用户名" prop="username" required>
+            <el-form-item :label="$t('register.username')" prop="username" required>
               <el-input
                 v-model="registerForm.username"
-                placeholder="请输入用户名"
+                :placeholder="$t('register.usernamePlaceholder')"
                 class="register-input"
               >
                 <template #prefix>
@@ -43,11 +43,11 @@
               </el-input>
             </el-form-item>
 
-            <el-form-item label="密码" prop="password" required>
+            <el-form-item :label="$t('register.password')" prop="password" required>
               <el-input
                 v-model="registerForm.password"
                 type="password"
-                placeholder="请输入密码"
+                :placeholder="$t('register.passwordPlaceholder')"
                 show-password
                 class="register-input"
               >
@@ -57,10 +57,10 @@
               </el-input>
             </el-form-item>
 
-            <el-form-item label="真实姓名" prop="realName" required>
+            <el-form-item :label="$t('register.realName')" prop="realName" required>
               <el-input
                 v-model="registerForm.realName"
-                placeholder="请输入真实姓名"
+                :placeholder="$t('register.realNamePlaceholder')"
                 class="register-input"
               >
                 <template #prefix>
@@ -69,10 +69,10 @@
               </el-input>
             </el-form-item>
 
-            <el-form-item label="邮箱" prop="email" required>
+            <el-form-item :label="$t('register.email')" prop="email" required>
               <el-input
                 v-model="registerForm.email"
-                placeholder="请输入邮箱"
+                :placeholder="$t('register.emailPlaceholder')"
                 class="register-input"
               >
                 <template #prefix>
@@ -81,10 +81,10 @@
               </el-input>
             </el-form-item>
 
-            <el-form-item label="手机号" prop="phone" required>
+            <el-form-item :label="$t('register.phone')" prop="phone" required>
               <el-input
                 v-model="registerForm.phone"
-                placeholder="请输入手机号"
+                :placeholder="$t('register.phonePlaceholder')"
                 class="register-input"
               >
                 <template #prefix>
@@ -100,13 +100,13 @@
                 @click="handleRegister"
                 :loading="loading"
               >
-                注册
+                {{ $t('register.registerBtn') }}
               </el-button>
             </el-form-item>
 
             <el-form-item>
               <el-button type="default" class="login-button" @click="goToLogin">
-                返回登录
+                {{ $t('register.backToLogin') }}
               </el-button>
             </el-form-item>
           </el-form>
@@ -120,12 +120,14 @@
 import { ref, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
+import { useI18n } from 'vue-i18n';
 import { register } from '@/api/user';
 
 export default {
   name: 'RegisterView',
   setup() {
     const router = useRouter();
+    const { t } = useI18n();
     const registerFormRef = ref(null);
     const loading = ref(false);
 
@@ -138,14 +140,14 @@ export default {
     });
 
     const registerRules = {
-      username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
-      password: [{ required: true, message: '请输入密码', trigger: 'blur' }],
-      realName: [{ required: true, message: '请输入真实姓名', trigger: 'blur' }],
+      username: [{ required: true, message: t('register.usernameRequired'), trigger: 'blur' }],
+      password: [{ required: true, message: t('register.passwordRequired'), trigger: 'blur' }],
+      realName: [{ required: true, message: t('register.realNameRequired'), trigger: 'blur' }],
       email: [
-        { required: true, message: '请输入邮箱', trigger: 'blur' },
-        { type: 'email', message: '请输入正确的邮箱地址', trigger: ['blur', 'change'] },
+        { required: true, message: t('register.emailRequired'), trigger: 'blur' },
+        { type: 'email', message: t('register.emailFormat'), trigger: ['blur', 'change'] },
       ],
-      phone: [{ required: true, message: '请输入手机号', trigger: 'blur' }],
+      phone: [{ required: true, message: t('register.phoneRequired'), trigger: 'blur' }],
     };
 
     const handleRegister = () => {
@@ -155,14 +157,14 @@ export default {
           register(registerForm)
             .then((response) => {
               if (response.code === 200) {
-                ElMessage.success('注册成功');
+                ElMessage.success(t('common.registerSuccess'));
                 router.push('/login');
               } else {
-                ElMessage.error(response.msg || '注册失败');
+                ElMessage.error(response.msg || t('common.registerFailed'));
               }
             })
             .catch(() => {
-              ElMessage.error('注册失败');
+              ElMessage.error(t('common.registerFailed'));
             })
             .finally(() => {
               loading.value = false;
@@ -366,7 +368,6 @@ export default {
   transform: translateY(-1px);
 }
 
-/* 响应式设计 */
 @media (max-width: 768px) {
   .register-wrapper {
     flex-direction: column;

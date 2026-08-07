@@ -7,7 +7,7 @@
           <el-icon><ArrowLeft /></el-icon>
         </el-button>
         <div class="title-section">
-          <h1 class="page-title">{{ projectInfo.name || '项目详情' }}</h1>
+          <h1 class="page-title">{{ projectInfo.name || $t('project.detail') }}</h1>
           <div class="title-meta">
             <el-tag :type="getStatusType(projectInfo.status)" effect="light" size="small">
               {{ projectInfo.status }}
@@ -27,7 +27,7 @@
           </div>
           <div class="stat-info">
             <div class="stat-value">{{ statistics.totalApplications }}</div>
-            <div class="stat-label">项目总申请</div>
+            <div class="stat-label">{{ $t('project.totalApplications') }}</div>
           </div>
         </div>
       </el-col>
@@ -38,7 +38,7 @@
           </div>
           <div class="stat-info">
             <div class="stat-value">{{ statistics.myApplications }}</div>
-            <div class="stat-label">我的申请</div>
+            <div class="stat-label">{{ $t('project.myApplications') }}</div>
           </div>
         </div>
       </el-col>
@@ -51,7 +51,7 @@
             <div class="stat-value">
               {{ statistics.totalConsumption }}<span class="unit">kg</span>
             </div>
-            <div class="stat-label">项目总消耗</div>
+            <div class="stat-label">{{ $t('project.totalConsumption') }}</div>
           </div>
         </div>
       </el-col>
@@ -64,7 +64,7 @@
             <div class="stat-value">
               {{ statistics.myConsumption }}<span class="unit">kg</span>
             </div>
-            <div class="stat-label">我的消耗</div>
+            <div class="stat-label">{{ $t('project.myConsumption') }}</div>
           </div>
         </div>
       </el-col>
@@ -76,7 +76,7 @@
         <div class="card-header">
           <div class="header-title">
             <el-icon><InfoFilled /></el-icon>
-            <span>项目信息</span>
+            <span>{{ $t('project.info') }}</span>
           </div>
         </div>
       </template>
@@ -85,7 +85,7 @@
         <div class="info-item">
           <div class="info-label">
             <el-icon><User /></el-icon>
-            <span>负责人</span>
+            <span>{{ $t('project.manager') }}</span>
           </div>
           <div class="info-value">{{ projectInfo.manager || '-' }}</div>
         </div>
@@ -93,7 +93,7 @@
         <div class="info-item">
           <div class="info-label">
             <el-icon><Calendar /></el-icon>
-            <span>开始日期</span>
+            <span>{{ $t('project.startDate') }}</span>
           </div>
           <div class="info-value">{{ projectInfo.startDate || '-' }}</div>
         </div>
@@ -101,7 +101,7 @@
         <div class="info-item">
           <div class="info-label">
             <el-icon><Calendar /></el-icon>
-            <span>预计完成</span>
+            <span>{{ $t('project.endDate') }}</span>
           </div>
           <div class="info-value">{{ projectInfo.endDate || '-' }}</div>
         </div>
@@ -109,7 +109,7 @@
         <div class="info-item">
           <div class="info-label">
             <el-icon><Money /></el-icon>
-            <span>项目预算</span>
+            <span>{{ $t('project.budget') }}</span>
           </div>
           <div class="info-value">
             <span class="budget-value">{{ projectInfo.budget || 0 }}</span>
@@ -120,9 +120,9 @@
         <div class="info-item full-width">
           <div class="info-label">
             <el-icon><Document /></el-icon>
-            <span>项目描述</span>
+            <span>{{ $t('project.description') }}</span>
           </div>
-          <div class="info-value description">{{ projectInfo.description || '暂无描述' }}</div>
+          <div class="info-value description">{{ projectInfo.description || $t('project.noDescription') }}</div>
         </div>
       </div>
     </el-card>
@@ -133,15 +133,15 @@
         <div class="card-header">
           <div class="header-title">
             <el-icon><PieChart /></el-icon>
-            <span>预算使用情况</span>
+            <span>{{ $t('project.budgetUsage') }}</span>
           </div>
         </div>
       </template>
       <div class="progress-content">
         <div class="progress-header">
-          <span class="progress-label">项目已使用 {{ budgetPercentage }}%</span>
+          <span class="progress-label">{{ $t('project.usedPercentage', { percentage: budgetPercentage }) }}</span>
           <span :class="['progress-status', isOverBudget ? 'over' : '']">
-            {{ isOverBudget ? '已超预算' : '预算充足' }}
+            {{ isOverBudget ? $t('project.overBudget') : $t('project.budgetSufficient') }}
           </span>
         </div>
         <el-progress
@@ -151,9 +151,9 @@
           :show-text="false"
         />
         <div class="progress-detail">
-          <span>项目总消耗: {{ statistics.totalConsumption }} kg</span>
-          <span>我的消耗: {{ statistics.myConsumption }} kg</span>
-          <span>预算: {{ projectInfo.budget }} kg</span>
+          <span>{{ $t('project.totalConsumptionLabel') }}: {{ statistics.totalConsumption }} kg</span>
+          <span>{{ $t('project.myConsumptionLabel') }}: {{ statistics.myConsumption }} kg</span>
+          <span>{{ $t('project.budgetLabel') }}: {{ projectInfo.budget }} kg</span>
         </div>
       </div>
     </el-card>
@@ -164,7 +164,7 @@
         <div class="card-header">
           <div class="header-title">
             <el-icon><Box /></el-icon>
-            <span>耗材使用明细</span>
+            <span>{{ $t('project.materialUsage') }}</span>
           </div>
         </div>
       </template>
@@ -175,26 +175,26 @@
         stripe
         border
         class="material-table"
-        empty-text="暂无耗材使用记录"
+        :empty-text="$t('project.noMaterialUsage')"
       >
         <!-- 材料名称列 -->
-        <el-table-column prop="materialName" label="材料名称" min-width="150" show-overflow-tooltip />
+        <el-table-column prop="materialName" :label="$t('userQuery.materialName')" min-width="150" show-overflow-tooltip />
 
         <!-- 材料类型列 -->
-        <el-table-column prop="type" label="类型" min-width="100" />
+        <el-table-column prop="type" :label="$t('userQuery.category')" min-width="100" />
 
         <!-- 颜色列 -->
-        <el-table-column prop="color" label="颜色" min-width="100" />
+        <el-table-column prop="color" :label="$t('userQuery.color')" min-width="100" />
 
         <!-- 项目总用量列 -->
-        <el-table-column prop="totalQuantity" label="项目总用量" min-width="120" sortable>
+        <el-table-column prop="totalQuantity" :label="$t('project.totalUsage')" min-width="120" sortable>
           <template #default="scope">
             <span class="total-quantity">{{ scope.row.totalQuantity }} {{ scope.row.unit }}</span>
           </template>
         </el-table-column>
 
         <!-- 我的用量列 -->
-        <el-table-column prop="myQuantity" label="我的用量" min-width="120" sortable>
+        <el-table-column prop="myQuantity" :label="$t('project.myUsage')" min-width="120" sortable>
           <template #default="scope">
             <span :class="['my-quantity', scope.row.myQuantity > 0 ? 'has-usage' : '']">
               {{ scope.row.myQuantity }} {{ scope.row.unit }}
@@ -203,7 +203,7 @@
         </el-table-column>
 
         <!-- 占比列 -->
-        <el-table-column label="我的占比" min-width="120">
+        <el-table-column :label="$t('project.myPercentage')" min-width="120">
           <template #default="scope">
             <el-progress
               :percentage="getUsagePercentage(scope.row)"
@@ -217,7 +217,7 @@
       <!-- 空状态 -->
       <el-empty
         v-if="materialUsage.length === 0 && !loading"
-        description="暂无耗材使用记录"
+        :description="$t('project.noMaterialUsage')"
         class="empty-state"
       />
     </el-card>
@@ -226,6 +226,7 @@
 
 <script>
 import { ref, reactive, onMounted, computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
 import {
@@ -258,6 +259,7 @@ export default {
     Box,
   },
   setup() {
+    const { t } = useI18n();
     const route = useRoute();
     const router = useRouter();
     const loading = ref(false);
@@ -301,7 +303,7 @@ export default {
     const fetchProjectDetail = async () => {
       const projectId = route.params.id;
       if (!projectId) {
-        ElMessage.error('参数错误');
+        ElMessage.error(t('project.paramError'));
         router.push('/user/projects');
         return;
       }
@@ -317,14 +319,14 @@ export default {
           // 填充耗材使用明细
           materialUsage.value = response.data.materialUsage || [];
         } else if (response.code === 404) {
-          ElMessage.error('项目不存在');
+          ElMessage.error(t('project.notExist'));
           router.push('/user/projects');
           return;
         } else {
-          ElMessage.error(response.msg || '获取项目详情失败');
+          ElMessage.error(response.msg || t('project.fetchFailed'));
         }
       } catch {
-        ElMessage.error('获取项目信息失败');
+        ElMessage.error(t('project.fetchFailed'));
       } finally {
         loading.value = false;
       }

@@ -2,7 +2,7 @@
   <div class="my-project-list">
     <!-- 顶部区域：页面标题 -->
     <div class="header-section">
-      <h1 class="page-title">我的项目</h1>
+      <h1 class="page-title">{{ $t('menu.myProject') }}</h1>
     </div>
 
     <!-- 搜索与筛选区域 -->
@@ -12,7 +12,7 @@
         <div class="search-box">
           <el-input
             v-model="searchForm.keyword"
-            placeholder="搜索项目名称"
+            :placeholder="$t('project.searchPlaceholder')"
             size="default"
             clearable
             @keyup.enter="handleSearch"
@@ -27,26 +27,26 @@
         <!-- 状态筛选 -->
         <el-select
           v-model="searchForm.status"
-          placeholder="项目状态"
+          :placeholder="$t('project.status')"
           size="default"
           clearable
           class="filter-select"
         >
-          <el-option label="进行中" value="进行中" />
-          <el-option label="已完成" value="已完成" />
-          <el-option label="已暂停" value="已暂停" />
-          <el-option label="规划中" value="规划中" />
+          <el-option :label="$t('project.statusInProgress')" value="进行中" />
+          <el-option :label="$t('project.statusCompleted')" value="已完成" />
+          <el-option :label="$t('project.statusPaused')" value="已暂停" />
+          <el-option :label="$t('project.statusPlanning')" value="规划中" />
         </el-select>
 
         <!-- 操作按钮 -->
         <div class="filter-actions">
           <el-button type="primary" size="default" @click="handleSearch" class="filter-btn">
             <el-icon><Filter /></el-icon>
-            <span>筛选</span>
+            <span>{{ $t('common.search') }}</span>
           </el-button>
           <el-button size="default" @click="handleReset" class="reset-btn">
             <el-icon><Refresh /></el-icon>
-            <span>重置</span>
+            <span>{{ $t('common.reset') }}</span>
           </el-button>
         </div>
       </div>
@@ -60,23 +60,23 @@
         stripe
         border
         class="project-table"
-        empty-text="暂无数据"
+        :empty-text="$t('common.noData')"
       >
         <!-- ID列 -->
         <el-table-column prop="id" label="ID" width="80" sortable />
 
         <!-- 项目名称列 -->
-        <el-table-column prop="name" label="项目名称" min-width="150" show-overflow-tooltip />
+        <el-table-column prop="name" :label="$t('project.name')" min-width="150" show-overflow-tooltip />
 
         <!-- 项目描述列 -->
-        <el-table-column prop="description" label="项目描述" min-width="200" show-overflow-tooltip>
+        <el-table-column prop="description" :label="$t('project.description')" min-width="200" show-overflow-tooltip>
           <template #default="scope">
             <span class="text-muted">{{ scope.row.description || '-' }}</span>
           </template>
         </el-table-column>
 
         <!-- 状态列 -->
-        <el-table-column prop="status" label="状态" min-width="100">
+        <el-table-column prop="status" :label="$t('project.status')" min-width="100">
           <template #default="scope">
             <el-tag :type="getStatusTagType(scope.row.status)" size="small">
               {{ scope.row.status }}
@@ -85,17 +85,17 @@
         </el-table-column>
 
         <!-- 负责人列 -->
-        <el-table-column prop="manager" label="负责人" min-width="100" />
+        <el-table-column prop="manager" :label="$t('project.manager')" min-width="100" />
 
         <!-- 项目预算列 -->
-        <el-table-column prop="budget" label="项目预算" min-width="120">
+        <el-table-column prop="budget" :label="$t('project.budget')" min-width="120">
           <template #default="scope">
             <span>{{ scope.row.budget || 0 }} kg</span>
           </template>
         </el-table-column>
 
         <!-- 我的申请数列 -->
-        <el-table-column prop="myApplicationCount" label="我的申请" min-width="100" sortable>
+        <el-table-column prop="myApplicationCount" :label="$t('project.myApplications')" min-width="100" sortable>
           <template #default="scope">
             <el-tag type="primary" effect="plain" size="small">
               {{ scope.row.myApplicationCount || 0 }}
@@ -104,7 +104,7 @@
         </el-table-column>
 
         <!-- 我的耗材使用量列 -->
-        <el-table-column prop="myTotalConsumption" label="我的耗材用量" min-width="130" sortable>
+        <el-table-column prop="myTotalConsumption" :label="$t('project.myConsumption')" min-width="130" sortable>
           <template #default="scope">
             <span :class="['consumption-value', scope.row.myTotalConsumption > 0 ? 'has-consumption' : '']">
               {{ scope.row.myTotalConsumption || 0 }} kg
@@ -113,14 +113,14 @@
         </el-table-column>
 
         <!-- 创建时间列 -->
-        <el-table-column prop="createTime" label="创建时间" min-width="160" sortable>
+        <el-table-column prop="createTime" :label="$t('project.createTime')" min-width="160" sortable>
           <template #default="scope">
             {{ scope.row.createTime ? scope.row.createTime.replace('T', ' ') : '' }}
           </template>
         </el-table-column>
 
         <!-- 固定操作列 -->
-        <el-table-column label="操作" width="120" fixed="right" align="center">
+        <el-table-column :label="$t('common.actions')" width="120" fixed="right" align="center">
           <template #default="scope">
             <div class="action-links">
               <el-button
@@ -130,7 +130,7 @@
                 @click="handleViewDetail(scope.row)"
                 class="view-link"
               >
-                查看详情
+                {{ $t('common.detail') }}
               </el-button>
             </div>
           </template>
@@ -140,12 +140,12 @@
       <!-- 空状态 -->
       <el-empty
         v-if="tableData.length === 0 && !loading"
-        description="暂无关联项目"
+        :description="$t('project.noProjects')"
         class="empty-state"
       >
         <template #description>
-          <p>暂无关联项目</p>
-          <p class="empty-tip">您可以通过提交耗材申请来关联项目</p>
+          <p>{{ $t('project.noProjects') }}</p>
+          <p class="empty-tip">{{ $t('project.emptyTip') }}</p>
         </template>
       </el-empty>
     </el-card>
@@ -154,7 +154,7 @@
     <div class="pagination-section">
       <div class="pagination-left">
         <span class="total-text"
-          >共 <span class="total-number">{{ total }}</span> 条</span
+          >{{ $t('common.total') }} <span class="total-number">{{ total }}</span> {{ $t('common.items') }}</span
         >
       </div>
       <el-pagination
@@ -173,6 +173,7 @@
 
 <script>
 import { ref, reactive, onMounted } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
 import { Search, Filter, Refresh } from '@element-plus/icons-vue';
@@ -186,6 +187,7 @@ export default {
     Refresh,
   },
   setup() {
+    const { t } = useI18n();
     const router = useRouter();
 
     // 加载状态
@@ -237,10 +239,10 @@ export default {
           tableData.value = response.data;
           total.value = response.count;
         } else {
-          ElMessage.error(response.msg || '获取项目列表失败');
+          ElMessage.error(response.msg || t('project.fetchFailed'));
         }
       } catch {
-        ElMessage.error('获取项目列表失败');
+        ElMessage.error(t('project.fetchFailed'));
       } finally {
         loading.value = false;
       }

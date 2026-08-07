@@ -2,7 +2,7 @@
   <div class="material-query">
     <!-- 顶部区域：页面标题 -->
     <div class="header-section">
-      <h1 class="page-title">材料查询</h1>
+      <h1 class="page-title">{{ $t('userQuery.materialTitle') }}</h1>
     </div>
 
     <!-- 搜索与筛选区域 -->
@@ -12,7 +12,7 @@
         <div class="search-box">
           <el-input
             v-model="searchForm.keyword"
-            placeholder="搜索材料名称、类型、颜色"
+            :placeholder="$t('userQuery.materialName') + ' / ' + $t('userQuery.category') + ' / ' + $t('userQuery.color')"
             size="default"
             clearable
             @keyup.enter="handleSearch"
@@ -27,7 +27,7 @@
         <!-- 材料类型筛选 -->
         <el-select
           v-model="searchForm.type"
-          placeholder="材料类型"
+          :placeholder="$t('userQuery.category')"
           size="default"
           clearable
           class="filter-select"
@@ -41,7 +41,7 @@
         <!-- 颜色筛选 -->
         <el-input
           v-model="searchForm.color"
-          placeholder="颜色"
+          :placeholder="$t('userQuery.color')"
           size="default"
           clearable
           class="filter-input"
@@ -51,11 +51,11 @@
         <div class="filter-actions">
           <el-button type="primary" size="default" @click="handleSearch" class="filter-btn">
             <el-icon><Filter /></el-icon>
-            <span>筛选</span>
+            <span>{{ $t('common.search') }}</span>
           </el-button>
           <el-button size="default" @click="handleReset" class="reset-btn">
             <el-icon><Refresh /></el-icon>
-            <span>重置</span>
+            <span>{{ $t('common.reset') }}</span>
           </el-button>
         </div>
       </div>
@@ -69,16 +69,16 @@
         stripe
         border
         class="material-table"
-        empty-text="暂无数据"
+        :empty-text="$t('common.noData')"
       >
         <!-- ID列 -->
         <el-table-column prop="id" label="ID" width="80" sortable />
 
         <!-- 材料名称列 -->
-        <el-table-column prop="name" label="材料名称" min-width="150" show-overflow-tooltip />
+        <el-table-column prop="name" :label="$t('userQuery.materialName')" min-width="150" show-overflow-tooltip />
 
         <!-- 类别列 -->
-        <el-table-column prop="type" label="材料类型" min-width="100">
+        <el-table-column prop="type" :label="$t('userQuery.category')" min-width="100">
           <template #default="scope">
             <el-tag :type="getTypeTagType(scope.row.type)" size="small">
               {{ scope.row.type }}
@@ -87,13 +87,13 @@
         </el-table-column>
 
         <!-- 品牌列 -->
-        <el-table-column prop="brand" label="品牌" min-width="100" show-overflow-tooltip />
+        <el-table-column prop="brand" :label="$t('userQuery.brand')" min-width="100" show-overflow-tooltip />
 
         <!-- 颜色列 -->
-        <el-table-column prop="color" label="颜色" min-width="80" />
+        <el-table-column prop="color" :label="$t('userQuery.color')" min-width="80" />
 
         <!-- 固定操作列 -->
-        <el-table-column label="操作" width="100" fixed="right" align="center">
+        <el-table-column :label="$t('common.actions')" width="100" fixed="right" align="center">
           <template #default="scope">
             <div class="action-links">
               <el-button
@@ -103,7 +103,7 @@
                 @click="handleView(scope.row)"
                 class="view-link"
               >
-                查看
+                {{ $t('common.detail') }}
               </el-button>
             </div>
           </template>
@@ -113,7 +113,7 @@
       <!-- 空状态 -->
       <el-empty
         v-if="tableData.length === 0 && !loading"
-        description="暂无数据"
+        :description="$t('common.noData')"
         class="empty-state"
       />
     </el-card>
@@ -122,7 +122,7 @@
     <div class="pagination-section">
       <div class="pagination-left">
         <span class="total-text"
-          >共 <span class="total-number">{{ total }}</span> 条</span
+          >{{ $t('common.total') }} <span class="total-number">{{ total }}</span> {{ $t('common.items') }}</span
         >
       </div>
       <el-pagination
@@ -141,6 +141,7 @@
 
 <script>
 import { ref, reactive, onMounted } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { Search, Filter, Refresh } from '@element-plus/icons-vue';
 import { getMaterialStockList } from '@/api/material';
@@ -153,6 +154,8 @@ export default {
     Refresh,
   },
   setup() {
+    const { t } = useI18n();
+
     // 加载状态
     const loading = ref(false);
 
@@ -188,10 +191,10 @@ export default {
           tableData.value = response.data;
           total.value = response.count;
         } else {
-          ElMessage.error(response.msg || '获取材料列表失败');
+          ElMessage.error(response.msg || t('userQuery.fetchFailed'));
         }
       } catch {
-        ElMessage.error('获取材料列表失败');
+        ElMessage.error(t('userQuery.fetchFailed'));
       } finally {
         loading.value = false;
       }
@@ -215,18 +218,18 @@ export default {
     // 查看详情
     const handleView = (row) => {
       ElMessageBox.alert(
-        `<strong>材料名称：</strong>${row.name}<br/>
-        <strong>材料类型：</strong>${row.type}<br/>
-        <strong>品牌：</strong>${row.brand || '无'}<br/>
-        <strong>颜色：</strong>${row.color || '无'}<br/>
-        <strong>重量：</strong>${row.weight ? row.weight + ' kg' : '无'}<br/>
-        <strong>直径：</strong>${row.diameter ? row.diameter + ' mm' : '无'}<br/>
-        <strong>熔点：</strong>${row.meltingPoint ? row.meltingPoint + ' °C' : '无'}<br/>
-        <strong>描述：</strong>${row.description || '无'}`,
-        '材料详情',
+        `<strong>${t('userQuery.materialName')}：</strong>${row.name}<br/>
+        <strong>${t('userQuery.category')}：</strong>${row.type}<br/>
+        <strong>${t('userQuery.brand')}：</strong>${row.brand || '无'}<br/>
+        <strong>${t('userQuery.color')}：</strong>${row.color || '无'}<br/>
+        <strong>${t('userQuery.weight')}：</strong>${row.weight ? row.weight + ' kg' : '无'}<br/>
+        <strong>${t('userQuery.diameter')}：</strong>${row.diameter ? row.diameter + ' mm' : '无'}<br/>
+        <strong>${t('userQuery.meltingPoint')}：</strong>${row.meltingPoint ? row.meltingPoint + ' °C' : '无'}<br/>
+        <strong>${t('userQuery.description')}：</strong>${row.description || '无'}`,
+        t('userQuery.materialDetail'),
         {
           dangerouslyUseHTMLString: true,
-          confirmButtonText: '确定',
+          confirmButtonText: t('common.confirm'),
         },
       );
     };

@@ -3,18 +3,18 @@
     <div class="page-header">
       <h2 class="page-title">
         <el-icon class="title-icon"><Plus /></el-icon>
-        申请耗材
+        {{ $t('application.addTitle') }}
       </h2>
-      <p class="page-description">提交耗材申请，确保项目所需材料及时供应</p>
+      <p class="page-description">{{ $t('application.addDescription') }}</p>
     </div>
 
     <el-card class="modern-card">
       <el-form :model="form" :rules="rules" ref="formRef" label-width="120px" class="modern-form">
         <div class="form-grid">
-          <el-form-item label="材料名称" prop="materialId" class="form-item">
+          <el-form-item :label="$t('application.material')" prop="materialId" class="form-item">
             <el-select
               v-model="form.materialId"
-              placeholder="请选择材料"
+              :placeholder="$t('application.materialPlaceholder')"
               filterable
               remote
               :remote-method="searchMaterials"
@@ -30,32 +30,32 @@
               >
                 <span style="float: left">{{ item.name }}</span>
                 <span style="float: right; color: #8492a6; font-size: 13px"
-                  >库存：{{ item.stockQuantity }}kg</span
+                  >{{ $t('userQuery.stock') }}：{{ item.stockQuantity }}kg</span
                 >
               </el-option>
             </el-select>
           </el-form-item>
 
-          <el-form-item label="申请数量" prop="quantity" class="form-item">
+          <el-form-item :label="$t('application.quantity')" prop="quantity" class="form-item">
             <el-input-number
               v-model="form.quantity"
               :min="1"
               :max="currentMaterialStock"
-              placeholder="请输入申请数量"
+              :placeholder="$t('application.quantityPlaceholder')"
               class="modern-input-number"
             ></el-input-number>
             <div v-if="currentMaterialStock > 0" class="stock-hint">
-              当前材料可用库存：{{ currentMaterialStock }}kg
+              {{ $t('application.currentStock') }}：{{ currentMaterialStock }}kg
             </div>
           </el-form-item>
 
           <!-- 单位已统一为kg，无需选择 -->
           <input type="hidden" v-model="form.unit" value="kg" />
 
-          <el-form-item label="项目名称" prop="projectId" class="form-item">
+          <el-form-item :label="$t('project.name')" prop="projectId" class="form-item">
             <el-select
               v-model="form.projectId"
-              placeholder="请选择项目"
+              :placeholder="$t('application.projectPlaceholder')"
               filterable
               remote
               :remote-method="searchProjects"
@@ -72,11 +72,11 @@
             </el-select>
           </el-form-item>
 
-          <el-form-item label="申请理由" prop="reason" class="form-item full-width">
+          <el-form-item :label="$t('application.reason')" prop="reason" class="form-item full-width">
             <el-input
               v-model="form.reason"
               type="textarea"
-              placeholder="请输入申请理由"
+              :placeholder="$t('application.reasonPlaceholder')"
               :rows="4"
               class="modern-textarea"
             ></el-input>
@@ -86,11 +86,11 @@
         <el-form-item class="form-actions">
           <el-button @click="handleSubmit" :loading="submitLoading" class="modern-button primary">
             <el-icon><Check /></el-icon>
-            提交申请
+            {{ $t('application.submit') }}
           </el-button>
           <el-button @click="handleCancel" class="modern-button">
             <el-icon><Close /></el-icon>
-            取消
+            {{ $t('common.cancel') }}
           </el-button>
         </el-form-item>
       </el-form>
@@ -100,6 +100,7 @@
 
 <script>
 import { ref, reactive, onMounted } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
 
@@ -110,6 +111,7 @@ import { getProjectList } from '@/api/project';
 export default {
   name: 'ApplicationAdd',
   setup() {
+    const { t } = useI18n();
     const router = useRouter();
     const formRef = ref(null);
     const submitLoading = ref(false);
@@ -134,11 +136,10 @@ export default {
 
     // 表单验证规则
     const rules = {
-      materialId: [{ required: true, message: '请选择材料', trigger: 'change' }],
-      quantity: [{ required: true, message: '请输入申请数量', trigger: 'blur' }],
-
-      projectId: [{ required: true, message: '请选择项目', trigger: 'change' }],
-      reason: [{ required: true, message: '请输入申请理由', trigger: 'blur' }],
+      materialId: [{ required: true, message: t('application.materialRequired'), trigger: 'change' }],
+      quantity: [{ required: true, message: t('application.quantityRequired'), trigger: 'blur' }],
+      projectId: [{ required: true, message: t('application.projectRequired'), trigger: 'change' }],
+      reason: [{ required: true, message: t('application.reasonRequired'), trigger: 'blur' }],
     };
 
     // 搜索材料
@@ -198,13 +199,13 @@ export default {
           try {
             const response = await addApplication(form);
             if (response.code === 200) {
-              ElMessage.success('申请提交成功');
+              ElMessage.success(t('application.addSuccess'));
               router.push('/my-applications');
             } else {
-              ElMessage.error(response.msg || '申请提交失败');
+              ElMessage.error(response.msg || t('application.addFailed'));
             }
           } catch {
-            ElMessage.error('申请提交失败');
+            ElMessage.error(t('application.addFailed'));
           } finally {
             submitLoading.value = false;
           }

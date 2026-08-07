@@ -9,12 +9,12 @@
         </el-button>
         <div class="page-title">
           <el-icon class="title-icon"><Box /></el-icon>
-          <span class="title-text">项目材料管理</span>
+          <span class="title-text">{{ $t('project.materialManageTitle') }}</span>
         </div>
       </div>
       <el-tag type="info" effect="plain" class="page-tag">
         <el-icon><InfoFilled /></el-icon>
-        <span>{{ projectName || '加载中...' }}</span>
+        <span>{{ projectName || $t('common.loading') }}</span>
       </el-tag>
     </div>
 
@@ -27,7 +27,7 @@
           </div>
           <div class="stat-content">
             <div class="stat-value">{{ stats.totalMaterials }}</div>
-            <div class="stat-label">材料种类</div>
+            <div class="stat-label">{{ $t('project.materialTypes') }}</div>
           </div>
         </el-card>
       </el-col>
@@ -38,7 +38,7 @@
           </div>
           <div class="stat-content">
             <div class="stat-value">{{ formatNumber(stats.totalOut) }} kg</div>
-            <div class="stat-label">已领取总量</div>
+            <div class="stat-label">{{ $t('project.totalCheckedOut') }}</div>
           </div>
         </el-card>
       </el-col>
@@ -49,7 +49,7 @@
           </div>
           <div class="stat-content">
             <div class="stat-value">{{ formatNumber(stats.totalConsumed) }} kg</div>
-            <div class="stat-label">已消耗</div>
+            <div class="stat-label">{{ $t('project.consumed') }}</div>
           </div>
         </el-card>
       </el-col>
@@ -60,7 +60,7 @@
           </div>
           <div class="stat-content">
             <div class="stat-value">{{ formatNumber(stats.totalInUse) }} kg</div>
-            <div class="stat-label">使用中</div>
+            <div class="stat-label">{{ $t('project.inUse') }}</div>
           </div>
         </el-card>
       </el-col>
@@ -70,15 +70,15 @@
     <el-card class="material-list-card" shadow="hover">
       <template #header>
         <div class="card-header">
-          <span class="header-title">材料使用明细</span>
+          <span class="header-title">{{ $t('project.materialUsageDetails') }}</span>
           <div class="header-actions">
             <el-button type="primary" size="small" @click="handleAddMaterial">
               <el-icon><Plus /></el-icon>
-              <span>领用材料</span>
+              <span>{{ $t('project.checkOutMaterial') }}</span>
             </el-button>
             <el-button size="small" @click="fetchProjectMaterials">
               <el-icon><Refresh /></el-icon>
-              <span>刷新</span>
+              <span>{{ $t('common.refresh') }}</span>
             </el-button>
           </div>
         </div>
@@ -92,9 +92,9 @@
         border
         class="material-table"
       >
-        <el-table-column prop="materialName" label="材料名称" min-width="150" />
+        <el-table-column prop="materialName" :label="$t('project.materialName')" min-width="150" />
 
-        <el-table-column prop="batchNumber" label="批次号" min-width="120">
+        <el-table-column prop="batchNumber" :label="$t('project.batchNumber')" min-width="120">
           <template #default="scope">
             <el-tag v-if="scope.row.batchNumber" type="info" size="small">
               {{ scope.row.batchNumber }}
@@ -103,13 +103,13 @@
           </template>
         </el-table-column>
 
-        <el-table-column prop="quantity" label="领取数量" min-width="100" align="right">
+        <el-table-column prop="quantity" :label="$t('project.checkOutQuantity')" min-width="100" align="right">
           <template #default="scope">
             <span class="quantity-out">{{ formatNumber(scope.row.quantity) }} kg</span>
           </template>
         </el-table-column>
 
-        <el-table-column prop="consumedQuantity" label="已消耗" min-width="100" align="right">
+        <el-table-column prop="consumedQuantity" :label="$t('project.consumed')" min-width="100" align="right">
           <template #default="scope">
             <span class="quantity-consumed"
               >{{ formatNumber(scope.row.consumedQuantity || 0) }} kg</span
@@ -117,7 +117,7 @@
           </template>
         </el-table-column>
 
-        <el-table-column prop="returnedQuantity" label="已归还" min-width="100" align="right">
+        <el-table-column prop="returnedQuantity" :label="$t('project.returned')" min-width="100" align="right">
           <template #default="scope">
             <span class="quantity-returned"
               >{{ formatNumber(scope.row.returnedQuantity || 0) }} kg</span
@@ -125,7 +125,7 @@
           </template>
         </el-table-column>
 
-        <el-table-column label="剩余" min-width="100" align="right">
+        <el-table-column :label="$t('project.remaining')" min-width="100" align="right">
           <template #default="scope">
             <span :class="['quantity-remaining', { zero: getRemainingQuantity(scope.row) <= 0 }]">
               {{ formatNumber(getRemainingQuantity(scope.row)) }} kg
@@ -133,7 +133,7 @@
           </template>
         </el-table-column>
 
-        <el-table-column prop="lifecycleStatus" label="状态" min-width="100" align="center">
+        <el-table-column prop="lifecycleStatus" :label="$t('project.status')" min-width="100" align="center">
           <template #default="scope">
             <el-tag :type="getLifecycleStatusType(scope.row.lifecycleStatus)" size="small">
               {{ getLifecycleStatusText(scope.row.lifecycleStatus) }}
@@ -141,15 +141,15 @@
           </template>
         </el-table-column>
 
-        <el-table-column prop="operatorName" label="操作人" min-width="100" />
+        <el-table-column prop="operatorName" :label="$t('project.operator')" min-width="100" />
 
-        <el-table-column prop="createTime" label="领取时间" min-width="150">
+        <el-table-column prop="createTime" :label="$t('project.checkOutTime')" min-width="150">
           <template #default="scope">
             {{ formatDateTime(scope.row.createTime) }}
           </template>
         </el-table-column>
 
-        <el-table-column label="操作" width="280" align="center" fixed="right">
+        <el-table-column :label="$t('common.actions')" width="280" align="center" fixed="right">
           <template #default="scope">
             <div class="action-buttons">
               <el-button
@@ -159,7 +159,7 @@
                 @click="handleConsume(scope.row)"
               >
                 <el-icon><Check /></el-icon>
-                <span>确认消耗</span>
+                <span>{{ $t('project.confirmConsume') }}</span>
               </el-button>
               <el-button
                 v-if="canReturn(scope.row)"
@@ -168,7 +168,7 @@
                 @click="handleReturn(scope.row)"
               >
                 <el-icon><RefreshLeft /></el-icon>
-                <span>归还</span>
+                <span>{{ $t('project.return') }}</span>
               </el-button>
               <el-button
                 v-if="canScrap(scope.row)"
@@ -177,28 +177,28 @@
                 @click="handleScrap(scope.row)"
               >
                 <el-icon><Delete /></el-icon>
-                <span>报废</span>
+                <span>{{ $t('project.scrap') }}</span>
               </el-button>
             </div>
           </template>
         </el-table-column>
       </el-table>
 
-      <el-empty v-if="!loading && materialList.length === 0" description="暂无材料记录" />
+      <el-empty v-if="!loading && materialList.length === 0" :description="$t('project.noMaterials')" />
     </el-card>
 
     <!-- 领用材料对话框 -->
     <el-dialog
       v-model="consumeDialogVisible"
-      title="领用材料"
+      :title="$t('project.checkOutMaterial')"
       width="500px"
       :close-on-click-modal="false"
     >
       <el-form :model="consumeForm" label-width="100px" :rules="consumeRules" ref="consumeFormRef">
-        <el-form-item label="材料" prop="materialId">
+        <el-form-item :label="$t('project.materialName')" prop="materialId">
           <el-select
             v-model="consumeForm.materialId"
-            placeholder="选择材料"
+            :placeholder="$t('project.selectMaterial')"
             filterable
             remote
             :remote-method="searchMaterials"
@@ -215,18 +215,18 @@
               <div class="material-option">
                 <span>{{ material.name }}</span>
                 <span class="material-stock"
-                  >库存: {{ formatNumber(material.stockQuantity) }}kg</span
+                  >{{ $t('project.stock') }}: {{ formatNumber(material.stockQuantity) }}kg</span
                 >
               </div>
             </el-option>
           </el-select>
         </el-form-item>
-        <el-form-item label="可用库存">
+        <el-form-item :label="$t('project.availableStock')">
           <el-input v-model="selectedMaterialStock" disabled>
             <template #append>kg</template>
           </el-input>
         </el-form-item>
-        <el-form-item label="领用数量" prop="quantity">
+        <el-form-item :label="$t('project.checkOutQuantity')" prop="quantity">
           <el-input-number
             v-model="consumeForm.quantity"
             :min="0.01"
@@ -236,19 +236,19 @@
             style="width: 100%"
           />
         </el-form-item>
-        <el-form-item label="备注">
+        <el-form-item :label="$t('project.remark')">
           <el-input
             v-model="consumeForm.remark"
             type="textarea"
             :rows="2"
-            placeholder="请输入备注"
+            :placeholder="$t('project.remarkPlaceholder')"
           />
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="consumeDialogVisible = false">取消</el-button>
+        <el-button @click="consumeDialogVisible = false">{{ $t('common.cancel') }}</el-button>
         <el-button type="primary" @click="submitConsume" :loading="submitLoading">
-          确认领用
+          {{ $t('project.confirmCheckOut') }}
         </el-button>
       </template>
     </el-dialog>
@@ -256,20 +256,20 @@
     <!-- 归还对话框 -->
     <el-dialog
       v-model="returnDialogVisible"
-      title="归还材料"
+      :title="$t('project.returnMaterial')"
       width="500px"
       :close-on-click-modal="false"
     >
       <el-form :model="returnForm" label-width="100px" :rules="returnRules" ref="returnFormRef">
-        <el-form-item label="材料">
+        <el-form-item :label="$t('project.materialName')">
           <el-input v-model="returnForm.materialName" disabled />
         </el-form-item>
-        <el-form-item label="剩余数量">
+        <el-form-item :label="$t('project.remainingQuantity')">
           <el-input :model-value="formatNumber(returnForm.remainingQuantity)" disabled>
             <template #append>kg</template>
           </el-input>
         </el-form-item>
-        <el-form-item label="归还数量" prop="quantity">
+        <el-form-item :label="$t('project.returnQuantity')" prop="quantity">
           <el-input-number
             v-model="returnForm.quantity"
             :min="0.01"
@@ -279,10 +279,10 @@
             style="width: 100%"
           />
         </el-form-item>
-        <el-form-item label="仓库位置" prop="warehouseLocation">
+        <el-form-item :label="$t('project.warehouseLocation')" prop="warehouseLocation">
           <el-select
             v-model="returnForm.warehouseLocation"
-            placeholder="选择仓库位置"
+            :placeholder="$t('project.selectWarehouseLocation')"
             style="width: 100%"
           >
             <el-option label="A-01-01" value="A-01-01" />
@@ -291,19 +291,19 @@
             <el-option label="B-01-01" value="B-01-01" />
           </el-select>
         </el-form-item>
-        <el-form-item label="备注">
+        <el-form-item :label="$t('project.remark')">
           <el-input
             v-model="returnForm.remark"
             type="textarea"
             :rows="2"
-            placeholder="请输入备注"
+            :placeholder="$t('project.remarkPlaceholder')"
           />
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="returnDialogVisible = false">取消</el-button>
+        <el-button @click="returnDialogVisible = false">{{ $t('common.cancel') }}</el-button>
         <el-button type="primary" @click="submitReturn" :loading="submitLoading">
-          确认归还
+          {{ $t('project.confirmReturn') }}
         </el-button>
       </template>
     </el-dialog>
@@ -311,20 +311,20 @@
     <!-- 消耗确认对话框 -->
     <el-dialog
       v-model="confirmConsumeDialogVisible"
-      title="确认材料消耗"
+      :title="$t('project.confirmMaterialConsume')"
       width="400px"
       :close-on-click-modal="false"
     >
       <el-form :model="confirmConsumeForm" label-width="100px">
-        <el-form-item label="材料">
+        <el-form-item :label="$t('project.materialName')">
           <el-input v-model="confirmConsumeForm.materialName" disabled />
         </el-form-item>
-        <el-form-item label="剩余数量">
+        <el-form-item :label="$t('project.remainingQuantity')">
           <el-input :model-value="formatNumber(confirmConsumeForm.remainingQuantity)" disabled>
             <template #append>kg</template>
           </el-input>
         </el-form-item>
-        <el-form-item label="消耗数量">
+        <el-form-item :label="$t('project.consumeQuantity')">
           <el-input-number
             v-model="confirmConsumeForm.quantity"
             :min="0.01"
@@ -336,9 +336,9 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="confirmConsumeDialogVisible = false">取消</el-button>
+        <el-button @click="confirmConsumeDialogVisible = false">{{ $t('common.cancel') }}</el-button>
         <el-button type="primary" @click="submitConfirmConsume" :loading="submitLoading">
-          确认消耗
+          {{ $t('project.confirmConsume') }}
         </el-button>
       </template>
     </el-dialog>
@@ -346,20 +346,20 @@
     <!-- 报废对话框 -->
     <el-dialog
       v-model="scrapDialogVisible"
-      title="报废材料"
+      :title="$t('project.scrapMaterial')"
       width="400px"
       :close-on-click-modal="false"
     >
       <el-form :model="scrapForm" label-width="100px">
-        <el-form-item label="材料">
+        <el-form-item :label="$t('project.materialName')">
           <el-input v-model="scrapForm.materialName" disabled />
         </el-form-item>
-        <el-form-item label="剩余数量">
+        <el-form-item :label="$t('project.remainingQuantity')">
           <el-input :model-value="formatNumber(scrapForm.remainingQuantity)" disabled>
             <template #append>kg</template>
           </el-input>
         </el-form-item>
-        <el-form-item label="报废数量">
+        <el-form-item :label="$t('project.scrapQuantity')">
           <el-input-number
             v-model="scrapForm.quantity"
             :min="0.01"
@@ -369,19 +369,19 @@
             style="width: 100%"
           />
         </el-form-item>
-        <el-form-item label="报废原因">
+        <el-form-item :label="$t('project.scrapReason')">
           <el-input
             v-model="scrapForm.reason"
             type="textarea"
             :rows="2"
-            placeholder="请输入报废原因"
+            :placeholder="$t('project.scrapReasonPlaceholder')"
           />
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="scrapDialogVisible = false">取消</el-button>
+        <el-button @click="scrapDialogVisible = false">{{ $t('common.cancel') }}</el-button>
         <el-button type="danger" @click="submitScrap" :loading="submitLoading">
-          确认报废
+          {{ $t('project.confirmScrap') }}
         </el-button>
       </template>
     </el-dialog>
@@ -391,6 +391,7 @@
 <script>
 import { ref, reactive, computed, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { ElMessage } from 'element-plus';
 import {
   getProjectInventoryRecords,
@@ -431,6 +432,7 @@ export default {
   setup() {
     const route = useRoute();
     const router = useRouter();
+    const { t } = useI18n();
     const projectId = route.params.id;
 
     const loading = ref(false);
@@ -450,8 +452,8 @@ export default {
       remark: '',
     });
     const consumeRules = {
-      materialId: [{ required: true, message: '请选择材料', trigger: 'change' }],
-      quantity: [{ required: true, message: '请输入数量', trigger: 'blur' }],
+      materialId: [{ required: true, message: t('project.selectMaterialRequired'), trigger: 'change' }],
+      quantity: [{ required: true, message: t('project.quantityRequired'), trigger: 'blur' }],
     };
 
     // 归还对话框
@@ -466,8 +468,8 @@ export default {
       remark: '',
     });
     const returnRules = {
-      quantity: [{ required: true, message: '请输入数量', trigger: 'blur' }],
-      warehouseLocation: [{ required: true, message: '请选择仓库位置', trigger: 'change' }],
+      quantity: [{ required: true, message: t('project.quantityRequired'), trigger: 'blur' }],
+      warehouseLocation: [{ required: true, message: t('project.warehouseLocationRequired'), trigger: 'change' }],
     };
 
     // 消耗确认对话框
@@ -526,7 +528,7 @@ export default {
           }
         }
       } catch (error) {
-        console.error('获取项目信息失败:', error);
+        console.error(t('project.fetchProjectInfoFailed'), error);
       }
     };
 
@@ -538,10 +540,10 @@ export default {
         if (response.code === 200) {
           materialList.value = response.data || [];
         } else {
-          ElMessage.error(response.msg || '获取材料列表失败');
+          ElMessage.error(response.msg || t('project.fetchMaterialListFailed'));
         }
       } catch {
-        ElMessage.error('获取材料列表失败');
+        ElMessage.error(t('project.fetchMaterialListFailed'));
       } finally {
         loading.value = false;
       }
@@ -557,7 +559,7 @@ export default {
             materialOptions.value = response.data || [];
           }
         } catch (error) {
-          console.error('搜索材料失败:', error);
+          console.error(t('project.searchMaterialFailed'), error);
         } finally {
           materialLoading.value = false;
         }
@@ -593,12 +595,12 @@ export default {
     // 获取生命周期状态文本
     const getLifecycleStatusText = (status) => {
       const textMap = {
-        in_stock: '在库',
-        in_use: '使用中',
-        returned: '已归还',
-        scrapped: '已报废',
+        in_stock: 'project.statusInStock',
+        in_use: 'project.statusInUse',
+        returned: 'project.statusReturned',
+        scrapped: 'project.statusScrapped',
       };
-      return textMap[status] || status;
+      return t(textMap[status] || status);
     };
 
     // 判断是否可以消耗
@@ -648,7 +650,7 @@ export default {
         if (!valid) return;
 
         if (consumeForm.quantity <= 0 || consumeForm.quantity > selectedMaterialStock.value) {
-          ElMessage.warning('请输入有效的领用数量');
+          ElMessage.warning(t('project.invalidCheckOutQuantity'));
           return;
         }
 
@@ -662,14 +664,14 @@ export default {
           });
 
           if (response.code === 200) {
-            ElMessage.success('领用成功');
+            ElMessage.success(t('project.checkOutSuccess'));
             consumeDialogVisible.value = false;
             fetchProjectMaterials();
           } else {
-            ElMessage.error(response.msg || '领用失败');
+            ElMessage.error(response.msg || t('project.checkOutFailed'));
           }
         } catch {
-          ElMessage.error('领用失败');
+          ElMessage.error(t('project.checkOutFailed'));
         } finally {
           submitLoading.value = false;
         }
@@ -695,7 +697,7 @@ export default {
         if (!valid) return;
 
         if (returnForm.quantity <= 0 || returnForm.quantity > returnForm.remainingQuantity) {
-          ElMessage.warning('请输入有效的归还数量');
+          ElMessage.warning(t('project.invalidReturnQuantity'));
           return;
         }
 
@@ -709,14 +711,14 @@ export default {
           });
 
           if (response.code === 200) {
-            ElMessage.success('归还成功');
+            ElMessage.success(t('project.returnSuccess'));
             returnDialogVisible.value = false;
             fetchProjectMaterials();
           } else {
-            ElMessage.error(response.msg || '归还失败');
+            ElMessage.error(response.msg || t('project.returnFailed'));
           }
         } catch {
-          ElMessage.error('归还失败');
+          ElMessage.error(t('project.returnFailed'));
         } finally {
           submitLoading.value = false;
         }
@@ -740,7 +742,7 @@ export default {
         confirmConsumeForm.quantity <= 0 ||
         confirmConsumeForm.quantity > confirmConsumeForm.remainingQuantity
       ) {
-        ElMessage.warning('请输入有效的消耗数量');
+        ElMessage.warning(t('project.invalidConsumeQuantity'));
         return;
       }
 
@@ -770,14 +772,14 @@ export default {
         });
 
         if (response.code === 200) {
-          ElMessage.success('消耗确认成功');
+          ElMessage.success(t('project.consumeConfirmSuccess'));
           confirmConsumeDialogVisible.value = false;
           fetchProjectMaterials();
         } else {
-          ElMessage.error(response.msg || '消耗确认失败');
+          ElMessage.error(response.msg || t('project.consumeConfirmFailed'));
         }
       } catch {
-        ElMessage.error('消耗确认失败');
+        ElMessage.error(t('project.consumeConfirmFailed'));
       } finally {
         submitLoading.value = false;
       }
@@ -798,7 +800,7 @@ export default {
     // 提交报废
     const submitScrap = async () => {
       if (scrapForm.quantity <= 0 || scrapForm.quantity > scrapForm.remainingQuantity) {
-        ElMessage.warning('请输入有效的报废数量');
+        ElMessage.warning(t('project.invalidScrapQuantity'));
         return;
       }
 
@@ -811,14 +813,14 @@ export default {
         });
 
         if (response.code === 200) {
-          ElMessage.success('报废成功');
+          ElMessage.success(t('project.scrapSuccess'));
           scrapDialogVisible.value = false;
           fetchProjectMaterials();
         } else {
-          ElMessage.error(response.msg || '报废失败');
+          ElMessage.error(response.msg || t('project.scrapFailed'));
         }
       } catch {
-        ElMessage.error('报废失败');
+        ElMessage.error(t('project.scrapFailed'));
       } finally {
         submitLoading.value = false;
       }

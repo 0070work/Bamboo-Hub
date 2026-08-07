@@ -5,10 +5,10 @@
       <el-aside width="200px" class="sidebar-container">
         <!-- Logo和系统名称 -->
         <div class="sidebar-header">
-          <img src="@/assets/images/Logo.png" alt="竹笋" />
-          <h1>竹笋</h1>
+          <img src="@/assets/images/Logo.png" alt="Bamboo" />
+          <h1>{{ $t('common.appName') }}</h1>
           <p>Bamboo Hub</p>
-          <p>3D打印耗材管理系统</p>
+          <p>{{ $t('common.appSubtitle') }}</p>
         </div>
 
         <!-- 导航菜单 - 可滚动部分 -->
@@ -17,7 +17,7 @@
             <!-- 公共菜单 - 仪表盘 -->
             <el-menu-item index="/dashboard">
               <el-icon><DataAnalysis /></el-icon>
-              <span>仪表盘</span>
+              <span>{{ $t('menu.dashboard') }}</span>
             </el-menu-item>
 
             <!-- 管理员菜单 -->
@@ -29,30 +29,33 @@
             <!-- 管理员专属菜单 - 周报 -->
             <el-menu-item index="/daily-report" v-if="currentUser.role === 'admin'">
               <el-icon><Memo /></el-icon>
-              <span>周报</span>
+              <span>{{ $t('menu.dailyReport') }}</span>
             </el-menu-item>
           </el-menu>
         </div>
 
         <!-- 用户信息和退出按钮 - 底部固定部分 -->
         <div class="sidebar-footer">
-          <div class="user-info" @click="goToProfile" title="点击编辑个人资料">
+          <div class="user-info" @click="goToProfile" :title="$t('home.editProfile')">
             <el-avatar :size="40" icon="UserFilled" />
             <div class="user-info-text">
               <p class="user-name">{{ currentUser.realName || currentUser.username }}</p>
-              <p class="user-role">{{ currentUser.role === 'admin' ? '管理员' : '普通用户' }}</p>
+              <p class="user-role">{{ currentUser.role === 'admin' ? $t('home.admin') : $t('home.user') }}</p>
             </div>
             <el-icon class="edit-icon"><Edit /></el-icon>
           </div>
-          <el-button
-            type="danger"
-            size="small"
-            @click="handleCommand('logout')"
-            class="logout-button"
-          >
-            <el-icon><SwitchButton /></el-icon>
-            <span>退出</span>
-          </el-button>
+          <div class="footer-actions">
+            <LanguageSwitcher />
+            <el-button
+              type="danger"
+              size="small"
+              @click="handleCommand('logout')"
+              class="logout-button"
+            >
+              <el-icon><SwitchButton /></el-icon>
+              <span>{{ $t('common.logout') }}</span>
+            </el-button>
+          </div>
         </div>
       </el-aside>
 
@@ -70,10 +73,10 @@
 import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { ElMessageBox } from 'element-plus';
-// 导入菜单组件
+import { useI18n } from 'vue-i18n';
 import AdminMenu from '@/components/menu/AdminMenu.vue';
 import UserMenu from '@/components/menu/UserMenu.vue';
-// 导入Element Plus图标组件
+import LanguageSwitcher from '@/components/common/LanguageSwitcher.vue';
 import { DataAnalysis, Memo, SwitchButton, Edit } from '@element-plus/icons-vue';
 
 export default {
@@ -81,6 +84,7 @@ export default {
   components: {
     AdminMenu,
     UserMenu,
+    LanguageSwitcher,
     DataAnalysis,
     Memo,
     SwitchButton,
@@ -88,10 +92,10 @@ export default {
   },
   setup() {
     const router = useRouter();
+    const { t } = useI18n();
     const currentUser = ref({});
 
     onMounted(() => {
-      // 获取当前用户信息（从sessionStorage读取）
       const userStr = sessionStorage.getItem('user');
       if (userStr) {
         currentUser.value = JSON.parse(userStr);
@@ -100,23 +104,19 @@ export default {
 
     const handleCommand = (command) => {
       if (command === 'logout') {
-        ElMessageBox.confirm('确定要退出登录吗？', '提示', {
-          confirmButtonText: '确定',
-          cancelButtonText: '取消',
+        ElMessageBox.confirm(t('common.confirmLogoutMsg'), t('common.info'), {
+          confirmButtonText: t('common.confirm'),
+          cancelButtonText: t('common.cancel'),
           type: 'warning',
         })
           .then(() => {
-            // 清除用户信息（从sessionStorage清除）
             sessionStorage.removeItem('user');
             router.push('/login');
           })
-          .catch(() => {
-            // 取消操作
-          });
+          .catch(() => {});
       }
     };
 
-    // 跳转到个人资料编辑页面
     const goToProfile = () => {
       router.push('/profile');
     };
@@ -131,21 +131,18 @@ export default {
 </script>
 
 <style scoped>
-/* 内容区背景 */
 .el-main {
   background-color: #fffbeb;
   padding: 20px;
   min-height: 100vh;
 }
 
-/* 侧边栏容器 */
 .el-menu-vertical {
   height: 100%;
   background-color: #ffffff !important;
   border-right: none !important;
 }
 
-/* 主菜单（一级菜单）默认状态 */
 .el-menu-vertical .el-menu-item {
   background-color: transparent !important;
   color: #4b5563 !important;
@@ -161,7 +158,6 @@ export default {
   margin-right: 12px;
 }
 
-/* 主菜单悬停状态 */
 .el-menu-vertical .el-menu-item:hover {
   background-color: #f9fafb !important;
   color: #1f2937 !important;
@@ -171,7 +167,6 @@ export default {
   color: #6b7280 !important;
 }
 
-/* 主菜单选中状态 */
 .el-menu-vertical .el-menu-item.is-active {
   background-color: #f0fdfa !important;
   color: #0d9488 !important;
@@ -196,7 +191,6 @@ export default {
   margin-left: 6px;
 }
 
-/* 子菜单标题默认状态 */
 .el-sub-menu__title {
   background-color: #ffffff !important;
   color: #4b5563 !important;
@@ -212,7 +206,6 @@ export default {
   margin-right: 12px;
 }
 
-/* 子菜单标题悬停状态 */
 .el-sub-menu__title:hover {
   background-color: #f9fafb !important;
   color: #1f2937 !important;
@@ -222,7 +215,6 @@ export default {
   color: #6b7280 !important;
 }
 
-/* 子菜单背景 */
 .el-menu--popup {
   background-color: #ffffff !important;
   border: 1px solid #e5e7eb;
@@ -234,7 +226,6 @@ export default {
   background-color: #ffffff !important;
 }
 
-/* 子菜单（二级菜单）默认状态 */
 .el-sub-menu .el-menu .el-menu-item {
   background-color: transparent !important;
   color: #9ca3af !important;
@@ -246,13 +237,11 @@ export default {
   border-radius: 0;
 }
 
-/* 子菜单悬停状态 */
 .el-sub-menu .el-menu .el-menu-item:hover {
   background-color: #f9fafb !important;
   color: #6b7280 !important;
 }
 
-/* 子菜单选中状态 */
 .el-sub-menu .el-menu .el-menu-item.is-active {
   background-color: #ecfdf5 !important;
   color: #059669 !important;
@@ -276,14 +265,12 @@ export default {
   color: #059669 !important;
 }
 
-/* 卡片样式 */
 .el-card {
   background-color: #ffffff !important;
   border: 1px solid #e5e7eb;
   border-radius: 8px;
 }
 
-/* 侧边栏容器样式 - 参考通义千问官网实现，明确分为三个flex部分 */
 .sidebar-container {
   background-color: #ffffff !important;
   border-right: 1px solid #e5e7eb;
@@ -294,17 +281,14 @@ export default {
   z-index: 999;
   overflow: hidden;
   width: 200px;
-  /* 关键：设置为flex容器，垂直排列 */
   display: flex;
   flex-direction: column;
 }
 
-/* 侧边栏头部样式 - 第一部分，固定高度 */
 .sidebar-header {
   padding: 20px;
   text-align: center;
   border-bottom: 1px solid #e5e7eb;
-  /* 固定高度，不参与flex伸缩 */
   flex-shrink: 0;
 }
 
@@ -331,32 +315,24 @@ export default {
   margin: 4px 0 0 0;
 }
 
-/* 侧边栏菜单容器 - 第二部分，可滚动，占据剩余空间 */
 .sidebar-menu-container {
-  /* 关键：占据剩余空间 */
   flex: 1;
-  /* 关键：实现滚动 */
   overflow-y: auto;
-  /* 隐藏滚动条但保留滚动功能 */
-  -ms-overflow-style: none; /* IE and Edge */
-  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
-/* 隐藏Chrome, Safari和Opera的滚动条 */
 .sidebar-menu-container::-webkit-scrollbar {
   display: none;
 }
 
-/* 侧边栏菜单样式 */
 .sidebar-menu {
   width: 100%;
 }
 
-/* 侧边栏底部样式 - 第三部分，固定高度 */
 .sidebar-footer {
   padding: 20px;
   border-top: 1px solid #e5e7eb;
-  /* 固定高度，不参与flex伸缩 */
   flex-shrink: 0;
 }
 
@@ -413,11 +389,16 @@ export default {
   opacity: 1;
 }
 
-.logout-button {
-  width: 100%;
+.footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-/* 卡片样式 */
+.logout-button {
+  flex: 1;
+}
+
 .el-card {
   background-color: #ffffff !important;
   border: 1px solid #e5e7eb;

@@ -2,10 +2,10 @@
   <div class="my-application-list">
     <!-- 顶部区域：页面标题 -->
     <div class="header-section">
-      <h1 class="page-title">我的申请</h1>
+      <h1 class="page-title">{{ $t('application.myApplications') }}</h1>
       <el-button type="primary" size="default" @click="handleAdd" class="add-btn">
         <el-icon><Plus /></el-icon>
-        <span>申请耗材</span>
+        <span>{{ $t('application.addTitle') }}</span>
       </el-button>
     </div>
 
@@ -16,7 +16,7 @@
         <div class="search-box">
           <el-input
             v-model="searchForm.keyword"
-            placeholder="搜索材料名称、项目名称"
+            :placeholder="$t('application.searchPlaceholder')"
             size="default"
             clearable
             @keyup.enter="handleSearch"
@@ -31,25 +31,25 @@
         <!-- 状态筛选 -->
         <el-select
           v-model="searchForm.status"
-          placeholder="申请状态"
+          :placeholder="$t('application.status')"
           size="default"
           clearable
           class="filter-select"
         >
-          <el-option label="待审批" value="待审批" />
-          <el-option label="已批准" value="已批准" />
-          <el-option label="已拒绝" value="已拒绝" />
+          <el-option :label="$t('application.statusPending')" value="待审批" />
+          <el-option :label="$t('application.statusApproved')" value="已批准" />
+          <el-option :label="$t('application.statusRejected')" value="已拒绝" />
         </el-select>
 
         <!-- 操作按钮 -->
         <div class="filter-actions">
           <el-button type="primary" size="default" @click="handleSearch" class="filter-btn">
             <el-icon><Filter /></el-icon>
-            <span>筛选</span>
+            <span>{{ $t('common.search') }}</span>
           </el-button>
           <el-button size="default" @click="handleReset" class="reset-btn">
             <el-icon><Refresh /></el-icon>
-            <span>重置</span>
+            <span>{{ $t('common.reset') }}</span>
           </el-button>
         </div>
       </div>
@@ -63,7 +63,7 @@
         stripe
         border
         class="application-table"
-        empty-text="暂无数据"
+        :empty-text="$t('common.noData')"
       >
         <!-- ID列 -->
         <el-table-column prop="id" label="ID" width="80" sortable />
@@ -71,26 +71,26 @@
         <!-- 材料名称列 -->
         <el-table-column
           prop="materialName"
-          label="材料名称"
+          :label="$t('application.material')"
           min-width="150"
           show-overflow-tooltip
         />
 
         <!-- 申请数量列 -->
-        <el-table-column prop="quantity" label="申请数量" min-width="100">
+        <el-table-column prop="quantity" :label="$t('application.quantity')" min-width="100">
           <template #default="scope"> {{ scope.row.quantity }} {{ scope.row.unit }} </template>
         </el-table-column>
 
         <!-- 项目名称列 -->
         <el-table-column
           prop="projectName"
-          label="项目名称"
+          :label="$t('project.name')"
           min-width="150"
           show-overflow-tooltip
         />
 
         <!-- 状态列 -->
-        <el-table-column prop="status" label="状态" min-width="100">
+        <el-table-column prop="status" :label="$t('application.status')" min-width="100">
           <template #default="scope">
             <el-tag :type="getStatusTagType(scope.row.status)" size="small" class="status-tag">
               {{ scope.row.status }}
@@ -99,21 +99,21 @@
         </el-table-column>
 
         <!-- 审批意见列 -->
-        <el-table-column prop="comment" label="审批意见" min-width="150" show-overflow-tooltip>
+        <el-table-column prop="comment" :label="$t('application.comment')" min-width="150" show-overflow-tooltip>
           <template #default="scope">
-            {{ scope.row.comment || '无' }}
+            {{ scope.row.comment || '-' }}
           </template>
         </el-table-column>
 
         <!-- 申请时间列 -->
-        <el-table-column prop="createTime" label="申请时间" min-width="160" sortable>
+        <el-table-column prop="createTime" :label="$t('application.applyTime')" min-width="160" sortable>
           <template #default="scope">
             {{ scope.row.createTime ? scope.row.createTime.replace('T', ' ') : '' }}
           </template>
         </el-table-column>
 
         <!-- 固定操作列 -->
-        <el-table-column label="操作" width="100" fixed="right" align="center">
+        <el-table-column :label="$t('common.actions')" width="100" fixed="right" align="center">
           <template #default="scope">
             <div class="action-links">
               <el-button
@@ -123,7 +123,7 @@
                 @click="handleView(scope.row)"
                 class="view-link"
               >
-                查看
+                {{ $t('common.detail') }}
               </el-button>
             </div>
           </template>
@@ -133,7 +133,7 @@
       <!-- 空状态 -->
       <el-empty
         v-if="tableData.length === 0 && !loading"
-        description="暂无数据"
+        :description="$t('application.noApplications')"
         class="empty-state"
       />
     </el-card>
@@ -142,7 +142,7 @@
     <div class="pagination-section">
       <div class="pagination-left">
         <span class="total-text"
-          >共 <span class="total-number">{{ total }}</span> 条</span
+          >{{ $t('common.total') }} <span class="total-number">{{ total }}</span> {{ $t('common.items') }}</span
         >
       </div>
       <el-pagination
@@ -161,6 +161,7 @@
 
 <script>
 import { ref, reactive, onMounted } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { Plus, Search, Filter, Refresh } from '@element-plus/icons-vue';
@@ -175,6 +176,7 @@ export default {
     Refresh,
   },
   setup() {
+    const { t } = useI18n();
     const router = useRouter();
 
     // 加载状态
@@ -224,10 +226,10 @@ export default {
           tableData.value = response.data;
           total.value = response.count;
         } else {
-          ElMessage.error(response.msg || '获取申请列表失败');
+          ElMessage.error(response.msg || t('application.fetchFailed'));
         }
       } catch {
-        ElMessage.error('获取申请列表失败');
+        ElMessage.error(t('application.fetchFailed'));
       } finally {
         loading.value = false;
       }
@@ -255,18 +257,18 @@ export default {
     // 查看详情
     const handleView = (row) => {
       ElMessageBox.alert(
-        `<strong>申请ID：</strong>${row.id}<br/>
-        <strong>材料名称：</strong>${row.materialName}<br/>
-        <strong>申请数量：</strong>${row.quantity} ${row.unit}<br/>
-        <strong>项目名称：</strong>${row.projectName}<br/>
-        <strong>申请理由：</strong>${row.reason || '无'}<br/>
-        <strong>状态：</strong>${row.status}<br/>
-        <strong>审批意见：</strong>${row.comment || '无'}<br/>
-        <strong>申请时间：</strong>${row.createTime ? row.createTime.replace('T', ' ') : '无'}`,
-        '申请详情',
+        `<strong>${t('application.myApplications')} ID：</strong>${row.id}<br/>
+        <strong>${t('application.material')}：</strong>${row.materialName}<br/>
+        <strong>${t('application.quantity')}：</strong>${row.quantity} ${row.unit}<br/>
+        <strong>${t('project.name')}：</strong>${row.projectName}<br/>
+        <strong>${t('application.reason')}：</strong>${row.reason || '无'}<br/>
+        <strong>${t('application.status')}：</strong>${row.status}<br/>
+        <strong>${t('application.comment')}：</strong>${row.comment || '无'}<br/>
+        <strong>${t('application.applyTime')}：</strong>${row.createTime ? row.createTime.replace('T', ' ') : '无'}`,
+        t('application.applicationDetail'),
         {
           dangerouslyUseHTMLString: true,
-          confirmButtonText: '确定',
+          confirmButtonText: t('common.confirm'),
         },
       );
     };

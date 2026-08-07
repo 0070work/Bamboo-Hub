@@ -2,22 +2,22 @@
   <div class="material-management">
     <!-- 顶部区域：页面标题与全局操作 -->
     <div class="header-section">
-      <h1 class="page-title">材料管理</h1>
+      <h1 class="page-title">{{ $t('material.title') }}</h1>
       <div class="header-actions">
         <el-button type="primary" size="default" @click="handleAdd" class="add-btn">
           <el-icon><Plus /></el-icon>
-          <span>新增材料</span>
+          <span>{{ $t('common.add') }}</span>
         </el-button>
         <el-dropdown class="export-dropdown">
           <el-button type="primary" size="default" plain class="export-btn">
             <el-icon><Download /></el-icon>
-            <span>导出</span>
+            <span>{{ $t('common.export') }}</span>
             <el-icon class="el-icon--right"><ArrowDown /></el-icon>
           </el-button>
           <template #dropdown>
             <el-dropdown-menu>
-              <el-dropdown-item @click="handleExport()">全部导出</el-dropdown-item>
-              <el-dropdown-item @click="showExportDialog()">按日期导出</el-dropdown-item>
+              <el-dropdown-item @click="handleExport()">{{ $t('material.exportAll') }}</el-dropdown-item>
+              <el-dropdown-item @click="showExportDialog()">{{ $t('material.exportByDate') }}</el-dropdown-item>
             </el-dropdown-menu>
           </template>
         </el-dropdown>
@@ -31,7 +31,7 @@
         <div class="search-box">
           <el-input
             v-model="searchForm.keyword"
-            placeholder="搜索材料名称或编号"
+            :placeholder="$t('material.searchPlaceholder')"
             size="default"
             clearable
             @keyup.enter="handleSearch"
@@ -46,7 +46,7 @@
         <!-- 材料类别筛选 -->
         <el-select
           v-model="searchForm.type"
-          placeholder="材料类别"
+          :placeholder="$t('material.category')"
           size="default"
           clearable
           class="filter-select"
@@ -64,16 +64,16 @@
           <el-date-picker
             v-model="searchForm.startDate"
             type="date"
-            placeholder="开始日期"
+            :placeholder="$t('material.startDate')"
             size="default"
             value-format="YYYY-MM-DD"
             class="date-picker"
           />
-          <span class="date-separator">至</span>
+          <span class="date-separator">{{ $t('material.to') }}</span>
           <el-date-picker
             v-model="searchForm.endDate"
             type="date"
-            placeholder="结束日期"
+            :placeholder="$t('material.endDate')"
             size="default"
             value-format="YYYY-MM-DD"
             class="date-picker"
@@ -84,11 +84,11 @@
         <div class="filter-actions">
           <el-button type="primary" size="default" @click="handleSearch" class="filter-btn">
             <el-icon><Filter /></el-icon>
-            <span>筛选</span>
+            <span>{{ $t('common.search') }}</span>
           </el-button>
           <el-button size="default" @click="handleReset" class="reset-btn">
             <el-icon><Refresh /></el-icon>
-            <span>重置</span>
+            <span>{{ $t('common.reset') }}</span>
           </el-button>
         </div>
       </div>
@@ -98,7 +98,7 @@
     <div class="toolbar-section">
       <div class="toolbar-left">
         <span class="total-text"
-          >共 <span class="total-number">{{ pagination.total }}</span> 条记录</span
+          >{{ $t('material.total') }} <span class="total-number">{{ pagination.total }}</span> {{ $t('material.records') }}</span
         >
       </div>
     </div>
@@ -111,16 +111,16 @@
         stripe
         border
         class="material-table"
-        empty-text="暂无数据"
+        :empty-text="$t('material.noData')"
       >
         <!-- ID列 -->
         <el-table-column prop="id" label="ID" width="80" sortable />
 
         <!-- 材料名称列 -->
-        <el-table-column prop="name" label="材料名称" min-width="150" show-overflow-tooltip />
+        <el-table-column prop="name" :label="$t('material.name')" min-width="150" show-overflow-tooltip />
 
         <!-- 类别列 -->
-        <el-table-column prop="type" label="类别" min-width="120">
+        <el-table-column prop="type" :label="$t('material.category')" min-width="120">
           <template #default="scope">
             <el-tag :type="getTypeTagType(scope.row.type)" size="small">
               {{ scope.row.type }}
@@ -129,34 +129,34 @@
         </el-table-column>
 
         <!-- 品牌列 -->
-        <el-table-column prop="brand" label="品牌" min-width="100" show-overflow-tooltip />
+        <el-table-column prop="brand" :label="$t('material.brand')" min-width="100" show-overflow-tooltip />
 
         <!-- 颜色列 -->
-        <el-table-column prop="color" label="颜色" min-width="80" />
+        <el-table-column prop="color" :label="$t('material.color')" min-width="80" />
 
         <!-- 重量列 -->
-        <el-table-column prop="weight" label="重量(kg)" min-width="100" sortable>
+        <el-table-column prop="weight" :label="$t('material.weight')" min-width="100" sortable>
           <template #default="scope">
             {{ scope.row.weight || '-' }}
           </template>
         </el-table-column>
 
         <!-- 单价列 -->
-        <el-table-column prop="unitPrice" label="单价(元)" min-width="100" sortable>
+        <el-table-column prop="unitPrice" :label="$t('material.price')" min-width="100" sortable>
           <template #default="scope">
             {{ scope.row.unitPrice ? '¥' + scope.row.unitPrice : '-' }}
           </template>
         </el-table-column>
 
         <!-- 创建时间列 -->
-        <el-table-column prop="createTime" label="创建时间" min-width="160" sortable>
+        <el-table-column prop="createTime" :label="$t('material.createTime')" min-width="160" sortable>
           <template #default="scope">
             {{ scope.row.createTime ? scope.row.createTime.replace('T', ' ') : '' }}
           </template>
         </el-table-column>
 
         <!-- 固定操作列 -->
-        <el-table-column label="操作" width="150" fixed="right" align="center">
+        <el-table-column :label="$t('common.actions')" width="150" fixed="right" align="center">
           <template #default="scope">
             <div class="action-links">
               <el-button
@@ -166,7 +166,7 @@
                 @click="handleEdit(scope.row)"
                 class="edit-link"
               >
-                编辑
+                {{ $t('common.edit') }}
               </el-button>
               <el-button
                 type="danger"
@@ -175,7 +175,7 @@
                 @click="handleDelete(scope.row)"
                 class="delete-link"
               >
-                删除
+                {{ $t('common.delete') }}
               </el-button>
             </div>
           </template>
@@ -185,10 +185,10 @@
       <!-- 空状态 -->
       <el-empty
         v-if="tableData.length === 0 && !loading"
-        description="暂无数据"
+        :description="$t('material.noData')"
         class="empty-state"
       >
-        <el-button type="primary" @click="handleAdd">立即新增</el-button>
+        <el-button type="primary" @click="handleAdd">{{ $t('material.addNow') }}</el-button>
       </el-empty>
     </el-card>
 
@@ -196,7 +196,7 @@
     <div class="pagination-section">
       <div class="pagination-left">
         <span class="total-text"
-          >共 <span class="total-number">{{ pagination.total }}</span> 条</span
+          >{{ $t('material.total') }} <span class="total-number">{{ pagination.total }}</span> {{ $t('material.items') }}</span
         >
       </div>
       <el-pagination
@@ -212,7 +212,7 @@
     </div>
 
     <!-- 新增/编辑材料弹窗 -->
-    <el-dialog
+      <el-dialog
       v-model="dialogVisible"
       :title="dialogTitle"
       width="600px"
@@ -226,20 +226,20 @@
         label-width="100px"
         class="material-form"
       >
-        <el-form-item label="材料名称" prop="name">
+        <el-form-item :label="$t('material.name')" prop="name">
           <el-input
             v-model="formData.name"
-            placeholder="请输入材料名称"
+            :placeholder="$t('material.namePlaceholder')"
             maxlength="100"
             show-word-limit
           />
         </el-form-item>
-        <el-form-item label="材料类别" prop="type">
+        <el-form-item :label="$t('material.category')" prop="type">
           <div class="type-input-wrapper">
             <el-select
               v-if="!isCustomType"
               v-model="formData.type"
-              placeholder="请选择材料类别"
+              :placeholder="$t('material.categoryPlaceholder')"
               style="flex: 1"
               filterable
               clearable
@@ -255,7 +255,7 @@
             <el-input
               v-else
               v-model="formData.type"
-              placeholder="请输入自定义材料类别"
+              :placeholder="$t('material.customCategoryPlaceholder')"
               style="flex: 1"
               clearable
               @clear="handleTypeClear"
@@ -266,30 +266,30 @@
               @click="toggleTypeInput"
               class="toggle-type-btn"
             >
-              {{ isCustomType ? '选择已有' : '自定义' }}
+              {{ isCustomType ? $t('material.selectExisting') : $t('material.custom') }}
             </el-button>
           </div>
         </el-form-item>
-        <el-form-item label="品牌" prop="brand">
+        <el-form-item :label="$t('material.brand')" prop="brand">
           <el-input
             v-model="formData.brand"
-            placeholder="请输入品牌"
+            :placeholder="$t('material.brandPlaceholder')"
             maxlength="50"
             show-word-limit
           />
         </el-form-item>
-        <el-form-item label="颜色" prop="color">
+        <el-form-item :label="$t('material.color')" prop="color">
           <el-input
             v-model="formData.color"
-            placeholder="请输入颜色"
+            :placeholder="$t('material.colorPlaceholder')"
             maxlength="30"
             show-word-limit
           />
         </el-form-item>
-        <el-form-item label="重量(kg)" prop="weight">
+        <el-form-item :label="$t('material.weight')" prop="weight">
           <el-input-number v-model="formData.weight" :min="0" :precision="2" style="width: 100%" />
         </el-form-item>
-        <el-form-item label="熔点(°C)" prop="meltingPoint">
+        <el-form-item :label="$t('material.meltingPoint')" prop="meltingPoint">
           <el-input-number
             v-model="formData.meltingPoint"
             :min="0"
@@ -297,7 +297,7 @@
             style="width: 100%"
           />
         </el-form-item>
-        <el-form-item label="直径(mm)" prop="diameter">
+        <el-form-item :label="$t('material.diameter')" prop="diameter">
           <el-input-number
             v-model="formData.diameter"
             :min="0"
@@ -305,7 +305,7 @@
             style="width: 100%"
           />
         </el-form-item>
-        <el-form-item label="单价" prop="unitPrice">
+        <el-form-item :label="$t('material.price')" prop="unitPrice">
           <el-input-number
             v-model="formData.unitPrice"
             :min="0"
@@ -313,10 +313,10 @@
             style="width: 100%"
           />
         </el-form-item>
-        <el-form-item label="供应商" prop="supplierId">
+        <el-form-item :label="$t('material.supplier')" prop="supplierId">
           <el-select
             v-model="formData.supplierId"
-            placeholder="请选择供应商"
+            :placeholder="$t('material.supplierPlaceholder')"
             style="width: 100%"
             filterable
           >
@@ -328,12 +328,12 @@
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="描述" prop="description">
+        <el-form-item :label="$t('material.description')" prop="description">
           <el-input
             v-model="formData.description"
             type="textarea"
             :rows="3"
-            placeholder="请输入描述"
+            :placeholder="$t('material.descriptionPlaceholder')"
             maxlength="500"
             show-word-limit
           />
@@ -341,24 +341,24 @@
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="dialogVisible = false">取消</el-button>
-          <el-button @click="resetForm">重置</el-button>
-          <el-button type="primary" :loading="submitLoading" @click="handleSubmit">确认</el-button>
+          <el-button @click="dialogVisible = false">{{ $t('common.cancel') }}</el-button>
+          <el-button @click="resetForm">{{ $t('common.reset') }}</el-button>
+          <el-button type="primary" :loading="submitLoading" @click="handleSubmit">{{ $t('common.confirm') }}</el-button>
         </div>
       </template>
     </el-dialog>
 
     <!-- 删除确认弹窗 -->
-    <el-dialog v-model="deleteDialogVisible" title="确认删除" width="400px" class="delete-dialog">
+    <el-dialog v-model="deleteDialogVisible" :title="$t('material.deleteConfirm')" width="400px" class="delete-dialog">
       <div class="delete-content">
         <el-icon class="warning-icon"><Warning /></el-icon>
-        <p class="delete-message">确定要删除该材料吗？</p>
-        <p class="delete-tip">此操作不可恢复</p>
+        <p class="delete-message">{{ $t('material.deleteConfirm') }}</p>
+        <p class="delete-tip">{{ $t('material.deleteTip') }}</p>
       </div>
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="deleteDialogVisible = false">取消</el-button>
-          <el-button type="danger" :loading="deleteLoading" @click="confirmDelete">确定</el-button>
+          <el-button @click="deleteDialogVisible = false">{{ $t('common.cancel') }}</el-button>
+          <el-button type="danger" :loading="deleteLoading" @click="confirmDelete">{{ $t('common.confirm') }}</el-button>
         </div>
       </template>
     </el-dialog>
@@ -366,48 +366,48 @@
     <!-- 导出日期筛选对话框 -->
     <el-dialog
       v-model="exportDialogVisible"
-      title="按日期导出"
+      :title="$t('material.exportByDate')"
       width="500px"
       :before-close="closeExportDialog"
       class="export-dialog"
     >
       <el-form :model="exportDateRange" class="export-form">
-        <el-form-item label="起始日期">
+        <el-form-item :label="$t('material.startDate')">
           <el-date-picker
             v-model="exportDateRange.startDate"
             type="date"
-            placeholder="选择起始日期"
+            :placeholder="$t('material.selectStartDate')"
             size="large"
             style="width: 100%"
             @change="onStartDateChange"
           />
         </el-form-item>
-        <el-form-item label="时间范围">
+        <el-form-item :label="$t('material.timeRange')">
           <el-radio-group
             v-model="exportDateRange.rangeType"
             @change="onRangeTypeChange"
             class="range-group"
           >
-            <el-radio label="custom">自定义结束日期</el-radio>
-            <el-radio label="7days">7天</el-radio>
-            <el-radio label="30days">30天</el-radio>
-            <el-radio label="90days">90天</el-radio>
+            <el-radio label="custom">{{ $t('material.customEndDate') }}</el-radio>
+            <el-radio label="7days">{{ $t('material.7days') }}</el-radio>
+            <el-radio label="30days">{{ $t('material.30days') }}</el-radio>
+            <el-radio label="90days">{{ $t('material.90days') }}</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="结束日期" v-if="exportDateRange.rangeType === 'custom'">
+        <el-form-item :label="$t('material.endDate')" v-if="exportDateRange.rangeType === 'custom'">
           <el-date-picker
             v-model="exportDateRange.endDate"
             type="date"
-            placeholder="选择结束日期"
+            :placeholder="$t('material.selectEndDate')"
             size="large"
             style="width: 100%"
           />
         </el-form-item>
-        <el-form-item label="结束日期" v-else>
+        <el-form-item :label="$t('material.endDate')" v-else>
           <el-input
             v-model="computedEndDate"
             readonly
-            placeholder="自动计算的结束日期"
+            :placeholder="$t('material.autoEndDate')"
             size="large"
             style="width: 100%"
           />
@@ -415,8 +415,8 @@
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button size="large" @click="closeExportDialog">取消</el-button>
-          <el-button type="primary" size="large" @click="confirmExportByDate">确定</el-button>
+          <el-button size="large" @click="closeExportDialog">{{ $t('common.cancel') }}</el-button>
+          <el-button type="primary" size="large" @click="confirmExportByDate">{{ $t('common.confirm') }}</el-button>
         </div>
       </template>
     </el-dialog>
@@ -425,6 +425,7 @@
 
 <script>
 import { ref, reactive, onMounted } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { ElMessage } from 'element-plus';
 import {
   Plus,
@@ -461,6 +462,8 @@ export default {
     Warning,
   },
   setup() {
+    const { t } = useI18n();
+
     // 加载状态
     const loading = ref(false);
 
@@ -477,19 +480,19 @@ export default {
     const locationOptions = ref([
       {
         value: 'warehouse1',
-        label: '一号仓库',
+        label: t('material.warehouse1'),
         children: [
-          { value: 'A1', label: 'A1货架' },
-          { value: 'A2', label: 'A2货架' },
-          { value: 'B1', label: 'B1货架' },
+          { value: 'A1', label: t('material.shelfA1') },
+          { value: 'A2', label: t('material.shelfA2') },
+          { value: 'B1', label: t('material.shelfB1') },
         ],
       },
       {
         value: 'warehouse2',
-        label: '二号仓库',
+        label: t('material.warehouse2'),
         children: [
-          { value: 'C1', label: 'C1货架' },
-          { value: 'C2', label: 'C2货架' },
+          { value: 'C1', label: t('material.shelfC1') },
+          { value: 'C2', label: t('material.shelfC2') },
         ],
       },
     ]);
@@ -511,7 +514,7 @@ export default {
 
     // 弹窗相关
     const dialogVisible = ref(false);
-    const dialogTitle = ref('新增材料');
+    const dialogTitle = ref(t('material.addTitle'));
     const formRef = ref(null);
     const formData = reactive({
       id: null,
@@ -530,8 +533,8 @@ export default {
 
     // 表单校验规则
     const formRules = {
-      name: [{ required: true, message: '请输入材料名称', trigger: 'blur' }],
-      type: [{ required: true, message: '请选择材料类别', trigger: 'change' }],
+      name: [{ required: true, message: t('material.nameRequired'), trigger: 'blur' }],
+      type: [{ required: true, message: t('material.categoryRequired'), trigger: 'change' }],
     };
 
     // 删除相关
@@ -566,10 +569,10 @@ export default {
           tableData.value = response.data.map((item) => ({ ...item, selected: false }));
           pagination.total = response.count;
         } else {
-          ElMessage.error(response.msg || '获取材料列表失败');
+          ElMessage.error(response.msg || t('common.fetchFailed'));
         }
       } catch {
-        ElMessage.error('获取材料列表失败');
+        ElMessage.error(t('common.fetchFailed'));
       } finally {
         loading.value = false;
       }
@@ -586,7 +589,7 @@ export default {
           }));
         }
       } catch {
-        ElMessage.error('获取材料类型失败');
+        ElMessage.error(t('material.fetchTypesFailed'));
       }
     };
 
@@ -598,7 +601,7 @@ export default {
           supplierOptions.value = response.data || [];
         }
       } catch {
-        console.error('获取供应商列表失败');
+        console.error(t('material.fetchSuppliersFailed'));
       }
     };
 
@@ -620,7 +623,7 @@ export default {
 
     // 新增材料
     const handleAdd = () => {
-      dialogTitle.value = '新增材料';
+      dialogTitle.value = t('material.addTitle');
       resetForm();
       dialogVisible.value = true;
     };
@@ -638,7 +641,7 @@ export default {
 
     // 编辑材料
     const handleEdit = (row) => {
-      dialogTitle.value = '编辑材料';
+      dialogTitle.value = t('material.editTitle');
       resetForm();
       Object.assign(formData, row);
       dialogVisible.value = true;
@@ -670,16 +673,16 @@ export default {
             const api = formData.id ? updateMaterial : addMaterial;
             const response = await api(formData);
             if (response.code === 200) {
-              ElMessage.success(formData.id ? '编辑成功' : '新增成功');
+              ElMessage.success(formData.id ? t('material.editSuccess') : t('material.addSuccess'));
               dialogVisible.value = false;
               fetchMaterialList();
               // 重新获取材料类型列表，确保新类型显示在下拉框中
               fetchMaterialTypes();
             } else {
-              ElMessage.error(response.msg || '操作失败');
+              ElMessage.error(response.msg || t('common.operationFailed'));
             }
           } catch {
-            ElMessage.error('操作失败');
+            ElMessage.error(t('common.operationFailed'));
           } finally {
             submitLoading.value = false;
           }
@@ -701,14 +704,14 @@ export default {
       try {
         const response = await deleteMaterial(currentRow.value.id);
         if (response.code === 200) {
-          ElMessage.success('删除成功');
+          ElMessage.success(t('material.deleteSuccess'));
           deleteDialogVisible.value = false;
           fetchMaterialList();
         } else {
-          ElMessage.error(response.msg || '删除失败');
+          ElMessage.error(response.msg || t('common.deleteFailed'));
         }
       } catch {
-        ElMessage.error('删除失败');
+        ElMessage.error(t('common.deleteFailed'));
       } finally {
         deleteLoading.value = false;
         currentRow.value = null;
@@ -729,10 +732,10 @@ export default {
     // 获取类型标签样式
     const getTypeTagType = (type) => {
       const typeMap = {
-        金属材料: 'success',
-        塑料: 'warning',
-        电子元件: 'primary',
-        工具: 'info',
+        [t('material.metal')]: 'success',
+        [t('material.plastic')]: 'warning',
+        [t('material.electronic')]: 'primary',
+        [t('material.tool')]: 'info',
       };
       return typeMap[type] || 'info';
     };
@@ -763,21 +766,21 @@ export default {
     // 导出
     const handleExport = () => {
       if (tableData.value.length === 0) {
-        ElMessage.warning('暂无数据可导出');
+        ElMessage.warning(t('material.noDataToExport'));
         return;
       }
 
       const headers = {
         id: 'ID',
-        name: '材料名称',
-        type: '类别',
-        brand: '品牌',
-        color: '颜色',
-        weight: '重量(kg)',
-        meltingPoint: '熔点(°C)',
-        diameter: '直径(mm)',
-        unitPrice: '单价',
-        createTime: '创建时间',
+        name: t('material.name'),
+        type: t('material.category'),
+        brand: t('material.brand'),
+        color: t('material.color'),
+        weight: t('material.weight'),
+        meltingPoint: t('material.meltingPoint'),
+        diameter: t('material.diameter'),
+        unitPrice: t('material.price'),
+        createTime: t('material.createTime'),
       };
 
       const exportData = tableData.value.map((item) => ({
@@ -785,8 +788,8 @@ export default {
         createTime: item.createTime ? item.createTime.replace('T', ' ') : '',
       }));
 
-      exportExcelWithHeaders(exportData, '材料列表', headers, 'Sheet1');
-      ElMessage.success('导出成功');
+      exportExcelWithHeaders(exportData, t('material.title'), headers, 'Sheet1');
+      ElMessage.success(t('material.exportSuccess'));
     };
 
     // 显示导出对话框
@@ -851,13 +854,13 @@ export default {
 
       if (exportDateRange.value.rangeType !== 'custom') {
         if (!exportDateRange.value.startDate) {
-          ElMessage.warning('请选择起始日期');
+          ElMessage.warning(t('material.selectStartDate'));
           return;
         }
         exportParams.endDate = computedEndDate.value;
       } else {
         if (!exportDateRange.value.startDate || !exportDateRange.value.endDate) {
-          ElMessage.warning('请选择起始日期和结束日期');
+          ElMessage.warning(t('material.selectStartEndDate'));
           return;
         }
       }
@@ -914,6 +917,7 @@ export default {
       confirmExportByDate,
       toggleTypeInput,
       handleTypeClear,
+      t,
     };
   },
 };

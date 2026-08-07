@@ -8,14 +8,14 @@
       </div>
       <el-tag type="info" effect="plain" class="page-tag">
         <el-icon><InfoFilled /></el-icon>
-        <span>请填写完整的库存信息</span>
+        <span>{{ $t('inventory.fillCompleteInfo') }}</span>
       </el-tag>
     </div>
 
     <!-- 库存预警提示区域 -->
     <el-alert
       v-if="selectedMaterial && selectedMaterial.stockQuantity < 10 && isOutbound"
-      :title="`警告：${selectedMaterial.name} 库存不足（当前库存：${selectedMaterial.stockQuantity}kg）`"
+      :title="`${$t('inventory.warning')}${selectedMaterial.name} ${$t('inventory.stockInsufficient')}(${$t('inventory.currentStock')}：${selectedMaterial.stockQuantity}kg)`"
       type="warning"
       :closable="false"
       show-icon
@@ -33,23 +33,23 @@
       >
         <!-- 操作类型选择 -->
         <div class="form-row">
-          <el-form-item label="操作类型" prop="type" class="form-item required-item">
+          <el-form-item :label="$t('inventory.type')" prop="type" class="form-item required-item">
             <el-radio-group v-model="form.type" class="radio-group" @change="onTypeChange">
               <el-radio-button label="purchase" class="radio-item">
                 <el-icon><Download /></el-icon>
-                <span>采购入库</span>
+                <span>{{ $t('inventory.purchaseInbound') }}</span>
               </el-radio-button>
               <el-radio-button label="return_in" class="radio-item">
                 <el-icon><RefreshLeft /></el-icon>
-                <span>归还入库</span>
+                <span>{{ $t('inventory.returnInbound') }}</span>
               </el-radio-button>
               <el-radio-button label="consume" class="radio-item">
                 <el-icon><Upload /></el-icon>
-                <span>领用出库</span>
+                <span>{{ $t('inventory.consumeOutbound') }}</span>
               </el-radio-button>
               <el-radio-button label="scrap" class="radio-item">
                 <el-icon><Delete /></el-icon>
-                <span>报废</span>
+                <span>{{ $t('inventory.scrap') }}</span>
               </el-radio-button>
             </el-radio-group>
           </el-form-item>
@@ -57,10 +57,10 @@
 
         <!-- 材料选择 -->
         <div class="form-row">
-          <el-form-item label="材料" prop="materialId" class="form-item required-item">
+          <el-form-item :label="$t('inventory.material')" prop="materialId" class="form-item required-item">
             <el-select
               v-model="form.materialId"
-              placeholder="请选择材料"
+              :placeholder="$t('inventory.materialPlaceholder')"
               filterable
               remote
               :remote-method="searchMaterials"
@@ -84,7 +84,7 @@
                       size="small"
                       class="stock-tag"
                     >
-                      库存不足
+                      {{ $t('inventory.stockInsufficientShort') }}
                     </el-tag>
                   </div>
                   <div class="material-info">
@@ -95,7 +95,7 @@
                     <span v-if="material.brand" class="info-item">{{ material.brand }}</span>
                     <span class="info-separator">|</span>
                     <span :class="['stock-quantity', { 'low-stock': material.stockQuantity < 10 }]">
-                      库存：{{ material.stockQuantity || 0 }}kg
+                      {{ $t('inventory.stock') }}{{ material.stockQuantity || 0 }}kg
                     </span>
                   </div>
                 </div>
@@ -109,7 +109,7 @@
                 effect="light"
               >
                 <el-icon><Box /></el-icon>
-                当前库存：{{ selectedMaterial.stockQuantity }}kg
+                {{ $t('inventory.currentStock') }}{{ selectedMaterial.stockQuantity }}kg
               </el-tag>
             </div>
           </el-form-item>
@@ -119,10 +119,10 @@
         <el-collapse-transition>
           <div v-if="isInbound" class="batch-section">
             <div class="form-row">
-              <el-form-item label="批次号" prop="batchNumber" class="form-item">
+              <el-form-item :label="$t('inventory.batchNumber')" prop="batchNumber" class="form-item">
                 <el-input
                   v-model="form.batchNumber"
-                  placeholder="请输入批次号（留空自动生成）"
+                  :placeholder="$t('inventory.batchNumberPlaceholder')"
                   class="form-input"
                   clearable
                 >
@@ -132,11 +132,11 @@
                 </el-input>
               </el-form-item>
 
-              <el-form-item label="生产日期" prop="productionDate" class="form-item">
+              <el-form-item :label="$t('inventory.productionDate')" prop="productionDate" class="form-item">
                 <el-date-picker
                   v-model="form.productionDate"
                   type="date"
-                  placeholder="请选择生产日期"
+                  :placeholder="$t('inventory.productionDatePlaceholder')"
                   format="YYYY-MM-DD"
                   value-format="YYYY-MM-DD"
                   class="form-datepicker"
@@ -144,11 +144,11 @@
                 />
               </el-form-item>
 
-              <el-form-item label="有效期至" prop="expiryDate" class="form-item">
+              <el-form-item :label="$t('inventory.expiryDate')" prop="expiryDate" class="form-item">
                 <el-date-picker
                   v-model="form.expiryDate"
                   type="date"
-                  placeholder="请选择有效期"
+                  :placeholder="$t('inventory.expiryDatePlaceholder')"
                   format="YYYY-MM-DD"
                   value-format="YYYY-MM-DD"
                   class="form-datepicker"
@@ -168,10 +168,10 @@
         <el-collapse-transition>
           <div v-if="isOutbound && form.materialId" class="batch-section">
             <div class="form-row">
-              <el-form-item label="选择批次" prop="batchNumber" class="form-item">
+              <el-form-item :label="$t('inventory.selectBatch')" prop="batchNumber" class="form-item">
                 <el-select
                   v-model="form.batchNumber"
-                  placeholder="请选择出库批次（优先使用先过期批次）"
+                  :placeholder="$t('inventory.selectBatchPlaceholder')"
                   filterable
                   class="form-select"
                   clearable
@@ -180,23 +180,23 @@
                   <el-option
                     v-for="batch in batchStockList"
                     :key="batch.batchNumber"
-                    :label="`${batch.batchNumber}（库存：${batch.remainingQuantity}kg）`"
+                    :label="`${batch.batchNumber}（${$t('inventory.stock')}：${batch.remainingQuantity}kg）`"
                     :value="batch.batchNumber"
                   >
                     <div class="batch-option">
                       <div class="batch-main">
                         <span class="batch-number">{{ batch.batchNumber }}</span>
-                        <span class="batch-stock">库存：{{ batch.remainingQuantity }}kg</span>
+                        <span class="batch-stock">{{ $t('inventory.stock') }}{{ batch.remainingQuantity }}kg</span>
                       </div>
                       <div class="batch-info">
                         <span v-if="batch.warehouseLocation" class="info-item">
-                          库位：{{ batch.warehouseLocation }}
+                          {{ $t('inventory.location') }}{{ batch.warehouseLocation }}
                         </span>
                         <span v-if="batch.productionDate" class="info-item">
-                          生产日期：{{ batch.productionDate }}
+                          {{ $t('inventory.productionDate') }}{{ batch.productionDate }}
                         </span>
                         <span v-if="batch.expiryDate" class="info-item">
-                          有效期：{{ batch.expiryDate }}
+                          {{ $t('inventory.expiryDate') }}{{ batch.expiryDate }}
                           <el-tag
                             :type="getExpiryTagType(batch.expiryDate)"
                             size="small"
@@ -211,17 +211,17 @@
                   </el-option>
                 </el-select>
                 <div v-if="batchStockList.length === 0" class="hint-text warning-text">
-                  该材料暂无可用批次库存
+                  {{ $t('inventory.noBatchStockAvailable') }}
                 </div>
                 <div v-else-if="!form.batchNumber" class="hint-text">
-                  建议优先选择即将过期的批次
+                  {{ $t('inventory.suggestSelectExpiringBatch') }}
                 </div>
               </el-form-item>
 
-              <el-form-item label="库位" prop="warehouseLocation" class="form-item">
+              <el-form-item :label="$t('inventory.location')" prop="warehouseLocation" class="form-item">
                 <el-input
                   v-model="form.warehouseLocation"
-                  placeholder="自动填充"
+                  :placeholder="$t('inventory.autoFill')"
                   class="form-input"
                   disabled
                 />
@@ -235,13 +235,13 @@
           <div v-if="form.type === 'return_in'" class="parent-record-section">
             <div class="form-row">
               <el-form-item
-                label="原出库记录"
+                :label="$t('inventory.originalOutboundRecord')"
                 prop="parentRecordId"
                 class="form-item required-item"
               >
                 <el-select
                   v-model="form.parentRecordId"
-                  placeholder="请选择原出库记录"
+                  :placeholder="$t('inventory.selectOriginalOutboundRecord')"
                   filterable
                   class="form-select"
                   clearable
@@ -253,7 +253,7 @@
                     :value="record.id"
                   />
                 </el-select>
-                <div class="hint-text">选择原出库记录以关联归还操作</div>
+                <div class="hint-text">{{ $t('inventory.selectOutboundRecordHint') }}</div>
               </el-form-item>
             </div>
           </div>
@@ -261,14 +261,14 @@
 
         <!-- 数量和单价 -->
         <div class="form-row">
-          <el-form-item label="数量" prop="quantity" class="form-item required-item">
+          <el-form-item :label="$t('inventory.quantity')" prop="quantity" class="form-item required-item">
             <el-input-number
               v-model="form.quantity"
               :min="0.01"
               :max="999999"
               :precision="2"
               :step="1"
-              placeholder="请输入数量"
+              :placeholder="$t('inventory.quantityPlaceholder')"
               class="form-input-number"
               controls-position="right"
             />
@@ -281,7 +281,7 @@
               class="quantity-warning"
             >
               <el-alert
-                :title="`警告：出库数量(${form.quantity}kg)超过当前库存(${selectedMaterial.stockQuantity}kg)`"
+                :title="`${$t('inventory.warning')}${$t('inventory.outboundQuantity')}(${form.quantity}kg)${$t('inventory.exceedsCurrentStock')}(${selectedMaterial.stockQuantity}kg)`"
                 type="error"
                 :closable="false"
                 show-icon
@@ -289,41 +289,41 @@
             </div>
           </el-form-item>
 
-          <el-form-item label="单价" prop="unitPrice" class="form-item">
+          <el-form-item :label="$t('inventory.unitPrice')" prop="unitPrice" class="form-item">
             <el-input-number
               v-model="form.unitPrice"
               :min="0"
               :precision="2"
               :step="0.01"
-              placeholder="请输入单价"
+              :placeholder="$t('inventory.unitPricePlaceholder')"
               class="form-input-number"
               controls-position="right"
               @change="calculateTotalPrice"
             />
-            <span class="unit-label">元/kg</span>
+            <span class="unit-label">{{ $t('inventory.yuanPerKg') }}</span>
           </el-form-item>
 
-          <el-form-item label="总价" prop="totalPrice" class="form-item">
+          <el-form-item :label="$t('inventory.totalPrice')" prop="totalPrice" class="form-item">
             <el-input-number
               v-model="form.totalPrice"
               :min="0"
               :precision="2"
               :step="0.01"
-              placeholder="自动计算"
+              :placeholder="$t('inventory.autoCalculate')"
               class="form-input-number"
               controls-position="right"
               disabled
             />
-            <span class="unit-label">元</span>
+            <span class="unit-label">{{ $t('inventory.yuan') }}</span>
           </el-form-item>
         </div>
 
         <!-- 项目和仓库位置 -->
         <div class="form-row">
-          <el-form-item label="关联项目" prop="projectId" class="form-item">
+          <el-form-item :label="$t('inventory.relatedProject')" prop="projectId" class="form-item">
             <el-select
               v-model="form.projectId"
-              placeholder="请选择项目（出库/归还时建议填写）"
+              :placeholder="$t('inventory.projectPlaceholder')"
               filterable
               clearable
               class="form-select"
@@ -348,10 +348,10 @@
             </el-select>
           </el-form-item>
 
-          <el-form-item label="仓库位置" prop="warehouseLocation" class="form-item">
+          <el-form-item :label="$t('inventory.warehouseLocation')" prop="warehouseLocation" class="form-item">
             <el-select
               v-model="form.warehouseLocation"
-              placeholder="请选择仓库位置"
+              :placeholder="$t('inventory.warehouseLocationPlaceholder')"
               filterable
               allow-create
               default-first-option
@@ -372,11 +372,11 @@
 
         <!-- 备注 -->
         <div class="form-row">
-          <el-form-item label="备注说明" prop="remark" class="form-item full-width">
+          <el-form-item :label="$t('inventory.remark')" prop="remark" class="form-item full-width">
             <el-input
               v-model="form.remark"
               type="textarea"
-              placeholder="请输入备注信息"
+              :placeholder="$t('inventory.remarkPlaceholder')"
               :rows="2"
               class="form-textarea"
               maxlength="500"
@@ -389,24 +389,24 @@
         <div v-if="form.materialId && form.quantity > 0" class="operation-summary">
           <el-divider content-position="center">
             <el-icon><Check /></el-icon>
-            <span>操作确认</span>
+            <span>{{ $t('inventory.operationConfirm') }}</span>
           </el-divider>
           <el-descriptions :column="3" border size="small" class="summary-descriptions">
-            <el-descriptions-item label="材料">{{
+            <el-descriptions-item :label="$t('inventory.material')">{{
               selectedMaterial?.name || '-'
             }}</el-descriptions-item>
-            <el-descriptions-item label="操作类型">
+            <el-descriptions-item :label="$t('inventory.type')">
               <el-tag :type="getOperationTagType(form.type)">
                 {{ getOperationText(form.type) }}
               </el-tag>
             </el-descriptions-item>
-            <el-descriptions-item label="数量">{{ form.quantity }} kg</el-descriptions-item>
-            <el-descriptions-item label="单价"
-              >{{ form.unitPrice || 0 }} 元/kg</el-descriptions-item
+            <el-descriptions-item :label="$t('inventory.quantity')">{{ form.quantity }} kg</el-descriptions-item>
+            <el-descriptions-item :label="$t('inventory.unitPrice')"
+              >{{ form.unitPrice || 0 }} {{ $t('inventory.yuanPerKg') }}</el-descriptions-item
             >
-            <el-descriptions-item label="总价">{{ form.totalPrice || 0 }} 元</el-descriptions-item>
-            <el-descriptions-item label="批次">{{
-              form.batchNumber || '自动生成'
+            <el-descriptions-item :label="$t('inventory.totalPrice')">{{ form.totalPrice || 0 }} {{ $t('inventory.yuan') }}</el-descriptions-item>
+            <el-descriptions-item :label="$t('inventory.batchNumber')">{{
+              form.batchNumber || $t('inventory.autoGenerate')
             }}</el-descriptions-item>
           </el-descriptions>
         </div>
@@ -421,15 +421,15 @@
             :disabled="isSubmitDisabled"
           >
             <el-icon><Check /></el-icon>
-            <span>确认提交</span>
+            <span>{{ $t('inventory.confirmSubmit') }}</span>
           </el-button>
           <el-button @click="handleReset" class="reset-button">
             <el-icon><RefreshLeft /></el-icon>
-            <span>重置表单</span>
+            <span>{{ $t('inventory.resetForm') }}</span>
           </el-button>
           <el-button @click="handleCancel" class="cancel-button">
             <el-icon><Close /></el-icon>
-            <span>取消返回</span>
+            <span>{{ $t('inventory.cancelReturn') }}</span>
           </el-button>
         </div>
       </el-form>
@@ -440,6 +440,7 @@
 <script>
 import { ref, reactive, onMounted, computed } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { purchaseInbound, returnInbound, consumeOutbound, scrapMaterial, getBatchStockByMaterial } from '@/api/inventory';
 import { getMaterialStockList } from '@/api/material';
@@ -475,6 +476,7 @@ export default {
   setup() {
     const router = useRouter();
     const route = useRoute();
+    const { t } = useI18n();
     const formRef = ref(null);
     const submitLoading = ref(false);
 
@@ -538,22 +540,22 @@ export default {
     });
 
     // 表单验证规则
-    const rules = {
-      type: [{ required: true, message: '请选择操作类型', trigger: 'change' }],
-      materialId: [{ required: true, message: '请选择材料', trigger: 'change' }],
+    const rules = computed(() => ({
+      type: [{ required: true, message: t('inventory.typeRequired'), trigger: 'change' }],
+      materialId: [{ required: true, message: t('inventory.materialRequired'), trigger: 'change' }],
       quantity: [
-        { required: true, message: '请输入数量', trigger: 'blur' },
+        { required: true, message: t('inventory.quantityRequired'), trigger: 'blur' },
         {
           validator: (rule, value, callback) => {
             if (value <= 0) {
-              callback(new Error('数量必须大于 0'));
+              callback(new Error(t('inventory.quantityGreaterThanZero')));
             } else if (
               isOutbound.value &&
               selectedMaterial.value &&
               value > selectedMaterial.value.stockQuantity
             ) {
               callback(
-                new Error(`出库数量不能超过当前库存 (${selectedMaterial.value.stockQuantity}kg)`),
+                new Error(`${t('inventory.outboundExceedsStock')} (${selectedMaterial.value.stockQuantity}kg)`),
               );
             } else {
               callback();
@@ -565,37 +567,37 @@ export default {
       parentRecordId: [
         {
           required: true,
-          message: '请选择原出库记录',
+          message: t('inventory.selectOriginalOutboundRecord'),
           trigger: 'change',
           validator: (rule, value, callback) => {
             if (form.type === 'return_in' && !value) {
-              callback(new Error('归还入库必须选择原出库记录'));
+              callback(new Error(t('inventory.returnMustSelectOutbound')));
             } else {
               callback();
             }
           },
         },
       ],
-    };
+    }));
 
     // 获取页面标题
     const getPageTitle = () => {
       const titles = {
-        purchase: '采购入库',
-        return_in: '归还入库',
-        consume: '领用出库',
-        scrap: '报废处理',
+        purchase: t('inventory.purchaseInbound'),
+        return_in: t('inventory.returnInbound'),
+        consume: t('inventory.consumeOutbound'),
+        scrap: t('inventory.scrapProcess'),
       };
-      return titles[form.type] || '库存操作';
+      return titles[form.type] || t('inventory.inventoryOperation');
     };
 
     // 获取操作类型文本
     const getOperationText = (type) => {
       const texts = {
-        purchase: '采购入库',
-        return_in: '归还入库',
-        consume: '领用出库',
-        scrap: '报废',
+        purchase: t('inventory.purchaseInbound'),
+        return_in: t('inventory.returnInbound'),
+        consume: t('inventory.consumeOutbound'),
+        scrap: t('inventory.scrap'),
       };
       return texts[type] || type;
     };
@@ -637,12 +639,12 @@ export default {
         if (material) {
           // 检查库存是否充足（如果是出库）
           if (isOutbound.value && material.stockQuantity <= 0) {
-            ElMessage.warning(`警告：${material.name} 当前库存为 0，无法出库`);
+            ElMessage.warning(`${t('inventory.warning')}${material.name} ${t('inventory.currentStockIsZero')}`);
           }
           // 如果库存不足，显示警告
           if (material.stockQuantity < 10) {
             ElMessage.warning(
-              `注意：${material.name} 库存不足（仅剩 ${material.stockQuantity}kg）`,
+              `${t('inventory.notice')}${material.name} ${t('inventory.stockInsufficient')}(${t('inventory.onlyLeft')} ${material.stockQuantity}kg）`,
             );
           }
           // 如果是出库操作，获取批次库存
@@ -665,10 +667,10 @@ export default {
             form.warehouseLocation = batchStockList.value[0].warehouseLocation || '';
           }
         } else {
-          ElMessage.error(response.msg || '获取批次库存失败');
+          ElMessage.error(response.msg || t('inventory.getBatchStockFailed'));
         }
       } catch {
-        ElMessage.error('获取批次库存失败');
+        ElMessage.error(t('inventory.getBatchStockFailed'));
       }
     };
 
@@ -708,20 +710,20 @@ export default {
     const getExpiryText = (expiryDate) => {
       if (!expiryDate) return '';
       const days = Math.ceil((new Date(expiryDate) - new Date()) / (1000 * 60 * 60 * 24));
-      if (days < 0) return `已过期 ${Math.abs(days)} 天`;
-      if (days === 0) return '今天到期';
-      if (days < 30) return `剩余 ${days} 天`;
-      if (days < 90) return `剩余约 ${Math.floor(days / 30)} 个月`;
-      return `剩余约 ${Math.floor(days / 30)} 个月`;
+      if (days < 0) return `${t('inventory.expired')} ${Math.abs(days)} ${t('inventory.days')}`;
+      if (days === 0) return t('inventory.expireToday');
+      if (days < 30) return `${t('inventory.remaining')} ${days} ${t('inventory.days')}`;
+      if (days < 90) return `${t('inventory.remainingAbout')} ${Math.floor(days / 30)} ${t('inventory.months')}`;
+      return `${t('inventory.remainingAbout')} ${Math.floor(days / 30)} ${t('inventory.months')}`;
     };
 
     // 获取项目状态标签类型
     const getProjectStatusType = (status) => {
       const statusMap = {
-        进行中: 'primary',
-        已完成: 'success',
-        已暂停: 'warning',
-        已取消: 'info',
+        [t('inventory.ongoing')]: 'primary',
+        [t('inventory.completed')]: 'success',
+        [t('inventory.paused')]: 'warning',
+        [t('inventory.cancelled')]: 'info',
       };
       return statusMap[status] || 'info';
     };
@@ -734,11 +736,11 @@ export default {
           if (isOutbound.value) {
             try {
               await ElMessageBox.confirm(
-                `确认${getOperationText(form.type)} ${form.quantity}kg ${selectedMaterial.value?.name}？`,
-                '操作确认',
+                `${t('inventory.confirm')}${getOperationText(form.type)} ${form.quantity}kg ${selectedMaterial.value?.name}？`,
+                t('inventory.operationConfirm'),
                 {
-                  confirmButtonText: '确认',
-                  cancelButtonText: '取消',
+                  confirmButtonText: t('common.confirm'),
+                  cancelButtonText: t('common.cancel'),
                   type: 'warning',
                 },
               );
@@ -767,40 +769,40 @@ export default {
                 response = await scrapMaterial(submitData);
                 break;
               default:
-                throw new Error('未知的操作类型');
+                throw new Error(t('inventory.unknownOperationType'));
             }
 
             if (response.code === 200) {
               ElMessage.success({
-                message: `${getOperationText(form.type)}成功！`,
+                message: `${getOperationText(form.type)}${t('inventory.success')}！`,
                 duration: 3000,
               });
               router.push('/inventory');
             } else {
               ElMessage.error({
-                message: response.msg || '操作失败，请重试',
+                message: response.msg || t('inventory.operationFailed'),
                 duration: 5000,
               });
             }
           } catch {
             ElMessage.error({
-              message: '网络错误，请检查连接后重试',
+              message: t('inventory.networkError'),
               duration: 5000,
             });
           } finally {
             submitLoading.value = false;
           }
         } else {
-          ElMessage.warning('请检查表单填写是否正确');
+          ElMessage.warning(t('inventory.checkFormCorrect'));
         }
       });
     };
 
     // 重置表单
     const handleReset = () => {
-      ElMessageBox.confirm('确定要重置表单吗？', '提示', {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
+      ElMessageBox.confirm(t('inventory.confirmResetForm'), t('common.tip'), {
+        confirmButtonText: t('common.confirm'),
+        cancelButtonText: t('common.cancel'),
         type: 'warning',
       })
         .then(() => {
@@ -817,7 +819,7 @@ export default {
           form.productionDate = '';
           form.expiryDate = '';
           form.parentRecordId = null;
-          ElMessage.success('表单已重置');
+          ElMessage.success(t('inventory.formReset'));
         })
         .catch(() => {});
     };
@@ -837,7 +839,7 @@ export default {
           }));
         }
       } catch {
-        ElMessage.error('获取材料列表失败');
+        ElMessage.error(t('inventory.getMaterialListFailed'));
       }
     };
 
@@ -857,7 +859,7 @@ export default {
           }));
         }
       } catch {
-        ElMessage.error('搜索材料失败');
+        ElMessage.error(t('inventory.searchMaterialFailed'));
       } finally {
         materialLoading.value = false;
       }
@@ -871,7 +873,7 @@ export default {
           projects.value = response.data;
         }
       } catch {
-        ElMessage.error('获取项目列表失败');
+        ElMessage.error(t('inventory.getProjectListFailed'));
       }
     };
 
@@ -883,15 +885,15 @@ export default {
           consumeRecords.value = response.data || [];
         }
       } catch {
-        ElMessage.error('获取出库记录失败');
+        ElMessage.error(t('inventory.getOutboundRecordFailed'));
       }
     };
 
     // 取消
     const handleCancel = () => {
-      ElMessageBox.confirm('确定要取消吗？未保存的数据将丢失。', '提示', {
-        confirmButtonText: '确定',
-        cancelButtonText: '继续编辑',
+      ElMessageBox.confirm(t('inventory.confirmCancelUnsavedLost'), t('common.tip'), {
+        confirmButtonText: t('common.confirm'),
+        cancelButtonText: t('inventory.continueEdit'),
         type: 'warning',
       })
         .then(() => {

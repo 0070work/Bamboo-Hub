@@ -4,8 +4,8 @@
       <!-- 左侧展示区域 -->
       <div class="forgot-password-left">
         <div class="left-content">
-          <h1>3D打印材料管理系统</h1>
-          <p class="subtitle">找回您的账户密码</p>
+          <h1>{{ $t('common.systemName') }}</h1>
+          <p class="subtitle">{{ $t('forgotPassword.subtitle') }}</p>
           <div class="image-placeholder">
             <img
               src="@/assets/images/login-illustration.png"
@@ -20,8 +20,8 @@
       <div class="forgot-password-right">
         <div class="forgot-password-box">
           <div class="forgot-password-header">
-            <h2>忘记密码</h2>
-            <p class="subtitle">请填写以下信息找回密码</p>
+            <h2>{{ $t('forgotPassword.title') }}</h2>
+            <p class="subtitle">{{ $t('forgotPassword.subtitle') }}</p>
           </div>
 
           <el-form
@@ -33,7 +33,7 @@
             <el-form-item prop="username">
               <el-input
                 v-model="forgotPasswordForm.username"
-                placeholder="请输入用户名"
+                :placeholder="$t('forgotPassword.usernamePlaceholder')"
                 size="large"
                 class="forgot-password-input"
               >
@@ -46,7 +46,7 @@
             <el-form-item prop="email">
               <el-input
                 v-model="forgotPasswordForm.email"
-                placeholder="请输入注册时使用的邮箱"
+                :placeholder="$t('forgotPassword.emailPlaceholder')"
                 size="large"
                 class="forgot-password-input"
               >
@@ -59,7 +59,7 @@
             <el-form-item prop="phone">
               <el-input
                 v-model="forgotPasswordForm.phone"
-                placeholder="请输入注册时使用的手机号"
+                :placeholder="$t('forgotPassword.phonePlaceholder')"
                 size="large"
                 class="forgot-password-input"
               >
@@ -77,13 +77,13 @@
                 @click="submitForgotPasswordRequest"
                 :loading="loading"
               >
-                提交申请
+                {{ $t('forgotPassword.submitBtn') }}
               </el-button>
             </el-form-item>
 
             <el-form-item>
               <el-button type="default" size="large" class="back-button" @click="goToLogin">
-                返回登录
+                {{ $t('forgotPassword.backToLogin') }}
               </el-button>
             </el-form-item>
           </el-form>
@@ -97,6 +97,7 @@
 import { ref, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { ElMessage, ElMessageBox } from 'element-plus';
+import { useI18n } from 'vue-i18n';
 import { requestPasswordReset } from '@/api/user';
 import { User, Message, Phone } from '@element-plus/icons-vue';
 
@@ -104,6 +105,7 @@ export default {
   name: 'ForgotPasswordView',
   setup() {
     const router = useRouter();
+    const { t } = useI18n();
     const forgotPasswordFormRef = ref(null);
     const loading = ref(false);
 
@@ -114,12 +116,12 @@ export default {
     });
 
     const forgotPasswordRules = {
-      username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
+      username: [{ required: true, message: t('forgotPassword.usernameRequired'), trigger: 'blur' }],
       email: [
-        { required: true, message: '请输入邮箱', trigger: 'blur' },
-        { type: 'email', message: '请输入正确的邮箱地址', trigger: ['blur', 'change'] },
+        { required: true, message: t('forgotPassword.emailRequired'), trigger: 'blur' },
+        { type: 'email', message: t('forgotPassword.emailFormat'), trigger: ['blur', 'change'] },
       ],
-      phone: [{ required: true, message: '请输入手机号', trigger: 'blur' }],
+      phone: [{ required: true, message: t('forgotPassword.phoneRequired'), trigger: 'blur' }],
     };
 
     const submitForgotPasswordRequest = () => {
@@ -130,21 +132,21 @@ export default {
             .then((response) => {
               if (response.code === 200) {
                 ElMessageBox.alert(
-                  '您的密码重置申请已提交，请等待管理员审批。审批通过后，您的密码将重置为123456。',
-                  '申请已提交',
+                  t('forgotPassword.submitSuccess'),
+                  t('forgotPassword.submitSuccessTitle'),
                   {
-                    confirmButtonText: '确定',
+                    confirmButtonText: t('common.confirm'),
                     type: 'success',
                   },
                 ).then(() => {
                   router.push('/login');
                 });
               } else {
-                ElMessage.error(response.msg || '提交失败');
+                ElMessage.error(response.msg || t('common.submitFailed'));
               }
             })
             .catch(() => {
-              ElMessage.error('提交失败');
+              ElMessage.error(t('common.submitFailed'));
             })
             .finally(() => {
               loading.value = false;
@@ -333,7 +335,6 @@ export default {
   transform: translateY(-1px);
 }
 
-/* 响应式设计 */
 @media (max-width: 768px) {
   .forgot-password-wrapper {
     flex-direction: column;

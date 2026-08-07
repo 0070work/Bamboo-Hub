@@ -2,22 +2,22 @@
   <div class="project-management">
     <!-- 顶部区域：页面标题与全局操作 -->
     <div class="header-section">
-      <h1 class="page-title">项目管理</h1>
+      <h1 class="page-title">{{ $t('project.title') }}</h1>
       <div class="header-actions">
         <el-button type="primary" size="default" @click="handleAdd" class="add-btn">
           <el-icon><Plus /></el-icon>
-          <span>新增项目</span>
+          <span>{{ $t('common.add') }}</span>
         </el-button>
         <el-dropdown class="export-dropdown">
           <el-button type="primary" size="default" plain class="export-btn">
             <el-icon><Download /></el-icon>
-            <span>导出</span>
+            <span>{{ $t('common.export') }}</span>
             <el-icon class="el-icon--right"><ArrowDown /></el-icon>
           </el-button>
           <template #dropdown>
             <el-dropdown-menu>
-              <el-dropdown-item @click="handleExport()">全部导出</el-dropdown-item>
-              <el-dropdown-item @click="showExportDialog()">按日期导出</el-dropdown-item>
+              <el-dropdown-item @click="handleExport()">{{ $t('common.exportAll') }}</el-dropdown-item>
+              <el-dropdown-item @click="showExportDialog()">{{ $t('common.exportByDate') }}</el-dropdown-item>
             </el-dropdown-menu>
           </template>
         </el-dropdown>
@@ -31,7 +31,7 @@
         <div class="search-box">
           <el-input
             v-model="searchForm.keyword"
-            placeholder="搜索项目名称"
+            :placeholder="$t('project.namePlaceholder')"
             size="default"
             clearable
             @keyup.enter="handleSearch"
@@ -46,14 +46,14 @@
         <!-- 状态筛选 -->
         <el-select
           v-model="searchForm.status"
-          placeholder="项目状态"
+          :placeholder="$t('project.statusPlaceholder')"
           size="default"
           clearable
           class="filter-select"
         >
-          <el-option label="进行中" value="in_progress" />
-          <el-option label="已完成" value="completed" />
-          <el-option label="已暂停" value="paused" />
+          <el-option :label="$t('project.statusInProgress')" value="in_progress" />
+          <el-option :label="$t('project.statusCompleted')" value="completed" />
+          <el-option :label="$t('project.statusPaused')" value="paused" />
         </el-select>
 
         <!-- 日期范围选择器 -->
@@ -61,16 +61,16 @@
           <el-date-picker
             v-model="searchForm.startDate"
             type="date"
-            placeholder="开始日期"
+            :placeholder="$t('project.startDatePlaceholder')"
             size="default"
             value-format="YYYY-MM-DD"
             class="date-picker"
           />
-          <span class="date-separator">至</span>
+          <span class="date-separator">{{ $t('common.to') }}</span>
           <el-date-picker
             v-model="searchForm.endDate"
             type="date"
-            placeholder="结束日期"
+            :placeholder="$t('project.endDatePlaceholder')"
             size="default"
             value-format="YYYY-MM-DD"
             class="date-picker"
@@ -81,11 +81,11 @@
         <div class="filter-actions">
           <el-button type="primary" size="default" @click="handleSearch" class="filter-btn">
             <el-icon><Filter /></el-icon>
-            <span>筛选</span>
+            <span>{{ $t('common.search') }}</span>
           </el-button>
           <el-button size="default" @click="handleReset" class="reset-btn">
             <el-icon><Refresh /></el-icon>
-            <span>重置</span>
+            <span>{{ $t('common.reset') }}</span>
           </el-button>
         </div>
       </div>
@@ -95,7 +95,7 @@
     <div class="toolbar-section">
       <div class="toolbar-left">
         <span class="total-text"
-          >共 <span class="total-number">{{ pagination.total }}</span> 条记录</span
+          >{{ $t('common.total') }} <span class="total-number">{{ pagination.total }}</span> {{ $t('common.records') }}</span
         >
       </div>
     </div>
@@ -108,23 +108,23 @@
         stripe
         border
         class="project-table"
-        empty-text="暂无数据"
+        :empty-text="$t('common.noData')"
       >
         <!-- ID列 -->
-        <el-table-column prop="id" label="ID" width="80" sortable />
+        <el-table-column prop="id" :label="$t('common.id')" width="80" sortable />
 
         <!-- 项目名称列 -->
-        <el-table-column prop="name" label="项目名称" min-width="150" show-overflow-tooltip />
+        <el-table-column prop="name" :label="$t('project.name')" min-width="150" show-overflow-tooltip />
 
         <!-- 项目描述列 -->
-        <el-table-column prop="description" label="项目描述" min-width="200" show-overflow-tooltip>
+        <el-table-column prop="description" :label="$t('project.description')" min-width="200" show-overflow-tooltip>
           <template #default="scope">
             <span class="text-muted">{{ scope.row.description || '-' }}</span>
           </template>
         </el-table-column>
 
         <!-- 状态列 -->
-        <el-table-column prop="status" label="状态" min-width="100">
+        <el-table-column prop="status" :label="$t('project.status')" min-width="100">
           <template #default="scope">
             <el-tag :type="getStatusTagType(scope.row.status)" size="small">
               {{ getStatusText(scope.row.status) }}
@@ -133,21 +133,21 @@
         </el-table-column>
 
         <!-- 项目预算列 -->
-        <el-table-column prop="budget" label="项目预算(kg)" min-width="120" sortable>
+        <el-table-column prop="budget" :label="$t('project.budget')" min-width="120" sortable>
           <template #default="scope">
             <span>{{ scope.row.budget || 0 }}</span>
           </template>
         </el-table-column>
 
         <!-- 实际消耗列 -->
-        <el-table-column prop="actualCost" label="实际消耗(kg)" min-width="120" sortable>
+        <el-table-column prop="actualCost" :label="$t('project.actualCost')" min-width="120" sortable>
           <template #default="scope">
             <span>{{ scope.row.actualCost || 0 }}</span>
           </template>
         </el-table-column>
 
         <!-- 预算状态列 -->
-        <el-table-column label="预算状态" min-width="100">
+        <el-table-column :label="$t('project.budgetStatus')" min-width="100">
           <template #default="scope">
             <el-tag
               :type="
@@ -162,23 +162,23 @@
               {{
                 scope.row.actualCost && scope.row.budget
                   ? scope.row.actualCost > scope.row.budget
-                    ? '超预算'
-                    : '预算内'
-                  : '未设置'
+                    ? $t('project.overBudget')
+                    : $t('project.withinBudget')
+                  : $t('project.notSet')
               }}
             </el-tag>
           </template>
         </el-table-column>
 
         <!-- 创建时间列 -->
-        <el-table-column prop="createTime" label="创建时间" min-width="160" sortable>
+        <el-table-column prop="createTime" :label="$t('common.createTime')" min-width="160" sortable>
           <template #default="scope">
             {{ scope.row.createTime ? scope.row.createTime.replace('T', ' ') : '' }}
           </template>
         </el-table-column>
 
         <!-- 固定操作列 -->
-        <el-table-column label="操作" width="200" fixed="right" align="center">
+        <el-table-column :label="$t('common.actions')" width="200" fixed="right" align="center">
           <template #default="scope">
             <div class="action-links">
               <el-button
@@ -188,7 +188,7 @@
                 @click="handleViewDetail(scope.row)"
                 class="view-link"
               >
-                详情
+                  {{ $t('common.view') }}
               </el-button>
               <el-button
                 type="warning"
@@ -197,7 +197,7 @@
                 @click="handleEdit(scope.row)"
                 class="edit-link"
               >
-                编辑
+                  {{ $t('common.edit') }}
               </el-button>
               <el-button
                 type="danger"
@@ -206,7 +206,7 @@
                 @click="handleDelete(scope.row)"
                 class="delete-link"
               >
-                删除
+                  {{ $t('common.delete') }}
               </el-button>
             </div>
           </template>
@@ -216,10 +216,10 @@
       <!-- 空状态 -->
       <el-empty
         v-if="tableData.length === 0 && !loading"
-        description="暂无数据"
+        :description="$t('common.noData')"
         class="empty-state"
       >
-        <el-button type="primary" @click="handleAdd">立即新增</el-button>
+        <el-button type="primary" @click="handleAdd">{{ $t('common.addNow') }}</el-button>
       </el-empty>
     </el-card>
 
@@ -227,7 +227,7 @@
     <div class="pagination-section">
       <div class="pagination-left">
         <span class="total-text"
-          >共 <span class="total-number">{{ pagination.total }}</span> 条</span
+          >{{ $t('common.total') }} <span class="total-number">{{ pagination.total }}</span> {{ $t('common.items') }}</span
         >
       </div>
       <el-pagination
@@ -243,16 +243,16 @@
     </div>
 
     <!-- 删除确认弹窗 -->
-    <el-dialog v-model="deleteDialogVisible" title="确认删除" width="400px" class="delete-dialog">
+    <el-dialog v-model="deleteDialogVisible" :title="$t('common.confirmDelete')" width="400px" class="delete-dialog">
       <div class="delete-content">
         <el-icon class="warning-icon"><Warning /></el-icon>
-        <p class="delete-message">确定要删除该项目吗？</p>
-        <p class="delete-tip">此操作不可恢复</p>
+        <p class="delete-message">{{ $t('project.deleteConfirm') }}</p>
+        <p class="delete-tip">{{ $t('common.actionIrreversible') }}</p>
       </div>
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="deleteDialogVisible = false">取消</el-button>
-          <el-button type="danger" :loading="deleteLoading" @click="confirmDelete">确定</el-button>
+          <el-button @click="deleteDialogVisible = false">{{ $t('common.cancel') }}</el-button>
+          <el-button type="danger" :loading="deleteLoading" @click="confirmDelete">{{ $t('common.confirm') }}</el-button>
         </div>
       </template>
     </el-dialog>
@@ -260,48 +260,48 @@
     <!-- 导出日期筛选对话框 -->
     <el-dialog
       v-model="exportDialogVisible"
-      title="按日期导出"
+      :title="$t('common.exportByDate')"
       width="500px"
       :before-close="closeExportDialog"
       class="export-dialog"
     >
       <el-form :model="exportDateRange" class="export-form">
-        <el-form-item label="起始日期">
+        <el-form-item :label="$t('common.startDate')">
           <el-date-picker
             v-model="exportDateRange.startDate"
             type="date"
-            placeholder="选择起始日期"
+            :placeholder="$t('common.startDatePlaceholder')"
             size="large"
             style="width: 100%"
             @change="onStartDateChange"
           />
         </el-form-item>
-        <el-form-item label="时间范围">
+        <el-form-item :label="$t('common.timeRange')">
           <el-radio-group
             v-model="exportDateRange.rangeType"
             @change="onRangeTypeChange"
             class="range-group"
           >
-            <el-radio label="custom">自定义结束日期</el-radio>
-            <el-radio label="7days">7天</el-radio>
-            <el-radio label="30days">30天</el-radio>
-            <el-radio label="90days">90天</el-radio>
+            <el-radio label="custom">{{ $t('common.customEndDate') }}</el-radio>
+            <el-radio label="7days">{{ $t('common.days7') }}</el-radio>
+            <el-radio label="30days">{{ $t('common.days30') }}</el-radio>
+            <el-radio label="90days">{{ $t('common.days90') }}</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="结束日期" v-if="exportDateRange.rangeType === 'custom'">
+        <el-form-item :label="$t('common.endDate')" v-if="exportDateRange.rangeType === 'custom'">
           <el-date-picker
             v-model="exportDateRange.endDate"
             type="date"
-            placeholder="选择结束日期"
+            :placeholder="$t('common.endDatePlaceholder')"
             size="large"
             style="width: 100%"
           />
         </el-form-item>
-        <el-form-item label="结束日期" v-else>
+        <el-form-item :label="$t('common.endDate')" v-else>
           <el-input
             v-model="computedEndDate"
             readonly
-            placeholder="自动计算的结束日期"
+            :placeholder="$t('common.autoEndDate')"
             size="large"
             style="width: 100%"
           />
@@ -309,8 +309,8 @@
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button size="large" @click="closeExportDialog">取消</el-button>
-          <el-button type="primary" size="large" @click="confirmExportByDate">确定</el-button>
+          <el-button size="large" @click="closeExportDialog">{{ $t('common.cancel') }}</el-button>
+          <el-button type="primary" size="large" @click="confirmExportByDate">{{ $t('common.confirm') }}</el-button>
         </div>
       </template>
     </el-dialog>
@@ -320,6 +320,7 @@
 <script>
 import { ref, reactive, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { ElMessage } from 'element-plus';
 import {
   Plus,
@@ -348,6 +349,7 @@ export default {
   },
   setup() {
     const router = useRouter();
+    const { t } = useI18n();
 
     // 加载状态
     const loading = ref(false);
@@ -386,30 +388,27 @@ export default {
 
     // 状态中英文映射
     const statusMap = {
-      in_progress: '进行中',
-      completed: '已完成',
-      paused: '已暂停',
-      planning: '规划中',
+      in_progress: 'project.statusInProgress',
+      completed: 'project.statusCompleted',
+      paused: 'project.statusPaused',
+      planning: 'project.statusPlanning',
     };
 
     // 获取状态中文文本
     const getStatusText = (status) => {
-      return statusMap[status] || status;
+      return t(statusMap[status] || status);
     };
 
     // 获取状态标签类型
     const getStatusTagType = (status) => {
       switch (status) {
         case 'in_progress':
-        case '进行中':
           return 'primary';
         case 'completed':
-        case '已完成':
           return 'success';
         case 'paused':
-        case '已暂停':
           return 'warning';
-        case '规划中':
+        case 'planning':
           return 'info';
         default:
           return 'info';
@@ -434,10 +433,10 @@ export default {
           tableData.value = response.data.map((item) => ({ ...item, selected: false }));
           pagination.total = response.count;
         } else {
-          ElMessage.error(response.msg || '获取项目列表失败');
+          ElMessage.error(response.msg || t('project.fetchListFailed'));
         }
       } catch {
-        ElMessage.error('获取项目列表失败');
+        ElMessage.error(t('project.fetchListFailed'));
       } finally {
         loading.value = false;
       }
@@ -488,14 +487,14 @@ export default {
       try {
         const response = await deleteProject(currentRow.value.id);
         if (response.code === 200) {
-          ElMessage.success('删除成功');
+          ElMessage.success(t('project.deleteSuccess'));
           deleteDialogVisible.value = false;
           fetchProjectList();
         } else {
-          ElMessage.error(response.msg || '删除失败');
+          ElMessage.error(response.msg || t('project.deleteFailed'));
         }
       } catch {
-        ElMessage.error('删除失败');
+        ElMessage.error(t('project.deleteFailed'));
       } finally {
         deleteLoading.value = false;
         currentRow.value = null;
@@ -516,18 +515,18 @@ export default {
     // 导出
     const handleExport = () => {
       if (tableData.value.length === 0) {
-        ElMessage.warning('暂无数据可导出');
+        ElMessage.warning(t('common.noDataToExport'));
         return;
       }
 
       const headers = {
-        id: 'ID',
-        name: '项目名称',
-        description: '项目描述',
-        status: '状态',
-        budget: '项目预算(kg)',
-        actualCost: '实际消耗(kg)',
-        createTime: '创建时间',
+        id: t('common.id'),
+        name: t('project.name'),
+        description: t('project.description'),
+        status: t('project.status'),
+        budget: t('project.budget'),
+        actualCost: t('project.actualCost'),
+        createTime: t('common.createTime'),
       };
 
       const exportData = tableData.value.map((item) => ({
@@ -536,8 +535,8 @@ export default {
         createTime: item.createTime ? item.createTime.replace('T', ' ') : '',
       }));
 
-      exportExcelWithHeaders(exportData, '项目列表', headers, 'Sheet1');
-      ElMessage.success('导出成功');
+      exportExcelWithHeaders(exportData, t('project.title'), headers, 'Sheet1');
+      ElMessage.success(t('common.exportSuccess'));
     };
 
     // 显示导出对话框
@@ -603,13 +602,13 @@ export default {
 
       if (exportDateRange.value.rangeType !== 'custom') {
         if (!exportDateRange.value.startDate) {
-          ElMessage.warning('请选择起始日期');
+          ElMessage.warning(t('common.selectStartDate'));
           return;
         }
         exportParams.endDate = computedEndDate.value;
       } else {
         if (!exportDateRange.value.startDate || !exportDateRange.value.endDate) {
-          ElMessage.warning('请选择起始日期和结束日期');
+          ElMessage.warning(t('common.selectStartEndDate'));
           return;
         }
       }

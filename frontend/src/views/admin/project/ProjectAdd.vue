@@ -2,66 +2,66 @@
   <div class="project-add">
     <div class="page-title">
       <el-icon><Plus /></el-icon>
-      <span>新增项目</span>
+      <span>{{ $t('project.addTitle') }}</span>
     </div>
 
     <el-card class="project-card">
       <el-form :model="form" :rules="rules" ref="formRef" label-width="120px" class="project-form">
         <div class="form-row">
-          <el-form-item label="项目名称" prop="name" class="form-item">
+          <el-form-item :label="$t('project.name')" prop="name" class="form-item">
             <el-input
               v-model="form.name"
-              placeholder="请输入项目名称"
+              :placeholder="$t('project.namePlaceholder')"
               size="large"
               class="form-input"
             />
           </el-form-item>
 
-          <el-form-item label="状态" prop="status" class="form-item">
+          <el-form-item :label="$t('project.status')" prop="status" class="form-item">
             <el-select
               v-model="form.status"
-              placeholder="请选择状态"
+              :placeholder="$t('project.statusPlaceholder')"
               size="large"
               class="form-select"
             >
-              <el-option label="进行中" value="in_progress"></el-option>
-              <el-option label="已完成" value="completed"></el-option>
-              <el-option label="已暂停" value="paused"></el-option>
+              <el-option :label="$t('project.statusInProgress')" value="in_progress"></el-option>
+              <el-option :label="$t('project.statusCompleted')" value="completed"></el-option>
+              <el-option :label="$t('project.statusPaused')" value="paused"></el-option>
             </el-select>
           </el-form-item>
         </div>
 
         <div class="form-row">
-          <el-form-item label="负责人" prop="manager" class="form-item">
+          <el-form-item :label="$t('project.manager')" prop="manager" class="form-item">
             <el-input
               v-model="form.manager"
-              placeholder="请输入负责人"
+              :placeholder="$t('project.managerPlaceholder')"
               size="large"
               class="form-input"
             />
           </el-form-item>
 
-          <el-form-item label="开始日期" prop="startDate" class="form-item">
+          <el-form-item :label="$t('project.startDate')" prop="startDate" class="form-item">
             <el-date-picker
               v-model="form.startDate"
               type="date"
-              placeholder="请选择开始日期"
+              :placeholder="$t('project.startDatePlaceholder')"
               format="YYYY-MM-DD"
               value-format="YYYY-MM-DD"
               size="large"
               class="form-datepicker"
             >
             </el-date-picker>
-            <div class="form-tip">默认为当天日期</div>
+            <div class="form-tip">{{ $t('project.defaultToday') }}</div>
           </el-form-item>
         </div>
 
         <div class="form-row">
-          <el-form-item label="预计完成日期" prop="endDate" class="form-item">
+          <el-form-item :label="$t('project.endDate')" prop="endDate" class="form-item">
             <el-date-picker
               v-model="form.endDate"
               type="date"
-              placeholder="请选择预计完成日期"
+              :placeholder="$t('project.endDatePlaceholder')"
               format="YYYY-MM-DD"
               value-format="YYYY-MM-DD"
               size="large"
@@ -70,13 +70,13 @@
             </el-date-picker>
           </el-form-item>
 
-          <el-form-item label="项目预算(kg)" prop="budget" class="form-item">
+          <el-form-item :label="$t('project.budget')" prop="budget" class="form-item">
             <el-input-number
               v-model="form.budget"
               :min="0"
               :precision="2"
               controls-position="right"
-              placeholder="请输入项目预算(kg)"
+              :placeholder="$t('project.budgetPlaceholder')"
               size="large"
               class="form-input-number"
             />
@@ -84,13 +84,13 @@
         </div>
 
         <div class="form-row">
-          <el-form-item label="实际消耗(kg)" prop="actualCost" class="form-item">
+          <el-form-item :label="$t('project.actualCost')" prop="actualCost" class="form-item">
             <el-input-number
               v-model="form.actualCost"
               :min="0"
               :precision="2"
               controls-position="right"
-              placeholder="请输入实际消耗(kg)"
+              :placeholder="$t('project.actualCostPlaceholder')"
               size="large"
               class="form-input-number"
             />
@@ -98,11 +98,11 @@
         </div>
 
         <div class="form-row">
-          <el-form-item label="项目描述" prop="description" class="form-item full-width">
+          <el-form-item :label="$t('project.description')" prop="description" class="form-item full-width">
             <el-input
               v-model="form.description"
               type="textarea"
-              placeholder="请输入项目描述"
+              :placeholder="$t('project.descriptionPlaceholder')"
               size="large"
               rows="4"
               class="form-textarea"
@@ -119,11 +119,11 @@
             class="submit-button"
           >
             <el-icon><Check /></el-icon>
-            <span>提交</span>
+            <span>{{ $t('common.submit') }}</span>
           </el-button>
           <el-button size="large" @click="handleCancel" class="cancel-button">
             <el-icon><Close /></el-icon>
-            <span>取消</span>
+            <span>{{ $t('common.cancel') }}</span>
           </el-button>
         </div>
       </el-form>
@@ -134,6 +134,7 @@
 <script>
 import { ref, reactive, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { ElMessage } from 'element-plus';
 import { addProject } from '@/api/project';
 import { Plus, Check, Close } from '@element-plus/icons-vue';
@@ -142,6 +143,7 @@ export default {
   name: 'ProjectAdd',
   setup() {
     const router = useRouter();
+    const { t } = useI18n();
     const formRef = ref(null);
     const submitLoading = ref(false);
 
@@ -167,7 +169,7 @@ export default {
         const start = new Date(form.startDate);
         const end = new Date(form.endDate);
         if (end < start) {
-          callback(new Error('预计完成日期不能早于开始日期'));
+          callback(new Error(t('project.endDateBeforeStart')));
           return;
         }
       }
@@ -176,11 +178,11 @@ export default {
 
     // 表单验证规则
     const rules = {
-      name: [{ required: true, message: '请输入项目名称', trigger: 'blur' }],
-      status: [{ required: true, message: '请选择状态', trigger: 'change' }],
-      manager: [{ required: true, message: '请输入负责人', trigger: 'blur' }],
+      name: [{ required: true, message: t('project.nameRequired'), trigger: 'blur' }],
+      status: [{ required: true, message: t('project.statusRequired'), trigger: 'change' }],
+      manager: [{ required: true, message: t('project.managerRequired'), trigger: 'blur' }],
       startDate: [
-        { required: true, message: '请选择开始日期', trigger: 'change' },
+        { required: true, message: t('project.startDateRequired'), trigger: 'change' },
         { validator: validateDateRange, trigger: 'change' },
       ],
       endDate: [{ validator: validateDateRange, trigger: 'change' }],
@@ -194,13 +196,13 @@ export default {
           try {
             const response = await addProject(form);
             if (response.code === 200) {
-              ElMessage.success('新增成功');
+              ElMessage.success(t('project.addSuccess'));
               router.push('/projects');
             } else {
-              ElMessage.error(response.msg || '新增失败');
+              ElMessage.error(response.msg || t('project.addFailed'));
             }
           } catch {
-            ElMessage.error('新增失败');
+            ElMessage.error(t('project.addFailed'));
           } finally {
             submitLoading.value = false;
           }

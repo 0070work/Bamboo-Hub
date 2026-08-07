@@ -2,13 +2,13 @@
   <div class="startup-container">
     <div class="startup-content">
       <div class="logo-section">
-        <h1 class="welcome-text">欢迎使用3D打印材料管理系统</h1>
+        <h1 class="welcome-text">{{ $t('startup.welcome') }}</h1>
       </div>
       <div class="loading-section">
         <div class="circular-loader">
           <div class="loader-spinner"></div>
         </div>
-        <p class="loading-text">{{ loadingText }}</p>
+        <p class="loading-text">{{ $t('startup.loading') }}</p>
       </div>
     </div>
   </div>
@@ -22,10 +22,9 @@ export default {
   name: 'StartupView',
   setup() {
     const router = useRouter();
-    const loadingText = ref('系统启动中...');
+    const loadingText = ref('');
 
     onMounted(() => {
-      // 缩短总时间到1秒
       setTimeout(() => {
         router.push('/login');
       }, 1000);

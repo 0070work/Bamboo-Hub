@@ -2,19 +2,19 @@
   <!-- 普通用户菜单 -->
   <el-menu-item index="/user/materials">
     <el-icon><Collection /></el-icon>
-    <span>材料查询</span>
+    <span>{{ $t('menu.materialQuery') }}</span>
   </el-menu-item>
   <el-menu-item index="/user/inventory">
     <el-icon><GoodsFilled /></el-icon>
-    <span>库存查询</span>
+    <span>{{ $t('menu.inventoryQuery') }}</span>
   </el-menu-item>
   <el-menu-item index="/my-applications">
     <el-icon><Tickets /></el-icon>
-    <span>耗材申请</span>
+    <span>{{ $t('menu.myApplication') }}</span>
   </el-menu-item>
   <el-menu-item index="/user/projects">
     <el-icon><Folder /></el-icon>
-    <span>我的项目</span>
+    <span>{{ $t('menu.myProject') }}</span>
   </el-menu-item>
 </template>
 

@@ -4,8 +4,8 @@
       <!-- 左侧展示区域 -->
       <div class="login-left">
         <div class="left-content">
-          <h1><span class="brand-title">竹笋(Bamboo Hub)</span></h1>
-          <p class="subtitle">3D打印耗材管理系统</p>
+          <h1><span class="brand-title">{{ $t('common.appFullName') }}</span></h1>
+          <p class="subtitle">{{ $t('common.appSubtitle') }}</p>
           <div class="image-placeholder">
             <img
               src="@/assets/images/login-illustration.png"
@@ -20,15 +20,15 @@
       <div class="login-right">
         <div class="login-box">
           <div class="login-header">
-            <h2>欢迎回来</h2>
-            <p class="subtitle">请登录您的账户</p>
+            <h2>{{ $t('login.title') }}</h2>
+            <p class="subtitle">{{ $t('login.subtitle') }}</p>
           </div>
 
           <el-form ref="loginFormRef" :model="loginForm" :rules="loginRules" class="login-form">
             <el-form-item prop="username">
               <el-input
                 v-model="loginForm.username"
-                placeholder="请输入用户名"
+                :placeholder="$t('login.usernamePlaceholder')"
                 size="large"
                 class="login-input"
               >
@@ -42,7 +42,7 @@
               <el-input
                 v-model="loginForm.password"
                 type="password"
-                placeholder="请输入密码"
+                :placeholder="$t('login.passwordPlaceholder')"
                 show-password
                 size="large"
                 class="login-input"
@@ -56,9 +56,9 @@
 
             <!-- 验证码输入框 -->
             <el-form-item prop="captcha" class="captcha-item">
-              <el-input 
-                v-model="loginForm.captcha" 
-                placeholder="请输入验证码"
+              <el-input
+                v-model="loginForm.captcha"
+                :placeholder="$t('login.captchaPlaceholder')"
                 maxlength="4"
                 size="large"
                 class="captcha-input"
@@ -69,14 +69,14 @@
                 </template>
               </el-input>
               <div class="captcha-container">
-                <img 
-                  :src="captchaUrl" 
-                  @click="refreshCaptcha" 
-                  alt="验证码" 
+                <img
+                  :src="captchaUrl"
+                  @click="refreshCaptcha"
+                  alt="captcha"
                   class="captcha-image"
-                  title="点击刷新验证码"
+                  :title="$t('login.clickRefresh')"
                 />
-                <el-icon class="refresh-icon" @click="refreshCaptcha" title="刷新验证码">
+                <el-icon class="refresh-icon" @click="refreshCaptcha" :title="$t('login.clickRefresh')">
                   <Refresh />
                 </el-icon>
               </div>
@@ -90,15 +90,15 @@
                 @click="handleLogin"
                 :loading="loading"
               >
-                登录
+                {{ $t('login.loginBtn') }}
               </el-button>
             </el-form-item>
 
             <el-form-item class="action-links">
               <div class="links-container">
-                <el-button class="register-button" @click="goToRegister"> 立即注册 </el-button>
+                <el-button class="register-button" @click="goToRegister"> {{ $t('login.registerBtn') }} </el-button>
                 <el-button class="forgot-password-button" @click="goToForgotPassword">
-                  忘记密码？
+                  {{ $t('login.forgotPassword') }}
                 </el-button>
               </div>
             </el-form-item>
@@ -113,38 +113,35 @@
 import { ref, reactive, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
+import { useI18n } from 'vue-i18n';
 import { login } from '@/api/user';
 
 export default {
   name: 'LoginView',
   setup() {
     const router = useRouter();
+    const { t } = useI18n();
     const loginFormRef = ref(null);
     const loading = ref(false);
 
-    // 验证码URL
     const captchaUrl = ref('/api/auth/captcha?' + Date.now());
 
     const loginForm = reactive({
       username: '',
       password: '',
-      // 添加验证码字段
       captcha: '',
     });
 
     const loginRules = {
-      username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
-      password: [{ required: true, message: '请输入密码', trigger: 'blur' }],
-      // 验证码校验
+      username: [{ required: true, message: t('login.usernameRequired'), trigger: 'blur' }],
+      password: [{ required: true, message: t('login.passwordRequired'), trigger: 'blur' }],
       captcha: [
-        { required: true, message: '请输入验证码', trigger: 'blur' },
-        { len: 4, message: '验证码为4位数字', trigger: 'blur' }
+        { required: true, message: t('login.captchaRequired'), trigger: 'blur' },
+        { len: 4, message: t('login.captchaLength'), trigger: 'blur' }
       ]
     };
 
-    // 刷新验证码
     const refreshCaptcha = () => {
-      // 添加时间戳确保图片重新加载
       captchaUrl.value = '/api/auth/captcha?' + Date.now();
     };
 
@@ -155,19 +152,16 @@ export default {
           login(loginForm)
             .then((response) => {
               if (response.code === 200) {
-                ElMessage.success('登录成功');
-                // 保存用户信息到会话存储（关闭浏览器后自动清除）
+                ElMessage.success(t('common.loginSuccess'));
                 sessionStorage.setItem('user', JSON.stringify(response.data));
                 router.push('/dashboard');
               } else {
-                ElMessage.error(response.msg || '登录失败');
-                // 登录失败时刷新验证码
+                ElMessage.error(response.msg || t('common.loginFailed'));
                 refreshCaptcha();
               }
             })
             .catch(() => {
-              ElMessage.error('登录失败');
-              // 登录失败时刷新验证码
+              ElMessage.error(t('common.loginFailed'));
               refreshCaptcha();
             })
             .finally(() => {
@@ -185,7 +179,6 @@ export default {
       router.push('/forgot-password');
     };
 
-    // 页面加载时获取验证码
     onMounted(() => {
       refreshCaptcha();
     });
@@ -195,12 +188,10 @@ export default {
       loginForm,
       loginRules,
       loading,
-      // 返回验证码URL
       captchaUrl,
       handleLogin,
       goToRegister,
       goToForgotPassword,
-      // 返回刷新验证码方法
       refreshCaptcha,
     };
   },
@@ -359,7 +350,6 @@ export default {
   margin-bottom: 20px;
 }
 
-/* 验证码相关样式 */
 .captcha-item {
   display: flex;
   gap: 12px;
@@ -445,7 +435,6 @@ export default {
   transform: translateY(-1px);
 }
 
-/* 响应式设计 */
 @media (max-width: 768px) {
   .login-wrapper {
     flex-direction: column;

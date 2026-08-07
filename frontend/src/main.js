@@ -9,8 +9,8 @@ import 'element-plus/dist/index.css';
 // 引入Element Plus图标
 import * as ElementPlusIconsVue from '@element-plus/icons-vue';
 
-// 引入 Element Plus 中文语言包
-import zhCn from 'element-plus/es/locale/lang/zh-cn';
+// 引入 i18n
+import i18n, { elementPlusLocale } from './i18n';
 
 // 全局错误处理 - 忽略 ResizeObserver 错误
 const ignoreErrors = ['ResizeObserver', 'requestIdleCallback'];
@@ -47,10 +47,13 @@ for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
   app.component(key, component);
 }
 
-// 使用Element Plus并设置中文语言包
+// 使用Element Plus并设置语言包
 app.use(ElementPlus, {
-  locale: zhCn,
+  locale: elementPlusLocale(i18n.global.locale.value),
 });
+
+// 使用 i18n
+app.use(i18n);
 
 // 使用路由
 app.use(router);

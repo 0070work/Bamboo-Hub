@@ -2,11 +2,11 @@
   <div class="user-management">
     <!-- 顶部区域：页面标题与全局操作 -->
     <div class="header-section">
-      <h1 class="page-title">用户管理</h1>
+      <h1 class="page-title">{{ $t('userMgmt.title') }}</h1>
       <div class="header-actions">
         <el-button type="primary" size="default" @click="handleAdd" class="add-btn">
           <el-icon><Plus /></el-icon>
-          <span>新增用户</span>
+          <span>{{ $t('common.add') }}</span>
         </el-button>
         <el-button
           type="warning"
@@ -15,18 +15,18 @@
           class="reset-password-btn"
         >
           <el-icon><Key /></el-icon>
-          <span>重置密码</span>
+          <span>{{ $t('userMgmt.resetPassword') }}</span>
         </el-button>
         <el-dropdown class="export-dropdown">
           <el-button type="primary" size="default" plain class="export-btn">
             <el-icon><Download /></el-icon>
-            <span>导出</span>
+            <span>{{ $t('common.export') }}</span>
             <el-icon class="el-icon--right"><ArrowDown /></el-icon>
           </el-button>
           <template #dropdown>
             <el-dropdown-menu>
-              <el-dropdown-item @click="handleExport()">全部导出</el-dropdown-item>
-              <el-dropdown-item @click="showExportDialog()">按日期导出</el-dropdown-item>
+              <el-dropdown-item @click="handleExport()">{{ $t('userMgmt.exportAll') }}</el-dropdown-item>
+              <el-dropdown-item @click="showExportDialog()">{{ $t('userMgmt.exportByDate') }}</el-dropdown-item>
             </el-dropdown-menu>
           </template>
         </el-dropdown>
@@ -40,7 +40,7 @@
         <div class="search-box">
           <el-input
             v-model="searchForm.keyword"
-            placeholder="搜索用户名、真实姓名或邮箱"
+            :placeholder="$t('userMgmt.keywordPlaceholder')"
             size="default"
             clearable
             @keyup.enter="handleSearch"
@@ -55,13 +55,13 @@
         <!-- 角色筛选 -->
         <el-select
           v-model="searchForm.role"
-          placeholder="用户角色"
+          :placeholder="$t('userMgmt.roleFilterPlaceholder')"
           size="default"
           clearable
           class="filter-select"
         >
-          <el-option label="管理员" value="admin" />
-          <el-option label="普通用户" value="user" />
+          <el-option :label="$t('userMgmt.admin')" value="admin" />
+          <el-option :label="$t('userMgmt.user')" value="user" />
         </el-select>
 
         <!-- 日期范围选择器 -->
@@ -69,16 +69,16 @@
           <el-date-picker
             v-model="searchForm.startDate"
             type="date"
-            placeholder="开始日期"
+            :placeholder="$t('userMgmt.startDatePlaceholder')"
             size="default"
             value-format="YYYY-MM-DD"
             class="date-picker"
           />
-          <span class="date-separator">至</span>
+          <span class="date-separator">{{ $t('common.to') }}</span>
           <el-date-picker
             v-model="searchForm.endDate"
             type="date"
-            placeholder="结束日期"
+            :placeholder="$t('userMgmt.endDatePlaceholder')"
             size="default"
             value-format="YYYY-MM-DD"
             class="date-picker"
@@ -89,11 +89,11 @@
         <div class="filter-actions">
           <el-button type="primary" size="default" @click="handleSearch" class="filter-btn">
             <el-icon><Filter /></el-icon>
-            <span>筛选</span>
+            <span>{{ $t('common.search') }}</span>
           </el-button>
           <el-button size="default" @click="handleReset" class="reset-btn">
             <el-icon><Refresh /></el-icon>
-            <span>重置</span>
+            <span>{{ $t('common.reset') }}</span>
           </el-button>
         </div>
       </div>
@@ -107,41 +107,41 @@
         stripe
         border
         class="user-table"
-        empty-text="暂无数据"
+        :empty-text="$t('common.noData')"
       >
         <!-- ID列 -->
         <el-table-column prop="id" label="ID" width="80" sortable />
 
         <!-- 用户名列 -->
-        <el-table-column prop="username" label="用户名" min-width="120" show-overflow-tooltip />
+        <el-table-column prop="username" :label="$t('userMgmt.username')" min-width="120" show-overflow-tooltip />
 
         <!-- 真实姓名列 -->
-        <el-table-column prop="realName" label="真实姓名" min-width="120" show-overflow-tooltip />
+        <el-table-column prop="realName" :label="$t('userMgmt.realName')" min-width="120" show-overflow-tooltip />
 
         <!-- 角色列 -->
-        <el-table-column prop="role" label="角色" min-width="100">
+        <el-table-column prop="role" :label="$t('userMgmt.role')" min-width="100">
           <template #default="scope">
             <el-tag :type="scope.row.role === 'admin' ? 'primary' : 'success'" size="small">
-              {{ scope.row.role === 'admin' ? '管理员' : '普通用户' }}
+              {{ scope.row.role === 'admin' ? $t('userMgmt.admin') : $t('userMgmt.user') }}
             </el-tag>
           </template>
         </el-table-column>
 
         <!-- 邮箱列 -->
-        <el-table-column prop="email" label="邮箱" min-width="150" show-overflow-tooltip />
+        <el-table-column prop="email" :label="$t('userMgmt.email')" min-width="150" show-overflow-tooltip />
 
         <!-- 手机号列 -->
-        <el-table-column prop="phone" label="手机号" min-width="120" />
+        <el-table-column prop="phone" :label="$t('userMgmt.phone')" min-width="120" />
 
         <!-- 创建时间列 -->
-        <el-table-column prop="createTime" label="创建时间" min-width="160" sortable>
+        <el-table-column prop="createTime" :label="$t('userMgmt.createTime')" min-width="160" sortable>
           <template #default="scope">
             {{ scope.row.createTime ? scope.row.createTime.replace('T', ' ') : '' }}
           </template>
         </el-table-column>
 
         <!-- 固定操作列 -->
-        <el-table-column label="操作" width="150" fixed="right" align="center">
+        <el-table-column :label="$t('common.actions')" width="150" fixed="right" align="center">
           <template #default="scope">
             <div class="action-links">
               <el-button
@@ -151,7 +151,7 @@
                 @click="handleEdit(scope.row)"
                 class="edit-link"
               >
-                编辑
+                {{ $t('common.edit') }}
               </el-button>
               <el-button
                 type="danger"
@@ -160,7 +160,7 @@
                 @click="handleDelete(scope.row)"
                 class="delete-link"
               >
-                删除
+                {{ $t('common.delete') }}
               </el-button>
             </div>
           </template>
@@ -170,19 +170,17 @@
       <!-- 空状态 -->
       <el-empty
         v-if="tableData.length === 0 && !loading"
-        description="暂无数据"
+        :description="$t('common.noData')"
         class="empty-state"
       >
-        <el-button type="primary" @click="handleAdd">立即新增</el-button>
+        <el-button type="primary" @click="handleAdd">{{ $t('userMgmt.addNow') }}</el-button>
       </el-empty>
     </el-card>
 
     <!-- 底部分页栏 -->
     <div class="pagination-section">
       <div class="pagination-left">
-        <span class="total-text"
-          >共 <span class="total-number">{{ pagination.total }}</span> 条</span
-        >
+        <span class="total-text" v-html="totalText"></span>
       </div>
       <el-pagination
         v-model:current-page="pagination.currentPage"
@@ -197,16 +195,16 @@
     </div>
 
     <!-- 删除确认弹窗 -->
-    <el-dialog v-model="deleteDialogVisible" title="确认删除" width="400px" class="delete-dialog">
+    <el-dialog v-model="deleteDialogVisible" :title="$t('userMgmt.deleteConfirm')" width="400px" class="delete-dialog">
       <div class="delete-content">
         <el-icon class="warning-icon"><Warning /></el-icon>
-        <p class="delete-message">确定要删除该用户吗？</p>
-        <p class="delete-tip">此操作不可恢复</p>
+        <p class="delete-message">{{ $t('userMgmt.deleteMessage') }}</p>
+        <p class="delete-tip">{{ $t('userMgmt.deleteWarning') }}</p>
       </div>
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="deleteDialogVisible = false">取消</el-button>
-          <el-button type="danger" :loading="deleteLoading" @click="confirmDelete">确定</el-button>
+          <el-button @click="deleteDialogVisible = false">{{ $t('common.cancel') }}</el-button>
+          <el-button type="danger" :loading="deleteLoading" @click="confirmDelete">{{ $t('common.confirm') }}</el-button>
         </div>
       </template>
     </el-dialog>
@@ -214,48 +212,48 @@
     <!-- 导出日期筛选对话框 -->
     <el-dialog
       v-model="exportDialogVisible"
-      title="按日期导出"
+      :title="$t('userMgmt.exportByDate')"
       width="500px"
       :before-close="closeExportDialog"
       class="export-dialog"
     >
       <el-form :model="exportDateRange" class="export-form">
-        <el-form-item label="起始日期">
+        <el-form-item :label="$t('userMgmt.startDate')">
           <el-date-picker
             v-model="exportDateRange.startDate"
             type="date"
-            placeholder="选择起始日期"
+            :placeholder="$t('userMgmt.startDatePlaceholder')"
             size="large"
             style="width: 100%"
             @change="onStartDateChange"
           />
         </el-form-item>
-        <el-form-item label="时间范围">
+        <el-form-item :label="$t('userMgmt.timeRange')">
           <el-radio-group
             v-model="exportDateRange.rangeType"
             @change="onRangeTypeChange"
             class="range-group"
           >
-            <el-radio label="custom">自定义结束日期</el-radio>
-            <el-radio label="7days">7天</el-radio>
-            <el-radio label="30days">30天</el-radio>
-            <el-radio label="90days">90天</el-radio>
+            <el-radio label="custom">{{ $t('userMgmt.customEndDate') }}</el-radio>
+            <el-radio label="7days">{{ $t('userMgmt.7days') }}</el-radio>
+            <el-radio label="30days">{{ $t('userMgmt.30days') }}</el-radio>
+            <el-radio label="90days">{{ $t('userMgmt.90days') }}</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="结束日期" v-if="exportDateRange.rangeType === 'custom'">
+        <el-form-item :label="$t('userMgmt.endDate')" v-if="exportDateRange.rangeType === 'custom'">
           <el-date-picker
             v-model="exportDateRange.endDate"
             type="date"
-            placeholder="选择结束日期"
+            :placeholder="$t('userMgmt.endDatePlaceholder')"
             size="large"
             style="width: 100%"
           />
         </el-form-item>
-        <el-form-item label="结束日期" v-else>
+        <el-form-item :label="$t('userMgmt.endDate')" v-else>
           <el-input
             v-model="computedEndDate"
             readonly
-            placeholder="自动计算的结束日期"
+            :placeholder="$t('userMgmt.autoEndDatePlaceholder')"
             size="large"
             style="width: 100%"
           />
@@ -263,8 +261,8 @@
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button size="large" @click="closeExportDialog">取消</el-button>
-          <el-button type="primary" size="large" @click="confirmExportByDate">确定</el-button>
+          <el-button size="large" @click="closeExportDialog">{{ $t('common.cancel') }}</el-button>
+          <el-button type="primary" size="large" @click="confirmExportByDate">{{ $t('common.confirm') }}</el-button>
         </div>
       </template>
     </el-dialog>
@@ -272,16 +270,16 @@
     <!-- 重置密码对话框 -->
     <el-dialog
       v-model="resetPasswordDialogVisible"
-      title="重置密码"
+      :title="$t('userMgmt.resetPassword')"
       width="500px"
       :before-close="closeResetPasswordDialog"
       class="reset-password-dialog"
     >
       <el-form :model="resetPasswordForm" class="reset-password-form">
-        <el-form-item label="选择用户">
+        <el-form-item :label="$t('userMgmt.selectUser')">
           <el-select
             v-model="resetPasswordForm.userId"
-            placeholder="请选择用户"
+            :placeholder="$t('userMgmt.selectUserPlaceholder')"
             style="width: 100%"
           >
             <el-option
@@ -292,19 +290,19 @@
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="重置密码为">
+        <el-form-item :label="$t('userMgmt.resetPasswordTo')">
           <el-input
             v-model="resetPasswordForm.newPassword"
             type="password"
-            placeholder="请输入新密码"
+            :placeholder="$t('userMgmt.newPasswordPlaceholder')"
             style="width: 100%"
           />
         </el-form-item>
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button size="large" @click="closeResetPasswordDialog">取消</el-button>
-          <el-button type="primary" size="large" @click="confirmResetPassword">确定</el-button>
+          <el-button size="large" @click="closeResetPasswordDialog">{{ $t('common.cancel') }}</el-button>
+          <el-button type="primary" size="large" @click="confirmResetPassword">{{ $t('common.confirm') }}</el-button>
         </div>
       </template>
     </el-dialog>
@@ -312,8 +310,9 @@
 </template>
 
 <script>
-import { ref, reactive, onMounted } from 'vue';
+import { ref, reactive, onMounted, computed } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { ElMessage } from 'element-plus';
 import {
   Plus,
@@ -350,6 +349,7 @@ export default {
   },
   setup() {
     const router = useRouter();
+    const { t } = useI18n();
 
     // 加载状态
     const loading = ref(false);
@@ -393,6 +393,9 @@ export default {
       newPassword: '123456',
     });
 
+    // 总数显示
+    const totalText = computed(() => `${t('common.total')} <span class="total-number">${pagination.total}</span> ${t('common.items')}`);
+
     // 获取用户列表
     const fetchUserList = async () => {
       loading.value = true;
@@ -411,10 +414,10 @@ export default {
           tableData.value = response.data.map((item) => ({ ...item, selected: false }));
           pagination.total = response.count;
         } else {
-          ElMessage.error(response.msg || '获取用户列表失败');
+          ElMessage.error(response.msg || t('userMgmt.fetchListFailed'));
         }
       } catch {
-        ElMessage.error('获取用户列表失败');
+        ElMessage.error(t('userMgmt.fetchListFailed'));
       } finally {
         loading.value = false;
       }
@@ -460,14 +463,14 @@ export default {
       try {
         const response = await deleteUser(currentRow.value.id);
         if (response.code === 200) {
-          ElMessage.success('删除成功');
+          ElMessage.success(t('userMgmt.deleteSuccess'));
           deleteDialogVisible.value = false;
           fetchUserList();
         } else {
-          ElMessage.error(response.msg || '删除失败');
+          ElMessage.error(response.msg || t('userMgmt.deleteFailed'));
         }
       } catch {
-        ElMessage.error('删除失败');
+        ElMessage.error(t('userMgmt.deleteFailed'));
       } finally {
         deleteLoading.value = false;
         currentRow.value = null;
@@ -488,28 +491,28 @@ export default {
     // 导出
     const handleExport = () => {
       if (tableData.value.length === 0) {
-        ElMessage.warning('暂无数据可导出');
+        ElMessage.warning(t('userMgmt.noDataToExport'));
         return;
       }
 
       const headers = {
         id: 'ID',
-        username: '用户名',
-        realName: '真实姓名',
-        role: '角色',
-        email: '邮箱',
-        phone: '手机号',
-        createTime: '创建时间',
+        username: t('userMgmt.username'),
+        realName: t('userMgmt.realName'),
+        role: t('userMgmt.role'),
+        email: t('userMgmt.email'),
+        phone: t('userMgmt.phone'),
+        createTime: t('userMgmt.createTime'),
       };
 
       const exportData = tableData.value.map((item) => ({
         ...item,
-        role: item.role === 'admin' ? '管理员' : '普通用户',
+        role: item.role === 'admin' ? t('userMgmt.admin') : t('userMgmt.user'),
         createTime: item.createTime ? item.createTime.replace('T', ' ') : '',
       }));
 
-      exportExcelWithHeaders(exportData, '用户列表', headers, 'Sheet1');
-      ElMessage.success('导出成功');
+      exportExcelWithHeaders(exportData, t('userMgmt.title'), headers, 'Sheet1');
+      ElMessage.success(t('userMgmt.exportSuccess'));
     };
 
     // 显示导出对话框
@@ -575,13 +578,13 @@ export default {
 
       if (exportDateRange.value.rangeType !== 'custom') {
         if (!exportDateRange.value.startDate) {
-          ElMessage.warning('请选择起始日期');
+          ElMessage.warning(t('userMgmt.selectStartDate'));
           return;
         }
         exportParams.endDate = computedEndDate.value;
       } else {
         if (!exportDateRange.value.startDate || !exportDateRange.value.endDate) {
-          ElMessage.warning('请选择起始日期和结束日期');
+          ElMessage.warning(t('userMgmt.selectStartEndDate'));
           return;
         }
       }
@@ -610,16 +613,16 @@ export default {
       const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(password);
 
       if (password.length < minLength) {
-        return { valid: false, message: `密码长度至少${minLength}位` };
+        return { valid: false, message: t('userMgmt.passwordTooShort', { min: minLength }) };
       }
       if (!hasLetter) {
-        return { valid: false, message: '密码必须包含字母' };
+        return { valid: false, message: t('userMgmt.passwordNeedLetter') };
       }
       if (!hasNumber) {
-        return { valid: false, message: '密码必须包含数字' };
+        return { valid: false, message: t('userMgmt.passwordNeedNumber') };
       }
       if (!hasSpecial) {
-        return { valid: false, message: '密码必须包含特殊字符' };
+        return { valid: false, message: t('userMgmt.passwordNeedSpecial') };
       }
       return { valid: true, message: '' };
     };
@@ -627,12 +630,12 @@ export default {
     // 确认重置密码
     const confirmResetPassword = async () => {
       if (!resetPasswordForm.userId) {
-        ElMessage.warning('请选择用户');
+        ElMessage.warning(t('userMgmt.selectUserFirst'));
         return;
       }
 
       if (!resetPasswordForm.newPassword) {
-        ElMessage.warning('请输入新密码');
+        ElMessage.warning(t('userMgmt.inputNewPassword'));
         return;
       }
 
@@ -645,7 +648,7 @@ export default {
 
       const selectedUser = tableData.value.find((user) => user.id === resetPasswordForm.userId);
       if (!selectedUser) {
-        ElMessage.error('用户不存在');
+        ElMessage.error(t('userMgmt.userNotExist'));
         return;
       }
 
@@ -668,22 +671,22 @@ export default {
                 newPassword: resetPasswordForm.newPassword,
               });
               if (approveResponse.code === 200) {
-                ElMessage.success('密码重置成功');
+                ElMessage.success(t('userMgmt.passwordResetSuccess'));
                 resetPasswordDialogVisible.value = false;
               } else {
-                ElMessage.error(approveResponse.msg || '密码重置失败');
+                ElMessage.error(approveResponse.msg || t('userMgmt.passwordResetFailed'));
               }
             } else {
-              ElMessage.error('未找到密码重置申请');
+              ElMessage.error(t('userMgmt.noResetRequest'));
             }
           } else {
-            ElMessage.error('获取重置申请列表失败');
+            ElMessage.error(t('userMgmt.fetchResetListFailed'));
           }
         } else {
-          ElMessage.error(createResponse.msg || '创建重置申请失败');
+          ElMessage.error(createResponse.msg || t('userMgmt.createResetFailed'));
         }
       } catch {
-        ElMessage.error('密码重置失败');
+        ElMessage.error(t('userMgmt.passwordResetFailed'));
       }
     };
 
@@ -703,6 +706,7 @@ export default {
       computedEndDate,
       resetPasswordDialogVisible,
       resetPasswordForm,
+      totalText,
       fetchUserList,
       handleSearch,
       handleReset,

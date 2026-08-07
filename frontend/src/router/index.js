@@ -1,15 +1,13 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { ElMessage } from 'element-plus';
+import { useI18n } from 'vue-i18n';
 import Register from '@/views/Register.vue';
 import ForgotPassword from '@/views/ForgotPassword.vue';
 import Home from '@/views/Home.vue';
 import Dashboard from '@/views/Dashboard.vue';
-// 导入启动页面组件
 import Startup from '@/views/Startup.vue';
-// 导入登录页面组件
 import Login from '@/views/Login.vue';
 
-// 导入管理员路由组件
 const MaterialList = () => import('@/views/admin/material/MaterialList.vue');
 const MaterialAdd = () => import('@/views/admin/material/MaterialAdd.vue');
 const MaterialEdit = () => import('@/views/admin/material/MaterialEdit.vue');
@@ -34,7 +32,6 @@ const ApplicationList = () => import('@/views/admin/application/ApplicationList.
 const PasswordApproval = () => import('@/views/admin/approval/PasswordApproval.vue');
 const DailyReport = () => import('@/views/admin/dashboard/DailyReport.vue');
 
-// 导入用户路由组件
 const UserApplicationAdd = () => import('@/views/user/application/ApplicationAdd.vue');
 const UserMyApplicationList = () => import('@/views/user/application/MyApplicationList.vue');
 const UserProfileEdit = () => import('@/views/user/profile/ProfileEdit.vue');
@@ -43,20 +40,6 @@ const UserInventoryQuery = () => import('@/views/user/inventory/InventoryQuery.v
 const UserMyProjectList = () => import('@/views/user/project/MyProjectList.vue');
 const UserMyProjectDetail = () => import('@/views/user/project/MyProjectDetail.vue');
 
-/**
- * 路由配置
- * 定义应用的所有路由及其权限控制
- *
- * 权限说明：
- * - meta.requiresAuth: 需要登录才能访问
- * - meta.requiresRole: 'admin' 表示仅管理员可访问，不设置则所有登录用户可访问
- *
- * 路由分组：
- * 1. 公共路由：无需登录（/, /login, /register, /forgot-password）
- * 2. 管理员路由：需要 admin 角色
- * 3. 普通用户路由：需要登录但无需特定角色
- * 4. 通用路由：所有登录用户可访问
- */
 const routes = [
   {
     path: '/',
@@ -67,243 +50,225 @@ const routes = [
     path: '/startup',
     name: 'Startup',
     component: Startup,
+    meta: { title: 'startup.welcome' },
   },
   {
     path: '/login',
     name: 'Login',
     component: Login,
+    meta: { title: 'login.title' },
   },
   {
     path: '/register',
     name: 'Register',
     component: Register,
+    meta: { title: 'register.title' },
   },
   {
     path: '/forgot-password',
     name: 'ForgotPassword',
     component: ForgotPassword,
+    meta: { title: 'forgotPassword.title' },
   },
   {
     path: '/home',
     component: Home,
     meta: { requiresAuth: true },
     children: [
-      /**
-       * 仪表盘 - 所有登录用户可访问
-       */
       {
         path: '/dashboard',
         name: 'Dashboard',
         component: Dashboard,
+        meta: { title: 'dashboard.title' },
       },
-
-      /**
-       * 管理员专用路由 - 需要 admin 角色
-       */
-      // 材料管理
       {
         path: '/materials',
         name: 'MaterialList',
         component: MaterialList,
-        meta: { requiresRole: 'admin' },
+        meta: { requiresRole: 'admin', title: 'material.title' },
       },
       {
         path: '/material/add',
         name: 'MaterialAdd',
         component: MaterialAdd,
-        meta: { requiresRole: 'admin' },
+        meta: { requiresRole: 'admin', title: 'material.addTitle' },
       },
       {
         path: '/material/edit/:id',
         name: 'MaterialEdit',
         component: MaterialEdit,
         props: true,
-        meta: { requiresRole: 'admin' },
+        meta: { requiresRole: 'admin', title: 'material.editTitle' },
       },
-      // 供应商管理
       {
         path: '/suppliers',
         name: 'SupplierList',
         component: SupplierList,
-        meta: { requiresRole: 'admin' },
+        meta: { requiresRole: 'admin', title: 'supplier.title' },
       },
       {
         path: '/supplier/add',
         name: 'SupplierAdd',
         component: SupplierAdd,
-        meta: { requiresRole: 'admin' },
+        meta: { requiresRole: 'admin', title: 'supplier.addTitle' },
       },
       {
         path: '/supplier/edit/:id',
         name: 'SupplierEdit',
         component: SupplierEdit,
         props: true,
-        meta: { requiresRole: 'admin' },
+        meta: { requiresRole: 'admin', title: 'supplier.editTitle' },
       },
-      // 用户管理
       {
         path: '/users',
         name: 'UserList',
         component: UserList,
-        meta: { requiresRole: 'admin' },
+        meta: { requiresRole: 'admin', title: 'userMgmt.title' },
       },
       {
         path: '/user/add',
         name: 'UserAdd',
         component: UserAdd,
-        meta: { requiresRole: 'admin' },
+        meta: { requiresRole: 'admin', title: 'userMgmt.addTitle' },
       },
       {
         path: '/user/edit/:id',
         name: 'UserEdit',
         component: UserEdit,
         props: true,
-        meta: { requiresRole: 'admin' },
+        meta: { requiresRole: 'admin', title: 'userMgmt.editTitle' },
       },
-      // 耗材申请审批
       {
         path: '/applications',
         name: 'ApplicationList',
         component: ApplicationList,
-        meta: { requiresRole: 'admin' },
+        meta: { requiresRole: 'admin', title: 'application.title' },
       },
-      // 密码重置审批
       {
         path: '/password-approval',
         name: 'PasswordApproval',
         component: PasswordApproval,
-        meta: { requiresRole: 'admin' },
+        meta: { requiresRole: 'admin', title: 'passwordApproval.title' },
       },
-      // 库存管理
       {
         path: '/inventory',
         name: 'InventoryManagement',
         component: InventoryManagement,
-        meta: { requiresRole: 'admin' },
+        meta: { requiresRole: 'admin', title: 'inventory.title' },
       },
       {
         path: '/inventory/add',
         name: 'InventoryAdd',
         component: InventoryAdd,
-        meta: { requiresRole: 'admin' },
+        meta: { requiresRole: 'admin', title: 'inventory.addTitle' },
       },
       {
         path: '/inventory/edit/:id',
         name: 'InventoryEdit',
         component: InventoryEdit,
         props: true,
-        meta: { requiresRole: 'admin' },
+        meta: { requiresRole: 'admin', title: 'inventory.editTitle' },
       },
-      // 预警管理
       {
         path: '/expiry-warning',
         name: 'ExpiryWarning',
         component: ExpiryWarning,
-        meta: { requiresRole: 'admin' },
+        meta: { requiresRole: 'admin', title: 'warning.expiryTitle' },
       },
       {
         path: '/inventory-warning',
         name: 'InventoryWarning',
         component: InventoryWarning,
-        meta: { requiresRole: 'admin' },
+        meta: { requiresRole: 'admin', title: 'warning.inventoryTitle' },
       },
-      // 项目管理
       {
         path: '/projects',
         name: 'ProjectList',
         component: ProjectList,
-        meta: { requiresRole: 'admin' },
+        meta: { requiresRole: 'admin', title: 'project.title' },
       },
       {
         path: '/project/add',
         name: 'ProjectAdd',
         component: ProjectAdd,
-        meta: { requiresRole: 'admin' },
+        meta: { requiresRole: 'admin', title: 'project.addTitle' },
       },
       {
         path: '/project/edit/:id',
         name: 'ProjectEdit',
         component: ProjectEdit,
         props: true,
-        meta: { requiresRole: 'admin' },
+        meta: { requiresRole: 'admin', title: 'project.editTitle' },
       },
       {
         path: '/projects/:id/detail',
         name: 'ProjectDetail',
         component: ProjectDetail,
         props: true,
-        meta: { requiresRole: 'admin' },
+        meta: { requiresRole: 'admin', title: 'project.detailTitle' },
       },
       {
         path: '/projects/:id/materials',
         name: 'ProjectMaterialManage',
         component: ProjectMaterialManage,
         props: true,
-        meta: { requiresRole: 'admin' },
+        meta: { requiresRole: 'admin', title: 'project.materialManageTitle' },
       },
-      // 报表
       {
         path: '/daily-report',
         name: 'DailyReport',
         component: DailyReport,
-        meta: { requiresRole: 'admin' },
+        meta: { requiresRole: 'admin', title: 'dailyReport.title' },
       },
-
-      /**
-       * 普通用户路由 - 需要登录但无需特定角色
-       */
-      // 耗材申请
       {
         path: '/application/add',
         name: 'UserApplicationAdd',
         component: UserApplicationAdd,
+        meta: { title: 'application.addTitle' },
       },
       {
         path: '/my-applications',
         name: 'UserMyApplicationList',
         component: UserMyApplicationList,
+        meta: { title: 'application.myApplications' },
       },
-      // 材料查询
       {
         path: '/user/materials',
         name: 'UserMaterialQuery',
         component: UserMaterialQuery,
+        meta: { title: 'userQuery.materialTitle' },
       },
-      // 库存查询
       {
         path: '/user/inventory',
         name: 'UserInventoryQuery',
         component: UserInventoryQuery,
+        meta: { title: 'userQuery.inventoryTitle' },
       },
-      // 我的项目
       {
         path: '/user/projects',
         name: 'UserMyProjectList',
         component: UserMyProjectList,
+        meta: { title: 'menu.myProject' },
       },
       {
         path: '/user/projects/:id/detail',
         name: 'UserMyProjectDetail',
         component: UserMyProjectDetail,
         props: true,
+        meta: { title: 'project.detailTitle' },
       },
-
-      /**
-       * 通用路由 - 所有登录用户可访问
-       */
-      // 个人资料编辑
       {
         path: '/user/profile',
         name: 'UserProfileEdit',
         component: UserProfileEdit,
+        meta: { title: 'profile.title' },
       },
       {
         path: '/profile',
         name: 'ProfileEdit',
         component: UserProfileEdit,
+        meta: { title: 'profile.title' },
       },
-
-      // 默认重定向到仪表盘
       {
         path: '',
         name: 'HomeRedirect',
@@ -318,37 +283,35 @@ const router = createRouter({
   routes,
 });
 
-// 添加路由守卫
 router.beforeEach((to, from, next) => {
-  // 检查路由是否需要认证
+  const { t } = useI18n();
+
+  if (to.meta.title) {
+    document.title = t(to.meta.title) + ' - ' + t('common.appFullName');
+  } else {
+    document.title = t('common.appFullName');
+  }
+
   if (to.matched.some((record) => record.meta.requiresAuth)) {
-    // 检查用户是否已登录（从sessionStorage读取，关闭浏览器后自动清除）
     const userStr = sessionStorage.getItem('user');
     if (!userStr) {
-      // 如果未登录，重定向到登录页面
       next('/login');
     } else {
       const user = JSON.parse(userStr);
-      
-      // 获取目标路由需要的角色
       const requiredRole = to.matched.find((record) => record.meta.requiresRole)?.meta.requiresRole;
-      
+
       if (requiredRole) {
-        // 路由需要特定角色，检查用户角色是否匹配
         if (user.role === requiredRole) {
           next();
         } else {
-          // 角色不匹配，重定向到仪表盘并提示无权限
-          ElMessage.warning('您没有权限访问该页面');
+          ElMessage.warning(t('common.noPermission'));
           next('/dashboard');
         }
       } else {
-        // 路由不需要特定角色，允许访问
         next();
       }
     }
   } else {
-    // 不需要认证的路由，直接允许访问
     next();
   }
 });

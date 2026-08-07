@@ -2,22 +2,22 @@
   <div class="supplier-management">
     <!-- 顶部区域：页面标题与全局操作 -->
     <div class="header-section">
-      <h1 class="page-title">供应商管理</h1>
+      <h1 class="page-title">{{ $t('supplier.title') }}</h1>
       <div class="header-actions">
         <el-button type="primary" size="default" @click="handleAdd" class="add-btn">
           <el-icon><Plus /></el-icon>
-          <span>新增供应商</span>
+          <span>{{ $t('common.add') }}</span>
         </el-button>
         <el-dropdown class="export-dropdown">
           <el-button type="primary" size="default" plain class="export-btn">
             <el-icon><Download /></el-icon>
-            <span>导出</span>
+            <span>{{ $t('common.export') }}</span>
             <el-icon class="el-icon--right"><ArrowDown /></el-icon>
           </el-button>
           <template #dropdown>
             <el-dropdown-menu>
-              <el-dropdown-item @click="handleExport()">全部导出</el-dropdown-item>
-              <el-dropdown-item @click="showExportDialog()">按日期导出</el-dropdown-item>
+              <el-dropdown-item @click="handleExport()">{{ $t('supplier.exportAll') }}</el-dropdown-item>
+              <el-dropdown-item @click="showExportDialog()">{{ $t('supplier.exportByDate') }}</el-dropdown-item>
             </el-dropdown-menu>
           </template>
         </el-dropdown>
@@ -31,7 +31,7 @@
         <div class="search-box">
           <el-input
             v-model="searchForm.keyword"
-            placeholder="搜索供应商名称、联系人、电话"
+            :placeholder="$t('supplier.searchPlaceholder')"
             size="default"
             clearable
             @keyup.enter="handleSearch"
@@ -48,16 +48,16 @@
           <el-date-picker
             v-model="searchForm.startDate"
             type="date"
-            placeholder="开始日期"
+            :placeholder="$t('supplier.startDate')"
             size="default"
             value-format="YYYY-MM-DD"
             class="date-picker"
           />
-          <span class="date-separator">至</span>
+          <span class="date-separator">{{ $t('common.to') }}</span>
           <el-date-picker
             v-model="searchForm.endDate"
             type="date"
-            placeholder="结束日期"
+            :placeholder="$t('supplier.endDate')"
             size="default"
             value-format="YYYY-MM-DD"
             class="date-picker"
@@ -68,11 +68,11 @@
         <div class="filter-actions">
           <el-button type="primary" size="default" @click="handleSearch" class="filter-btn">
             <el-icon><Filter /></el-icon>
-            <span>筛选</span>
+            <span>{{ $t('common.search') }}</span>
           </el-button>
           <el-button size="default" @click="handleReset" class="reset-btn">
             <el-icon><Refresh /></el-icon>
-            <span>重置</span>
+            <span>{{ $t('common.reset') }}</span>
           </el-button>
         </div>
       </div>
@@ -86,44 +86,44 @@
         stripe
         border
         class="supplier-table"
-        empty-text="暂无数据"
+        :empty-text="$t('common.noData')"
       >
         <!-- ID列 -->
         <el-table-column prop="id" label="ID" width="80" sortable />
 
         <!-- 供应商名称列 -->
-        <el-table-column prop="name" label="供应商名称" min-width="150" show-overflow-tooltip />
+        <el-table-column prop="name" :label="$t('supplier.name')" min-width="150" show-overflow-tooltip />
 
         <!-- 联系人列 -->
         <el-table-column
           prop="contactPerson"
-          label="联系人"
+          :label="$t('supplier.contact')"
           min-width="120"
           show-overflow-tooltip
         />
 
         <!-- 联系电话列 -->
-        <el-table-column prop="phone" label="联系电话" min-width="130" />
+        <el-table-column prop="phone" :label="$t('supplier.phone')" min-width="130" />
 
         <!-- 邮箱列 -->
-        <el-table-column prop="email" label="邮箱" min-width="150" show-overflow-tooltip />
+        <el-table-column prop="email" :label="$t('supplier.email')" min-width="150" show-overflow-tooltip />
 
         <!-- 地址列 -->
-        <el-table-column prop="address" label="地址" min-width="200" show-overflow-tooltip>
+        <el-table-column prop="address" :label="$t('supplier.address')" min-width="200" show-overflow-tooltip>
           <template #default="scope">
             <span class="text-muted">{{ scope.row.address || '-' }}</span>
           </template>
         </el-table-column>
 
         <!-- 创建时间列 -->
-        <el-table-column prop="createTime" label="创建时间" min-width="160" sortable>
+        <el-table-column prop="createTime" :label="$t('supplier.createTime')" min-width="160" sortable>
           <template #default="scope">
             {{ scope.row.createTime ? scope.row.createTime.replace('T', ' ') : '' }}
           </template>
         </el-table-column>
 
         <!-- 固定操作列 -->
-        <el-table-column label="操作" width="150" fixed="right" align="center">
+        <el-table-column :label="$t('common.actions')" width="150" fixed="right" align="center">
           <template #default="scope">
             <div class="action-links">
               <el-button
@@ -133,7 +133,7 @@
                 @click="handleEdit(scope.row)"
                 class="edit-link"
               >
-                编辑
+                {{ $t('common.edit') }}
               </el-button>
               <el-button
                 type="danger"
@@ -142,7 +142,7 @@
                 @click="handleDelete(scope.row)"
                 class="delete-link"
               >
-                删除
+                {{ $t('common.delete') }}
               </el-button>
             </div>
           </template>
@@ -152,10 +152,10 @@
       <!-- 空状态 -->
       <el-empty
         v-if="tableData.length === 0 && !loading"
-        description="暂无数据"
+        :description="$t('common.noData')"
         class="empty-state"
       >
-        <el-button type="primary" @click="handleAdd">立即新增</el-button>
+        <el-button type="primary" @click="handleAdd">{{ $t('supplier.addNow') }}</el-button>
       </el-empty>
     </el-card>
 
@@ -163,7 +163,7 @@
     <div class="pagination-section">
       <div class="pagination-left">
         <span class="total-text"
-          >共 <span class="total-number">{{ pagination.total }}</span> 条</span
+          >{{ $t('common.total') }} <span class="total-number">{{ pagination.total }}</span> {{ $t('common.items') }}</span
         >
       </div>
       <el-pagination
@@ -179,16 +179,16 @@
     </div>
 
     <!-- 删除确认弹窗 -->
-    <el-dialog v-model="deleteDialogVisible" title="确认删除" width="400px" class="delete-dialog">
+    <el-dialog v-model="deleteDialogVisible" :title="$t('common.confirmDelete')" width="400px" class="delete-dialog">
       <div class="delete-content">
         <el-icon class="warning-icon"><Warning /></el-icon>
-        <p class="delete-message">确定要删除该供应商吗？</p>
-        <p class="delete-tip">此操作不可恢复</p>
+        <p class="delete-message">{{ $t('supplier.deleteConfirm') }}</p>
+        <p class="delete-tip">{{ $t('supplier.deleteTip') }}</p>
       </div>
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="deleteDialogVisible = false">取消</el-button>
-          <el-button type="danger" :loading="deleteLoading" @click="confirmDelete">确定</el-button>
+          <el-button @click="deleteDialogVisible = false">{{ $t('common.cancel') }}</el-button>
+          <el-button type="danger" :loading="deleteLoading" @click="confirmDelete">{{ $t('common.confirm') }}</el-button>
         </div>
       </template>
     </el-dialog>
@@ -196,48 +196,48 @@
     <!-- 导出日期筛选对话框 -->
     <el-dialog
       v-model="exportDialogVisible"
-      title="按日期导出"
+      :title="$t('supplier.exportByDate')"
       width="500px"
       :before-close="closeExportDialog"
       class="export-dialog"
     >
       <el-form :model="exportDateRange" class="export-form">
-        <el-form-item label="起始日期">
+        <el-form-item :label="$t('supplier.startDate')">
           <el-date-picker
             v-model="exportDateRange.startDate"
             type="date"
-            placeholder="选择起始日期"
+            :placeholder="$t('supplier.selectStartDate')"
             size="large"
             style="width: 100%"
             @change="onStartDateChange"
           />
         </el-form-item>
-        <el-form-item label="时间范围">
+        <el-form-item :label="$t('supplier.timeRange')">
           <el-radio-group
             v-model="exportDateRange.rangeType"
             @change="onRangeTypeChange"
             class="range-group"
           >
-            <el-radio label="custom">自定义结束日期</el-radio>
-            <el-radio label="7days">7天</el-radio>
-            <el-radio label="30days">30天</el-radio>
-            <el-radio label="90days">90天</el-radio>
+            <el-radio label="custom">{{ $t('supplier.customEndDate') }}</el-radio>
+            <el-radio label="7days">{{ $t('supplier.7days') }}</el-radio>
+            <el-radio label="30days">{{ $t('supplier.30days') }}</el-radio>
+            <el-radio label="90days">{{ $t('supplier.90days') }}</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="结束日期" v-if="exportDateRange.rangeType === 'custom'">
+        <el-form-item :label="$t('supplier.endDate')" v-if="exportDateRange.rangeType === 'custom'">
           <el-date-picker
             v-model="exportDateRange.endDate"
             type="date"
-            placeholder="选择结束日期"
+            :placeholder="$t('supplier.selectEndDate')"
             size="large"
             style="width: 100%"
           />
         </el-form-item>
-        <el-form-item label="结束日期" v-else>
+        <el-form-item :label="$t('supplier.endDate')" v-else>
           <el-input
             v-model="computedEndDate"
             readonly
-            placeholder="自动计算的结束日期"
+            :placeholder="$t('supplier.autoEndDate')"
             size="large"
             style="width: 100%"
           />
@@ -245,8 +245,8 @@
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button size="large" @click="closeExportDialog">取消</el-button>
-          <el-button type="primary" size="large" @click="confirmExportByDate">确定</el-button>
+          <el-button size="large" @click="closeExportDialog">{{ $t('common.cancel') }}</el-button>
+          <el-button type="primary" size="large" @click="confirmExportByDate">{{ $t('common.confirm') }}</el-button>
         </div>
       </template>
     </el-dialog>
@@ -256,6 +256,7 @@
 <script>
 import { ref, reactive, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { ElMessage } from 'element-plus';
 import {
   Plus,
@@ -284,6 +285,7 @@ export default {
   },
   setup() {
     const router = useRouter();
+    const { t } = useI18n();
 
     // 加载状态
     const loading = ref(false);
@@ -336,10 +338,10 @@ export default {
           tableData.value = response.data.map((item) => ({ ...item, selected: false }));
           pagination.total = response.count;
         } else {
-          ElMessage.error(response.msg || '获取供应商列表失败');
+          ElMessage.error(response.msg || t('supplier.fetchListFailed'));
         }
       } catch {
-        ElMessage.error('获取供应商列表失败');
+        ElMessage.error(t('supplier.fetchListFailed'));
       } finally {
         loading.value = false;
       }
@@ -384,14 +386,14 @@ export default {
       try {
         const response = await deleteSupplier(currentRow.value.id);
         if (response.code === 200) {
-          ElMessage.success('删除成功');
+          ElMessage.success(t('supplier.deleteSuccess'));
           deleteDialogVisible.value = false;
           fetchSupplierList();
         } else {
-          ElMessage.error(response.msg || '删除失败');
+          ElMessage.error(response.msg || t('supplier.deleteFailed'));
         }
       } catch {
-        ElMessage.error('删除失败');
+        ElMessage.error(t('supplier.deleteFailed'));
       } finally {
         deleteLoading.value = false;
         currentRow.value = null;
@@ -412,18 +414,18 @@ export default {
     // 导出
     const handleExport = () => {
       if (tableData.value.length === 0) {
-        ElMessage.warning('暂无数据可导出');
+        ElMessage.warning(t('supplier.noDataToExport'));
         return;
       }
 
       const headers = {
         id: 'ID',
-        name: '供应商名称',
-        contactPerson: '联系人',
-        phone: '联系电话',
-        email: '邮箱',
-        address: '地址',
-        createTime: '创建时间',
+        name: t('supplier.name'),
+        contactPerson: t('supplier.contact'),
+        phone: t('supplier.phone'),
+        email: t('supplier.email'),
+        address: t('supplier.address'),
+        createTime: t('supplier.createTime'),
       };
 
       const exportData = tableData.value.map((item) => ({
@@ -431,8 +433,8 @@ export default {
         createTime: item.createTime ? item.createTime.replace('T', ' ') : '',
       }));
 
-      exportExcelWithHeaders(exportData, '供应商列表', headers, 'Sheet1');
-      ElMessage.success('导出成功');
+      exportExcelWithHeaders(exportData, t('supplier.title'), headers, 'Sheet1');
+      ElMessage.success(t('supplier.exportSuccess'));
     };
 
     // 显示导出对话框
@@ -498,13 +500,13 @@ export default {
 
       if (exportDateRange.value.rangeType !== 'custom') {
         if (!exportDateRange.value.startDate) {
-          ElMessage.warning('请选择起始日期');
+          ElMessage.warning(t('supplier.selectStartDateRequired'));
           return;
         }
         exportParams.endDate = computedEndDate.value;
       } else {
         if (!exportDateRange.value.startDate || !exportDateRange.value.endDate) {
-          ElMessage.warning('请选择起始日期和结束日期');
+          ElMessage.warning(t('supplier.selectDateRangeRequired'));
           return;
         }
       }
